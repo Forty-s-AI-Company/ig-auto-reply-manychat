@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type Redis from "ioredis";
+import { withTimeout } from "@/lib/with-timeout";
 
 type RateLimitOptions = {
   key: string;
@@ -12,8 +13,12 @@ type Bucket = {
   resetAt: number;
 };
 
+const REDIS_CONNECT_TIMEOUT_MS = 2_000;
+const REDIS_COMMAND_TIMEOUT_MS = 1_000;
+
 const buckets = new Map<string, Bucket>();
 let redisClientPromise: Promise<Redis | null> | null = null;
+let redisErrorLogged = false;
 
 function isLocalhost(hostname: string) {
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1" || hostname === "[::1]";
@@ -73,12 +78,37 @@ function rateLimitResponse(limit: number, resetAt: number) {
   );
 }
 
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function createRateLimitRedis(RedisClient: typeof Redis, redisUrl: string) {
+  // Fail fast: rate limiting sits in front of webhooks, so a down or unreachable
+  // Redis must fall back to in-memory limits instead of stalling the request.
+  // (maxRetriesPerRequest: null + the offline queue made commands wait forever.)
+  const client = new RedisClient(redisUrl, {
+    enableReadyCheck: false,
+    enableOfflineQueue: false,
+    maxRetriesPerRequest: 1,
+    connectTimeout: REDIS_CONNECT_TIMEOUT_MS,
+  });
+  client.on("error", (error) => {
+    if (redisErrorLogged) return;
+    redisErrorLogged = true;
+    console.warn("[rate-limit] redis unavailable, using in-memory limits:", errorMessage(error));
+  });
+  client.on("ready", () => {
+    redisErrorLogged = false;
+  });
+  return client;
+}
+
 async function getRateLimitRedis() {
   const redisUrl = process.env.REDIS_URL?.trim();
   if (!redisUrl) return null;
 
   redisClientPromise ||= import("ioredis")
-    .then(({ default: RedisClient }) => new RedisClient(redisUrl, { maxRetriesPerRequest: null, enableReadyCheck: false }))
+    .then(({ default: RedisClient }) => createRateLimitRedis(RedisClient, redisUrl))
     .catch((error) => {
       console.warn("[rate-limit] redis init failed, falling back to in-memory limits", error);
       return null;
@@ -104,12 +134,10 @@ export async function checkRateLimitAsync({ key, limit, windowMs }: RateLimitOpt
       end
       return {1, limit - current, ttl}
     `;
-    const [allowedRaw, remainingRaw, ttlRaw] = (await redis.eval(
-      script,
-      1,
-      key,
-      String(windowMs),
-      String(limit),
+    const [allowedRaw, remainingRaw, ttlRaw] = (await withTimeout(
+      redis.eval(script, 1, key, String(windowMs), String(limit)),
+      REDIS_COMMAND_TIMEOUT_MS,
+      "rate-limit redis check",
     )) as [number | string, number | string, number | string];
     const allowed = Number(allowedRaw) === 1;
     const remaining = Number(remainingRaw);
@@ -117,7 +145,7 @@ export async function checkRateLimitAsync({ key, limit, windowMs }: RateLimitOpt
     const resetAt = Date.now() + Math.max(0, Number.isFinite(ttl) ? ttl : windowMs);
     return { ok: allowed, remaining, resetAt };
   } catch (error) {
-    console.warn("[rate-limit] redis check failed, falling back to in-memory limits", error);
+    console.warn("[rate-limit] redis check failed, falling back to in-memory limits:", errorMessage(error));
     return checkRateLimitLocal({ key, limit, windowMs });
   }
 }

@@ -1,5 +1,6 @@
 import type { Job as DbJob, Prisma } from "@prisma/client";
 import { getDb } from "@/lib/db";
+import { withTimeout } from "@/lib/with-timeout";
 
 type QueueModule = typeof import("bullmq");
 
@@ -14,8 +15,12 @@ type JobCreateInput = {
 const QUEUE_NAME = process.env.JOB_QUEUE_NAME || "inboxpilot-jobs";
 const redisUrl = process.env.REDIS_URL?.trim();
 
+const QUEUE_CONNECT_TIMEOUT_MS = 2_000;
+const QUEUE_ADD_TIMEOUT_MS = 2_000;
+
 let queuePromise: Promise<import("bullmq").Queue> | null = null;
 let workerModulesPromise: Promise<QueueModule> | null = null;
+let queueErrorLogged = false;
 
 export function isExternalQueueEnabled() {
   return Boolean(redisUrl);
@@ -28,14 +33,25 @@ async function loadQueueModules() {
 
 async function getExternalQueue() {
   if (!redisUrl) return null;
-  queuePromise ||= loadQueueModules().then(({ Queue }) =>
-    new Queue(QUEUE_NAME, {
+  queuePromise ||= loadQueueModules().then(({ Queue }) => {
+    // Producer side fails fast: every job is already persisted in the DB and the
+    // DB-polling worker picks it up, so a down Redis must not block callers
+    // (webhooks, automations). Only the Worker needs maxRetriesPerRequest: null.
+    const queue = new Queue(QUEUE_NAME, {
       connection: {
         url: redisUrl,
-        maxRetriesPerRequest: null,
+        maxRetriesPerRequest: 1,
+        enableOfflineQueue: false,
+        connectTimeout: QUEUE_CONNECT_TIMEOUT_MS,
       },
-    }),
-  );
+    });
+    queue.on("error", (error) => {
+      if (queueErrorLogged) return;
+      queueErrorLogged = true;
+      console.error("[queue] redis unavailable, relying on DB polling:", error.message);
+    });
+    return queue;
+  });
   return queuePromise;
 }
 
@@ -48,18 +64,23 @@ export async function mirrorJobToExternalQueue(job: Pick<DbJob, "id" | "type" | 
   if (!queue) return false;
 
   try {
-    await queue.add(
-      job.type,
-      { dbJobId: job.id },
-      {
-        jobId: job.id,
-        delay: delayFor(job.runAt),
-        attempts: 3,
-        backoff: { type: "exponential", delay: 2_000 },
-        removeOnComplete: { age: 60 * 60, count: 1_000 },
-        removeOnFail: { age: 24 * 60 * 60, count: 5_000 },
-      },
+    await withTimeout(
+      queue.add(
+        job.type,
+        { dbJobId: job.id },
+        {
+          jobId: job.id,
+          delay: delayFor(job.runAt),
+          attempts: 3,
+          backoff: { type: "exponential", delay: 2_000 },
+          removeOnComplete: { age: 60 * 60, count: 1_000 },
+          removeOnFail: { age: 24 * 60 * 60, count: 5_000 },
+        },
+      ),
+      QUEUE_ADD_TIMEOUT_MS,
+      "queue add",
     );
+    queueErrorLogged = false;
     return true;
   } catch (error) {
     console.error("[queue] failed to mirror job to external queue", {
