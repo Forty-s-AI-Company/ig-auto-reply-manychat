@@ -40,9 +40,10 @@ async function runAutomationsByType(input: {
 }) {
   const contact = await getDb().contact.findUnique({
     where: { id: input.contactId },
-    include: { channel: { select: { workspaceId: true } } },
+    include: { channel: { select: { workspaceId: true, type: true } } },
   });
   const workspaceId = contact?.channel.workspaceId;
+  if (!workspaceId) return 0;
   if (workspaceId && input.triggerType === "keyword") {
     await recordMessageEvent({
       workspaceId,
@@ -84,17 +85,39 @@ async function runAutomationsByType(input: {
     });
   }
 
+  if (input.triggerType === "keyword" && matched.length === 0 && contact.channel.type === "instagram") {
+    // Existing default replies are stored as webhook rules with an internal event marker.
+    const fallback = await getDb().automation.findFirst({
+      where: {
+        workspaceId,
+        enabled: true,
+        triggerType: "webhook",
+        triggerConfigJson: { path: ["event"], equals: "instagram_default_reply" },
+      },
+      orderBy: { id: "asc" },
+      include: { steps: { orderBy: { order: "asc" } } },
+    });
+    if (fallback) {
+      await executeAutomation({
+        automation: fallback,
+        contactId: input.contactId,
+        conversationId: input.conversationId,
+        inboundText: input.text,
+      });
+    }
+  }
+
   return matched.length;
 }
 
 function getWorkspaceAutomations(input: {
-  workspaceId?: string | null;
+  workspaceId: string;
   triggerType: "keyword" | "new_contact" | "manual" | "webhook";
   automationId?: string;
 }) {
   return getDb().automation.findMany({
     where: {
-      workspaceId: input.workspaceId || undefined,
+      workspaceId: input.workspaceId,
       enabled: true,
       triggerType: input.triggerType,
       ...(input.automationId ? { id: input.automationId } : {}),
