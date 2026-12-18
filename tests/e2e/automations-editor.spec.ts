@@ -44,7 +44,7 @@ test.describe("automations editor polish", () => {
     });
 
     await page.setViewportSize({ width: 1366, height: 768 });
-    await login(page, testInfo, adminEmail, adminPassword);
+    await login(page, testInfo, adminEmail!, adminPassword!);
     await page.goto("/automations", { waitUntil: "domcontentloaded" });
     await page.getByTestId("automation-header-create-cta").click();
     await page.getByRole("button", { name: "從空白開始" }).click();
@@ -70,7 +70,7 @@ test.describe("automations editor polish", () => {
 
   test("confirms destructive node deletion before changing the draft", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1366, height: 768 });
-    await login(page, testInfo, adminEmail, adminPassword);
+    await login(page, testInfo, adminEmail!, adminPassword!);
     await page.goto("/automations", { waitUntil: "domcontentloaded" });
     await page.getByTestId("automation-header-create-cta").click();
     await page.getByRole("button", { name: "從空白開始" }).click();
@@ -94,7 +94,7 @@ test.describe("automations editor polish", () => {
 
   test("shows a clear mobile canvas limitation notice", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await login(page, testInfo, adminEmail, adminPassword);
+    await login(page, testInfo, adminEmail!, adminPassword!);
     await page.goto("/automations", { waitUntil: "domcontentloaded" });
     await page.getByTestId("automation-header-create-cta").click();
     await page.getByRole("button", { name: "從空白開始" }).click();
@@ -106,7 +106,7 @@ test.describe("automations editor polish", () => {
 
   test("keeps mobile automation dialogs scroll-safe", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await login(page, testInfo, adminEmail, adminPassword);
+    await login(page, testInfo, adminEmail!, adminPassword!);
     await page.goto("/automations", { waitUntil: "domcontentloaded" });
 
     await page.getByRole("button", { name: "新增資料夾" }).click();

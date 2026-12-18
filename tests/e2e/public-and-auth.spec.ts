@@ -142,7 +142,7 @@ test.describe("authenticated route smoke", () => {
 
   test.beforeEach(async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await loginForAuthenticatedSmoke(page, testInfo, adminEmail, adminPassword);
+    await loginForAuthenticatedSmoke(page, testInfo, adminEmail!, adminPassword!);
     await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/dashboard/);
   });

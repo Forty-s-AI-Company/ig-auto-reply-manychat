@@ -81,6 +81,7 @@ describe("SBL-13 sandbox workspace linking and channel sync dry-run", () => {
       providerId: "meta-business-instagram-sandbox",
       workspaceId: "default-workspace",
       requestId: "req-sbl13-linking",
+      // @ts-expect-error -- channel: true deliberately violates the productionWrites contract to exercise validation.
       callbackEvidence,
     });
 

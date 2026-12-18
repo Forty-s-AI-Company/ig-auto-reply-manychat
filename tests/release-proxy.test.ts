@@ -4,7 +4,7 @@ import { proxy } from "@/proxy";
 
 const originalReleaseChannel = process.env.INBOXPILOT_RELEASE_CHANNEL;
 
-function request(url: string, init?: RequestInit) {
+function request(url: string, init?: ConstructorParameters<typeof NextRequest>[1]) {
   return new NextRequest(url, init);
 }
 
