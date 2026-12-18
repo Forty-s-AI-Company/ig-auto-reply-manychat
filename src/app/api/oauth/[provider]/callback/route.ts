@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { recordAuditEvent } from "@/lib/audit";
+import { getAppUrl } from "@/lib/app-url";
 import { requireApiUser } from "@/lib/auth";
 import { syncConnectedAccountToChannel } from "@/lib/oauth/meta-channel-sync";
 import { getOAuthProvider } from "@/lib/oauth/registry";
@@ -14,7 +15,7 @@ type RouteContext = {
 };
 
 function buildRedirectResultUrl(request: Request, payload: Record<string, string>) {
-  const url = new URL("/channels/connect/social", request.url);
+  const url = new URL("/channels/connect/social", getAppUrl(request));
   for (const [key, value] of Object.entries(payload)) {
     url.searchParams.set(key, value);
   }

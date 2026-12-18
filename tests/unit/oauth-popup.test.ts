@@ -4,7 +4,7 @@ import { metaFacebookProvider } from "@/lib/oauth/providers/meta-facebook";
 import { metaInstagramProvider } from "@/lib/oauth/providers/meta-instagram";
 import { mockProvider } from "@/lib/oauth/providers/mock";
 import { telegramBotProvider } from "@/lib/oauth/providers/telegram-bot";
-import { getLegacyMetaCallbackUrl, getProviderCallbackUrl } from "@/lib/oauth/utils";
+import { getLegacyMetaCallbackUrl, getPopupBridgeUrl, getProviderCallbackUrl } from "@/lib/oauth/utils";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -23,6 +23,15 @@ describe("unit: oauth popup module", () => {
   it("builds callback URLs from the request origin", () => {
     const request = new Request("http://localhost:3041/api/test");
     expect(getProviderCallbackUrl(request, "meta-instagram")).toBe("http://localhost:3041/api/oauth/meta-instagram/callback");
+  });
+
+  it("uses the configured public origin for a production server behind a local proxy", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_URL", "https://test.example.com/");
+    const request = new Request("http://localhost:3042/api/oauth/meta-instagram/callback");
+    expect(getPopupBridgeUrl(request, { status: "success" })).toBe(
+      "https://test.example.com/oauth/popup/callback?status=success",
+    );
   });
 
   it("prefers configured legacy Meta redirect URIs when present", () => {
