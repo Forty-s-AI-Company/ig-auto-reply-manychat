@@ -71,13 +71,13 @@
     "ioredis": "^5.11.0",
     "jose": "^6.2.3",
     "lucide-react": "^1.16.0",
-    "next": "16.2.6",
+    "next": "16.5.3",
     "openai": "^6.38.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "recharts": "^3.9.1",
     "simple-icons": "^16.20.0",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.60.0",
@@ -85,16 +85,24 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@vitest/coverage-v8": "^4.1.7",
+    "@vitest/coverage-v8": "^4.1.12",
     "dotenv": "^17.4.2",
     "eslint": "^9",
-    "eslint-config-next": "16.2.6",
+    "eslint-config-next": "16.5.3",
     "playwright": "^1.60.0",
     "prettier": "^3.8.3",
     "prisma": "6.19.3",
     "tailwindcss": "^4",
     "tsx": "^4.22.2",
     "typescript": "^5",
-    "vitest": "^4.1.6"
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "bullmq": {
+      "semver": "7.8.6"
+    },
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
   }
 }
