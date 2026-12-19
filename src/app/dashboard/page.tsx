@@ -17,7 +17,7 @@ import { getSelectedInstagramChannelId } from "@/lib/account-scope";
 import { requireUser } from "@/lib/auth";
 import { getMetaChannelConfig } from "@/lib/channels/meta";
 import { getDashboardSummary } from "@/lib/dashboard-summary";
-import { getHealthCheckResult } from "@/lib/health";
+import { getDashboardSystemStatus, getHealthCheckResult } from "@/lib/health";
 import { isSimpleRelease } from "@/lib/release-mode";
 import { getServerCache } from "@/lib/server-cache";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
@@ -137,6 +137,7 @@ export default async function DashboardPage({
         href: connectedInstagramChannels > 0 ? "/inbox" : "/channels/connect",
         label: connectedInstagramChannels > 0 ? "查看收件匣" : "連接 Instagram",
       };
+  const systemStatus = getDashboardSystemStatus(health);
   const healthItems = [
     { label: "IG 連線", value: `${connectedInstagramChannels} 個帳號`, ok: connectedInstagramChannels > 0 },
     { label: "自動化", value: `${automations} 個流程`, ok: automations > 0 },
@@ -144,7 +145,7 @@ export default async function DashboardPage({
     { label: "資料庫", value: health.checks.database.ok ? "正常" : "異常", ok: health.checks.database.ok },
     {
       label: "Redis",
-      value: health.checks.redis.configured ? (health.checks.redis.ok ? "正常" : "異常") : "未設定",
+      value: health.checks.redis.configured ? (health.checks.redis.ok ? "正常" : "連線失敗，已改用備援") : "未使用",
       ok: !health.checks.redis.configured || health.checks.redis.ok,
     },
   ];
@@ -267,14 +268,14 @@ export default async function DashboardPage({
               <span className="text-[var(--text-secondary)]">系統健康</span>
               <span
                 className={`font-medium ${
-                  health.status === "ok"
+                  systemStatus === "ok"
                     ? "text-green-700"
-                    : health.status === "degraded"
+                    : systemStatus === "degraded"
                       ? "text-amber-700"
                       : "text-red-700"
                 }`}
               >
-                {health.status === "ok" ? "正常" : health.status === "degraded" ? "部分退化" : "異常"}
+                {systemStatus === "ok" ? "正常" : systemStatus === "degraded" ? "部分退化" : "異常"}
               </span>
             </div>
             <div className="mt-4 grid gap-2">
