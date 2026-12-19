@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { GlobalBusyIndicator } from "@/components/GlobalBusyIndicator";
+import { HydrationMarker } from "@/components/HydrationMarker";
 import "@xyflow/react/dist/style.css";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default function RootLayout({
           <GlobalBusyIndicator />
         </Suspense>
         {children}
+        <HydrationMarker />
       </body>
     </html>
   );

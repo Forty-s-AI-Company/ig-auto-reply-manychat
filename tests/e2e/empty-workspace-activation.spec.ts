@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "./fixtures";
 import dotenv from "dotenv";
 import { getAuthenticatedRouteSmokeGuard } from "./authenticated-route-smoke-guard";
 
