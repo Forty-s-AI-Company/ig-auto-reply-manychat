@@ -29,6 +29,33 @@ describe("health check", () => {
     expect(queryRaw).toHaveBeenCalledTimes(1);
   });
 
+  it("treats a whitespace-only REDIS_URL as not configured", async () => {
+    vi.stubEnv("REDIS_URL", " ");
+    mockedGetDb.mockReturnValue({ $queryRaw: vi.fn().mockResolvedValue([]) } as never);
+
+    const result = await getHealthCheckResult();
+
+    expect(result.status).toBe("degraded");
+    expect(result.checks.redis).toEqual({ configured: false, ok: false, reason: "not_configured" });
+  });
+
+  it("reports an unreachable redis quickly without unhandled error events", async () => {
+    vi.stubEnv("REDIS_URL", "redis://127.0.0.1:1");
+    mockedGetDb.mockReturnValue({ $queryRaw: vi.fn().mockResolvedValue([]) } as never);
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const startedAt = Date.now();
+    const result = await getHealthCheckResult();
+
+    expect(Date.now() - startedAt).toBeLessThan(3_000);
+    expect(result.status).toBe("down");
+    expect(result.checks.redis.configured).toBe(true);
+    expect(result.checks.redis.ok).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(consoleError.mock.calls.flat().join(" ")).not.toContain("Unhandled error event");
+    consoleError.mockRestore();
+  });
+
   it("returns down when the database is unavailable", async () => {
     vi.stubEnv("REDIS_URL", "");
     const queryRaw = vi.fn().mockRejectedValue(new Error("database unavailable"));
