@@ -36,6 +36,11 @@ type FormState = {
   scheduledAt: string;
 };
 
+type Feedback = {
+  tone: "success" | "danger";
+  message: string;
+};
+
 function asRecord(value: unknown) {
   return (value || {}) as Record<string, unknown>;
 }
@@ -87,6 +92,15 @@ function toPayload(form: FormState) {
   };
 }
 
+function getCreateDisabledReason(form: FormState, audienceCount: number) {
+  const missing: string[] = [];
+  if (!form.name.trim()) missing.push("活動名稱");
+  if (audienceCount === 0 || !form.audienceId) missing.push("受眾");
+  if (!form.message.trim()) missing.push("訊息內容");
+  if (missing.length === 0) return "";
+  return `請先補齊 ${missing.join("、")}，才能建立廣播草稿。`;
+}
+
 export function BroadcastsClient({
   initialBroadcasts,
   tags,
@@ -108,9 +122,11 @@ export function BroadcastsClient({
   });
   const [preview, setPreview] = useState<Record<string, Preview>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<BroadcastItem | null>(null);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
   const audienceOptions = form.audienceType === "segment" ? segments : tags;
-  const canSubmit = form.name.trim() && form.audienceId && form.message.trim();
+  const createDisabledReason = getCreateDisabledReason(form, audienceOptions.length);
+  const canSubmit = !createDisabledReason;
 
   const totals = useMemo(
     () => ({
@@ -120,6 +136,10 @@ export function BroadcastsClient({
     }),
     [broadcasts],
   );
+
+  function showFeedback(tone: Feedback["tone"], message: string) {
+    setFeedback({ tone, message });
+  }
 
   async function createBroadcast() {
     if (!canSubmit) return;
@@ -131,12 +151,12 @@ export function BroadcastsClient({
     });
     const body = await response.json().catch(() => null);
     if (!response.ok) {
-      setFeedback(body?.error || "建立廣播活動失敗。");
+      showFeedback("danger", body?.error || "建立廣播活動失敗。");
       return;
     }
     setBroadcasts((items) => [body, ...items]);
     setForm({ name: "", audienceType: defaultAudienceType, audienceId: defaultAudienceId, message: "", scheduledAt: "" });
-    setFeedback("已建立草稿。先預覽受眾，確認後即可排程。");
+    showFeedback("success", "已建立草稿。先預覽受眾，確認後即可排程。");
   }
 
   async function loadPreview(id: string) {
@@ -146,7 +166,7 @@ export function BroadcastsClient({
     const body = await response.json().catch(() => null);
     setBusyId(null);
     if (!response.ok) {
-      setFeedback(body?.error || "讀取預覽失敗。");
+      showFeedback("danger", body?.error || "讀取預覽失敗。");
       return;
     }
     setPreview((items) => ({ ...items, [id]: body }));
@@ -159,11 +179,11 @@ export function BroadcastsClient({
     const body = await response.json().catch(() => null);
     setBusyId(null);
     if (!response.ok) {
-      setFeedback(body?.error || "排程發送失敗。");
+      showFeedback("danger", body?.error || "排程發送失敗。");
       return;
     }
     setBroadcasts((items) => items.map((item) => (item.id === id ? { ...item, status: "queued" } : item)));
-    setFeedback(`已建立 ${body?.queued ?? 0} 個發送任務。`);
+    showFeedback("success", `已建立 ${body?.queued ?? 0} 個發送任務。`);
   }
 
   async function deleteBroadcast(id: string) {
@@ -173,10 +193,12 @@ export function BroadcastsClient({
     const body = await response.json().catch(() => null);
     setBusyId(null);
     if (!response.ok) {
-      setFeedback(body?.error || "刪除廣播活動失敗。");
+      showFeedback("danger", body?.error || "刪除廣播活動失敗。");
       return;
     }
     setBroadcasts((items) => items.filter((item) => item.id !== id));
+    setDeleteTarget(null);
+    showFeedback("success", "已刪除廣播活動草稿。");
   }
 
   return (
@@ -237,12 +259,31 @@ export function BroadcastsClient({
               type="button"
               disabled={!canSubmit}
               onClick={createBroadcast}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[var(--primary)] px-4 text-sm font-semibold text-[#063a3d] disabled:cursor-not-allowed disabled:opacity-50"
+              aria-describedby={!canSubmit ? "broadcast-create-disabled-reason" : undefined}
+              title={createDisabledReason || "建立廣播草稿"}
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[var(--primary)] px-4 text-sm font-semibold text-[#063a3d] transition hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Megaphone className="h-4 w-4" />
+              <Megaphone className="h-4 w-4" aria-hidden="true" />
               建立草稿
             </button>
-            {feedback ? <p className="rounded-md border border-[var(--border-soft)] bg-[var(--ip-surface-muted)] px-3 py-2 text-sm text-[var(--text-secondary)]">{feedback}</p> : null}
+            {!canSubmit ? (
+              <p id="broadcast-create-disabled-reason" className="text-xs leading-5 text-[var(--text-muted)]">
+                {createDisabledReason}
+              </p>
+            ) : null}
+            {feedback ? (
+              <p
+                className={`rounded-md border px-3 py-2 text-sm ${
+                  feedback.tone === "danger"
+                    ? "border-red-200 bg-red-50 text-red-700"
+                    : "border-[var(--border-soft)] bg-[var(--ip-surface-muted)] text-[var(--text-secondary)]"
+                }`}
+                role={feedback.tone === "danger" ? "alert" : "status"}
+                aria-live="polite"
+              >
+                {feedback.message}
+              </p>
+            ) : null}
           </div>
         </div>
 
@@ -269,9 +310,41 @@ export function BroadcastsClient({
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <IconButton label="預覽" disabled={busyId === item.id} onClick={() => loadPreview(item.id)} icon={<Eye className="h-4 w-4" />} />
-                      <IconButton label="排程" disabled={busyId === item.id || item.status === "sent"} onClick={() => queueBroadcast(item.id)} icon={<Send className="h-4 w-4" />} primary />
-                      <IconButton label="刪除" disabled={busyId === item.id || item.status === "sending"} onClick={() => deleteBroadcast(item.id)} icon={<Trash2 className="h-4 w-4" />} danger />
+                      <IconButton
+                        label="預覽"
+                        disabled={busyId === item.id}
+                        disabledReason={busyId === item.id ? "正在處理這個廣播活動，請稍候再預覽。" : undefined}
+                        onClick={() => loadPreview(item.id)}
+                        icon={<Eye className="h-4 w-4" />}
+                      />
+                      <IconButton
+                        label="排程"
+                        disabled={busyId === item.id || item.status === "sent"}
+                        disabledReason={
+                          busyId === item.id
+                            ? "正在處理這個廣播活動，請稍候再排程。"
+                            : item.status === "sent"
+                              ? "已完成發送的廣播活動不能再次排程。"
+                              : undefined
+                        }
+                        onClick={() => queueBroadcast(item.id)}
+                        icon={<Send className="h-4 w-4" />}
+                        primary
+                      />
+                      <IconButton
+                        label="刪除"
+                        disabled={busyId === item.id || item.status === "sending"}
+                        disabledReason={
+                          busyId === item.id
+                            ? "正在處理這個廣播活動，請稍候再刪除。"
+                            : item.status === "sending"
+                              ? "發送中的廣播活動不能刪除，避免任務狀態不一致。"
+                              : undefined
+                        }
+                        onClick={() => setDeleteTarget(item)}
+                        icon={<Trash2 className="h-4 w-4" />}
+                        danger
+                      />
                     </div>
                   </div>
                   {itemPreview ? (
@@ -290,6 +363,45 @@ export function BroadcastsClient({
           </div>
         </div>
       </section>
+
+      {deleteTarget ? (
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/60 p-4" role="presentation">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="broadcast-delete-title"
+            aria-describedby="broadcast-delete-description"
+            data-testid="broadcast-delete-dialog"
+            className="w-full max-w-md rounded-lg border border-red-200 bg-white p-5 shadow-xl"
+          >
+            <h3 id="broadcast-delete-title" className="text-base font-semibold text-[var(--text-primary)]">
+              確認刪除廣播草稿？
+            </h3>
+            <p id="broadcast-delete-description" className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
+              這會刪除「{deleteTarget.name}」。已經發送中的活動不允許刪除；刪除草稿後需要重新建立，請先確認預覽名單與訊息內容不再需要保留。
+            </p>
+            <div className="mt-5 flex flex-col-reverse justify-end gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={busyId === deleteTarget.id}
+                className="rounded-md border border-[var(--border)] bg-white px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={() => deleteBroadcast(deleteTarget.id)}
+                disabled={busyId === deleteTarget.id}
+                data-testid="broadcast-confirm-delete"
+                className="rounded-md border border-red-700 bg-red-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {busyId === deleteTarget.id ? "刪除中..." : "確認刪除"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -297,7 +409,9 @@ export function BroadcastsClient({
 function Metric({ icon, label, value }: { icon: ReactNode; label: string; value: number }) {
   return (
     <div className="ip-dashboard-card flex items-center gap-4 p-4">
-      <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[var(--primary-soft)] text-[var(--teal-dark)]">{icon}</span>
+      <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[var(--primary-soft)] text-[var(--teal-dark)]" aria-hidden="true">
+        {icon}
+      </span>
       <div>
         <p className="text-sm text-[var(--text-secondary)]">{label}</p>
         <p className="text-2xl font-semibold text-[var(--text-primary)]">{value}</p>
@@ -320,6 +434,7 @@ function IconButton({
   icon,
   onClick,
   disabled,
+  disabledReason,
   primary,
   danger,
 }: {
@@ -327,6 +442,7 @@ function IconButton({
   icon: ReactNode;
   onClick: () => void;
   disabled?: boolean;
+  disabledReason?: string;
   primary?: boolean;
   danger?: boolean;
 }) {
@@ -340,10 +456,11 @@ function IconButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      title={label}
-      className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      title={disabledReason || label}
+      aria-label={disabledReason ? `${label}：${disabledReason}` : label}
+      className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     >
-      {icon}
+      <span aria-hidden="true">{icon}</span>
       {label}
     </button>
   );

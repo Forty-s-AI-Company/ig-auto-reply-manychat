@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -49,8 +50,14 @@ export function SequencesClient({
   const [deleteTargetId, setDeleteTargetId] = useState("");
   const [pendingRemoveStepIndex, setPendingRemoveStepIndex] = useState<number | null>(null);
   const [message, setMessage] = useState("");
+  const [messageTone, setMessageTone] = useState<"success" | "warning" | "danger">("success");
   const [hasHydrated, setHasHydrated] = useState(false);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
+
+  function showMessage(nextMessage: string, tone: "success" | "warning" | "danger" = "success") {
+    setMessageTone(tone);
+    setMessage(nextMessage);
+  }
 
   const trimmedName = name.trim();
   const selectedSequence = useMemo(
@@ -62,6 +69,7 @@ export function SequencesClient({
     return !step.text.trim() || !Number.isFinite(delaySeconds) || delaySeconds < 0;
   });
   const canSaveSequence = hasHydrated && Boolean(trimmedName) && steps.length > 0 && !invalidStep;
+  const hasContacts = contacts.length > 0;
   const saveDisabledReason = !hasHydrated
     ? "序列表單正在載入，請稍候。"
     : !trimmedName
@@ -71,12 +79,19 @@ export function SequencesClient({
       : "";
   const subscribeDisabledReason = !selectedSequenceId
     ? "請先選擇要訂閱的序列。"
+    : !hasContacts
+      ? "目前還沒有可加入序列的聯絡人，先到聯絡人或收件匣建立第一筆對話。"
     : !selectedContactId
       ? "請先選擇要加入序列的聯絡人。"
       : "";
 
   useEffect(() => {
-    const hydrationTimer = window.setTimeout(() => setHasHydrated(true), 0);
+    const hydrationTimer = window.setTimeout(() => {
+      if (nameInputRef.current) {
+        setName(nameInputRef.current.value);
+      }
+      setHasHydrated(true);
+    }, 0);
     return () => window.clearTimeout(hydrationTimer);
   }, []);
 
@@ -102,7 +117,7 @@ export function SequencesClient({
       if (!selectedSequenceId && next[0]) setSelectedSequenceId(next[0].id);
       return;
     }
-    setMessage("重新載入序列失敗，請稍後再試。");
+    showMessage("重新載入序列失敗，請稍後再試。", "danger");
   }
 
   function updateStep(index: number, patch: Partial<StepDraft>) {
@@ -136,7 +151,7 @@ export function SequencesClient({
     const removedOrder = pendingRemoveStepIndex + 1;
     removeStep(pendingRemoveStepIndex);
     setPendingRemoveStepIndex(null);
-    setMessage(`已從草稿移除第 ${removedOrder} 封，儲存後才會套用。`);
+    showMessage(`已從草稿移除第 ${removedOrder} 封，儲存後才會套用。`, "success");
   }
 
   function editSequence(sequence: SequenceItem) {
@@ -164,9 +179,14 @@ export function SequencesClient({
     setName(event.currentTarget.value);
   }
 
+  function focusSequenceEditor() {
+    nameInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    nameInputRef.current?.focus();
+  }
+
   async function createSequence() {
     if (!canSaveSequence) {
-      setMessage(saveDisabledReason || "請先完成序列內容。");
+      showMessage(saveDisabledReason || "請先完成序列內容。", "warning");
       return;
     }
     setMessage("");
@@ -187,13 +207,13 @@ export function SequencesClient({
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      setMessage(data.error || "建立序列失敗。");
+      showMessage(data.error || "建立序列失敗。", "danger");
       return;
     }
-    setMessage("序列已建立。");
+    showMessage("序列已建立。", "success");
     setSelectedSequenceId(data.id);
     if (editingSequenceId) {
-      setMessage("序列已更新。");
+      showMessage("序列已更新。", "success");
       setEditingSequenceId("");
     }
     await reload();
@@ -204,7 +224,7 @@ export function SequencesClient({
     const response = await fetch(`/api/sequences/${id}`, { method: "DELETE" });
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
-      setMessage(data.error || "刪除序列失敗，請稍後再試。");
+      showMessage(data.error || "刪除序列失敗，請稍後再試。", "danger");
       return;
     }
     if (selectedSequenceId === id) setSelectedSequenceId("");
@@ -214,7 +234,7 @@ export function SequencesClient({
 
   async function subscribe() {
     if (subscribeDisabledReason) {
-      setMessage(subscribeDisabledReason);
+      showMessage(subscribeDisabledReason, "warning");
       return;
     }
     const response = await fetch(`/api/sequences/${selectedSequenceId}/subscribe`, {
@@ -224,10 +244,10 @@ export function SequencesClient({
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      setMessage(data.error || "訂閱序列失敗。");
+      showMessage(data.error || "訂閱序列失敗。", "danger");
       return;
     }
-    setMessage("已把聯絡人加入序列，worker 會依時間送出訊息。");
+    showMessage("已把聯絡人加入序列，worker 會依時間送出訊息。", "success");
     await reload();
   }
 
@@ -252,14 +272,14 @@ export function SequencesClient({
                 <button
                   type="button"
                   onClick={() => editSequence(sequence)}
-                  className="rounded-md border border-[#d7dbe0] px-3 py-2 text-sm text-[#344054] hover:bg-[#f8fafc]"
+                  className="rounded-md border border-[#d7dbe0] px-3 py-2 text-sm text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
                 >
                   編輯
                 </button>
                 <button
                   type="button"
                   onClick={() => setDeleteTargetId(sequence.id)}
-                  className="rounded-md border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50"
+                  className="rounded-md border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2"
                 >
                   刪除
                 </button>
@@ -276,24 +296,61 @@ export function SequencesClient({
         ))}
 
         {sequences.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-[#d7dbe0] bg-white p-6 text-sm text-[#667085]">
-            尚未建立序列。
-          </p>
+          <div
+            data-testid="sequences-empty-state"
+            className="rounded-lg border border-dashed border-[#d7dbe0] bg-[#f8fafc] p-6 text-sm text-[#667085]"
+          >
+            <p className="text-base font-semibold text-[#111827]">尚未建立序列。</p>
+            <p className="mt-2 leading-6">
+              可以先建立第一個培養流程，再把聯絡人加入序列；如果目前還沒有聯絡人，先回收件匣或聯絡人完成第一筆名單。
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={focusSequenceEditor}
+                data-testid="sequences-empty-create-cta"
+                className="inline-flex h-9 items-center justify-center rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+              >
+                建立第一個序列
+              </button>
+              <Link
+                href="/contacts"
+                data-testid="sequences-empty-open-contacts"
+                className="inline-flex h-9 items-center justify-center rounded-md border border-[#d7dbe0] bg-white px-3 text-sm font-medium text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+              >
+                前往聯絡人
+              </Link>
+            </div>
+          </div>
         ) : null}
       </section>
 
       <aside className="space-y-4">
         {message ? (
-          <p className="rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-sm text-[#344054]" role="status" aria-live="polite">
+          <p
+            className={`rounded-md border px-3 py-2 text-sm ${
+              messageTone === "danger"
+                ? "border-red-200 bg-red-50 text-red-700"
+                : messageTone === "warning"
+                  ? "border-amber-200 bg-amber-50 text-amber-800"
+                  : "border-[#d7dbe0] bg-white text-[#344054]"
+            }`}
+            role={messageTone === "danger" ? "alert" : "status"}
+            aria-live="polite"
+          >
             {message}
           </p>
         ) : null}
 
-        <section className="rounded-lg border border-[#d7dbe0] bg-white p-4">
+        <section id="sequence-editor-card" className="rounded-lg border border-[#d7dbe0] bg-white p-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-semibold text-[#111827]">{editingSequenceId ? "編輯序列" : "建立序列"}</h2>
             {editingSequenceId ? (
-              <button type="button" onClick={resetDraft} className="text-xs text-[#667085]">
+              <button
+                type="button"
+                onClick={resetDraft}
+                className="rounded-md text-xs text-[#667085] hover:text-[#344054] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+              >
                 取消
               </button>
             ) : null}
@@ -366,12 +423,17 @@ export function SequencesClient({
               onClick={createSequence}
               disabled={!canSaveSequence}
               title={saveDisabledReason || undefined}
+              aria-describedby={!canSaveSequence ? "sequence-save-disabled-reason" : undefined}
               className="w-full rounded-md bg-[#006fe6] px-4 py-2 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               data-testid="sequence-save-button"
             >
               {editingSequenceId ? "更新序列" : "建立序列"}
             </button>
-            {!canSaveSequence ? <p className="text-xs leading-5 text-[#667085]">{saveDisabledReason}</p> : null}
+            {!canSaveSequence ? (
+              <p id="sequence-save-disabled-reason" className="text-xs leading-5 text-[#667085]">
+                {saveDisabledReason}
+              </p>
+            ) : null}
           </div>
         </section>
 
@@ -413,12 +475,26 @@ export function SequencesClient({
               onClick={subscribe}
               disabled={Boolean(subscribeDisabledReason)}
               title={subscribeDisabledReason || undefined}
+              aria-describedby={subscribeDisabledReason ? "sequence-subscribe-disabled-reason" : undefined}
               className="w-full rounded-md bg-[#006fe6] px-4 py-2 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               data-testid="sequence-subscribe-button"
             >
               加入序列
             </button>
-            {subscribeDisabledReason ? <p className="text-xs leading-5 text-[#667085]">{subscribeDisabledReason}</p> : null}
+            {subscribeDisabledReason ? (
+              <p id="sequence-subscribe-disabled-reason" className="text-xs leading-5 text-[#667085]">
+                {subscribeDisabledReason}
+              </p>
+            ) : null}
+            {!hasContacts ? (
+              <Link
+                href="/contacts"
+                data-testid="sequence-subscribe-open-contacts"
+                className="inline-flex text-xs font-medium text-[#087f95] hover:text-[#0b4a6f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+              >
+                先前往聯絡人整理名單
+              </Link>
+            ) : null}
             {selectedSequence ? (
               <p className="text-xs leading-5 text-[#667085]">
                 目前選取：{selectedSequence.name}。加入後，worker 會依每個步驟的延遲時間建立排程訊息。
@@ -442,7 +518,7 @@ export function SequencesClient({
             <p className="mt-2 text-sm leading-6 text-[#475467]">
               刪除後，這個序列的步驟與後續訂閱排程會一併移除。若只是暫停發送，請改用「停用序列」再儲存。
             </p>
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => setDeleteTargetId("")}
@@ -497,7 +573,7 @@ function SequenceStepRemoveDialog({
         <p className="mt-2 text-sm leading-6 text-[#475467]">
           你即將從目前草稿移除第 {stepOrder} 封訊息。這只會先修改草稿，按下「建立序列」或「更新序列」後才會套用。
         </p>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={onCancel}

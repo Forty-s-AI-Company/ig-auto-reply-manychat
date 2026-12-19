@@ -3,7 +3,11 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getAppUrl } from "@/lib/app-url";
 import { requireApiUser } from "@/lib/auth";
-import { getMetaBusinessLoginPreference, type MetaBusinessLoginPreference, type MetaOAuthMode } from "@/lib/meta-oauth-start";
+import {
+  getMetaBusinessLoginPreference,
+  type MetaBusinessLoginPreference,
+  type MetaOAuthMode,
+} from "@/lib/meta-oauth-start";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
 
 export const runtime = "nodejs";
@@ -12,7 +16,6 @@ const META_OAUTH_STATE_COOKIE = "meta_oauth_state";
 const META_OAUTH_WORKSPACE_COOKIE = "meta_oauth_workspace";
 const META_OAUTH_MODE_COOKIE = "meta_oauth_mode";
 const DEFAULT_GRAPH_API_VERSION = "v25.0";
-
 const DEFAULT_META_OAUTH_MODE: MetaOAuthMode = "instagram";
 const DEFAULT_FACEBOOK_OAUTH_CALLBACK_PATH = "/api/meta/oauth/callback";
 const DEFAULT_INSTAGRAM_OAUTH_CALLBACK_PATH = "/api/instagram/oauth/callback";

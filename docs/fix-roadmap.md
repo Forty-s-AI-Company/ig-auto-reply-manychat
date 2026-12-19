@@ -1,3 +1,658 @@
+# Latest - 2026-07-04 Meta Dashboard preflight callback update
+
+Current status:
+
+- `[x]` Correct Meta app `InboxPilot` (`924285843989683`) was verified in the logged-in Meta Developers dashboard.
+- `[x]` Production Meta Webhook callback is persisted as `https://inboxpilot.carry-digital-nomad.in.net/api/webhooks/meta`.
+- `[x]` Instagram Webhook object shows core comments/messages subscriptions: `comments`, `message_reactions`, `messages`, `messaging_postbacks`, `messaging_seen`, and `standby`.
+- `[x]` Basic Settings contain production domains, privacy/terms URLs, data deletion callback, and website URL.
+- `[x]` Added `docs/meta-app-review-final-recording-preflight.md` as the one-page recording gate.
+
+Remaining:
+
+- `[ ]` Required Instagram permissions remain `可供測試`; App Review / Advanced Access is still not approved.
+- `[ ]` App icon still appears as an upload target; prepare reviewer-safe branding before final submission if required.
+- `[ ]` Final reviewer recording, redaction pass, reviewer-safe asset handoff, and manual Submit remain Hold.
+
+# Latest - 2026-07-03 Instagram media permission error clarity
+
+Current status:
+
+- `[x]` Instagram media fetch failures now distinguish token expiry, invalid token, permission / unsupported request, and generic read failure.
+- `[x]` Permission / unsupported request failures point operators to App Review / test-account / IG professional account checks.
+- `[x]` Media error mapping lives in a pure helper instead of the route module.
+
+Remaining:
+
+- `[ ]` Real Instagram media picker evidence still needs reviewer-safe approved/testable Meta permissions and connected assets.
+
+# Latest - 2026-07-03 Instagram token cron summary safe error
+
+Current status:
+
+- `[x]` Protected cron token refresh failure summaries now use safe channel-action wording.
+- `[x]` `failures.reason` no longer echoes raw provider token errors.
+
+Remaining:
+
+- `[ ]` Keep cron outputs out of public screenshots and reviewer evidence unless redacted.
+
+# Latest - 2026-07-03 Instagram token refresh safe error
+
+Current status:
+
+- `[x]` `/api/instagram/token/refresh` now returns safe channel-action feedback instead of raw provider errors.
+- `[x]` Token refresh failures point operators to reconnect Instagram and avoid echoing access-token wording / fbtrace details.
+
+Remaining:
+
+- `[ ]` Continue auditing protected cron / operator-only token refresh summaries for any raw provider details before public evidence recording.
+
+# Latest - 2026-07-03 Instagram comment sync safe error
+
+Current status:
+
+- `[x]` Instagram comment sync API failures now use safe Chinese messages instead of raw Meta Graph errors.
+- `[x]` Unsupported request / `fbtrace_id` details are redacted before reaching the API response.
+- `[x]` Token-expired failures point operators back to Instagram reconnect.
+
+Remaining:
+
+- `[ ]` Real reviewer-safe staging comment evidence still requires approved permissions / test assets before Meta submission.
+
+# Latest - 2026-07-03 Login submit gate clarity
+
+Current status:
+
+- `[x]` Email login now blocks empty Email / password before calling `/api/auth/login`.
+- `[x]` Login failure and network failure states now render as accessible alerts.
+- `[x]` The login submit button explains why it is disabled and shows a loading label while submitting.
+
+Remaining:
+
+- `[ ]` Continue checking first-run onboarding pages for any remaining raw error, ambiguous disabled state, or mobile CTA friction.
+
+# Latest - 2026-07-03 Automations empty-state duplicate CTA polish
+
+Current status:
+
+- `[x]` The Automations header create CTA is hidden only for the truly empty first-run state.
+- `[x]` The empty-state primary CTAs remain visible, so new users have one clear path instead of duplicate "新增自動化" buttons.
+
+Remaining:
+
+- `[ ]` Continue checking Automations mobile/editor paths for any remaining duplicate or unclear CTAs.
+
+# Latest - 2026-07-03 Mock webhook workspace/channel scope
+
+Current status:
+
+- `[x]` Authenticated production-mode mock webhook writes can pass the current workspace into `handleInboundMessage`.
+- `[x]` If a selected Instagram channel exists, mock inbound writes target that channel instead of creating a detached mock channel.
+- `[x]` If no selected channel exists but the workspace has exactly one enabled Instagram channel, the mock webhook falls back to that channel.
+
+Remaining:
+
+- `[ ]` Keep this route protected by auth or shared secret in deployed environments.
+- `[ ]` Treat mock webhook data as reviewer-safe synthetic data only.
+
+# Latest - 2026-07-03 Meta OAuth/Webhook helper extraction
+
+Current status:
+
+- `[x]` Meta OAuth callback error mapping and Instagram app-secret selection helpers now live in `src/lib/meta-oauth-callback.ts`.
+- `[x]` Meta OAuth start login-preference helper now lives in `src/lib/meta-oauth-start.ts`.
+- `[x]` Meta webhook fallback config helper now lives in `src/lib/meta-webhook-config.ts`.
+
+Remaining:
+
+- `[ ]` Keep route handlers thin and avoid importing route modules directly in unit tests.
+- `[ ]` Do not change Meta Dashboard settings or App Review status from this refactor.
+
+# Latest - 2026-07-03 Reviewer-safe local rehearsal smoke
+
+Current status:
+
+- `[x]` `npm run e2e:reviewer:ensure` creates reviewer-safe local demo data in `TEST_DATABASE_URL`.
+- `[x]` `npm run test:e2e:reviewer` verifies Dashboard, Channels, Inbox, Contacts, and Automations with reviewer-safe labels on desktop and mobile.
+
+Remaining:
+
+- `[ ]` Keep reviewer-safe staging credentials and real Instagram assets as manual handoff items.
+- `[ ]` Do not treat local rehearsal as final Meta App Review evidence.
+
+# Latest - 2026-07-03 Simple release E2E runner
+
+Current status:
+
+- `[x]` `npm run test:e2e:simple` now sets `INBOXPILOT_RELEASE_CHANNEL=simple` before running Playwright.
+- `[x]` The script also seeds the local E2E admin before the authenticated simple-release smoke.
+
+Remaining:
+
+- `[ ]` Keep simple-release smoke local / preview-safe; do not use it as a production deployment trigger.
+- `[ ]` Continue watching for skipped Playwright suites that should be executable local smoke.
+
+# Latest - 2026-07-03 Empty workspace E2E script entry
+
+Current status:
+
+- `[x]` `npm run test:e2e:empty` now runs the empty workspace seed helper before the activation-path Playwright smoke.
+- `[x]` The empty workspace path covers Dashboard, Channels connect, Inbox empty, Contacts empty, and Automations empty on desktop and mobile.
+
+Remaining:
+
+- `[ ]` Keep this smoke on TEST_DATABASE_URL only.
+- `[ ]` Use it as the local baseline before any future staging empty-tenant rehearsal.
+
+# Latest - 2026-07-03 Contacts E2E seed preflight
+
+Current status:
+
+- `[x]` `npm run test:e2e:contacts` now runs `e2e:admin:ensure` before the authenticated Contacts smoke.
+- `[x]` The prior Contacts smoke failure was narrowed to missing local E2E admin seed, not Contacts UI or API behavior.
+
+Remaining:
+
+- `[ ]` Continue checking remaining authenticated Playwright scripts for missing TEST_DATABASE_URL seed preflight.
+- `[ ]` Keep all E2E seed helpers away from production DB.
+
+# Latest - 2026-07-03 Inbox E2E seed preflight
+
+Current status:
+
+- `[x]` `npm run test:e2e:inbox` now runs `e2e:admin:ensure` before the authenticated Inbox smoke.
+- `[x]` The prior Inbox smoke failure was narrowed to missing local E2E admin seed, not a product route failure.
+
+Remaining:
+
+- `[ ]` Continue checking other authenticated Playwright scripts for missing TEST_DATABASE_URL seed preflight.
+- `[ ]` Keep all E2E seed helpers away from production DB.
+
+# Latest - 2026-07-03 Authenticated E2E seed preflight
+
+Current status:
+
+- `[x]` `npm run test:e2e:auth` now runs `e2e:admin:ensure` before Playwright authenticated route smoke.
+- `[x]` Billing / Referrals / Wallet smoke passed after seeding the local test admin.
+
+Remaining:
+
+- `[ ]` Keep local E2E seed helpers pointed at TEST_DATABASE_URL only.
+- `[ ]` Do not use this script against production DB.
+
+# Latest - 2026-07-03 Instagram channel action status accessibility
+
+Current status:
+
+- `[x]` Instagram channel action result text now exposes a polite live status region.
+- `[x]` Source coverage guards the accessible status treatment for media, comments, and token action feedback.
+
+Remaining:
+
+- `[ ]` Real staging connected-channel evidence still needs reviewer-safe account assets.
+- `[ ]` Keep API behavior and provider permissions unchanged in this accessibility-only pass.
+
+# Latest - 2026-07-03 PayUNI redirect fallback localization
+
+Current status:
+
+- `[x]` PayUNI auto-submit fallback page now uses `zh-Hant` and Traditional Chinese title/button copy.
+- `[x]` Unit coverage guards against English fallback copy returning to the payment redirect surface.
+
+Remaining:
+
+- `[ ]` Keep PayUNI production gateway switching as a manual launch gate.
+- `[ ]` Final browser QA should still verify the Sandbox redirect page with real sandbox credentials.
+
+# Latest - 2026-07-03 Inbox setup reply launch-scope wording
+
+Current status:
+
+- `[x]` Inbox setup reply suggestion now references `Meta 商業資產` instead of `Meta / Facebook 資產`.
+- `[x]` Source coverage prevents the draft helper from reintroducing the broader Facebook wording.
+
+Remaining:
+
+- `[ ]` Continue auditing operator-visible Inbox helper copy for launch-scope drift.
+- `[ ]` Keep actual Meta account permission changes separate from copy-only fixes.
+
+# Latest - 2026-07-03 Channel action feedback provider wording
+
+Current status:
+
+- `[x]` Token refresh disabled reason now labels legacy page-based connections as `Meta Page Login（舊流程）`.
+- `[x]` Source coverage prevents this surface from drifting back to `Facebook 粉專登入`.
+
+Remaining:
+
+- `[ ]` Continue keeping OAuth/token behavior changes separate from display-only copy alignment.
+- `[ ]` Real connected-channel evidence still needs reviewer-safe staging assets before Meta App Review submission.
+
+# Latest - 2026-07-03 Channel login provider label alignment
+
+Current status:
+
+- `[x]` Channels settings now labels legacy page-based connections as `Meta Page Login（舊流程）`.
+- `[x]` Connect success page uses the same legacy provider wording instead of `Meta / Facebook`.
+- `[x]` Source coverage guards provider labels across settings and success surfaces.
+
+Remaining:
+
+- `[ ]` Continue local-only channel evidence checks for real connected-channel metadata and reviewer-safe staging data.
+- `[ ]` Keep actual OAuth behavior changes separate from this display-only copy alignment.
+
+# Latest - 2026-07-03 Social connect legacy Meta Page Login copy polish
+
+Current status:
+
+- `[x]` Social connect no longer labels the legacy page-based flow as `Facebook / Meta Login`.
+- `[x]` The legacy flow is now described as `Meta Page Login（舊流程）`, with Instagram OAuth called out as the primary launch path.
+- `[x]` Secondary action copy now says `重新授權粉專`, reducing confusion with the main Instagram account switch action.
+
+Remaining:
+
+- `[ ]` Continue local-only reviewer-safe OAuth / channel evidence checks without sending Meta App Review.
+- `[ ]` Keep broader Meta Business Login changes behind App Review and account-asset validation.
+
+# Latest - 2026-07-03 Channels controlled provider copy polish
+
+Current status:
+
+- `[x]` Channels settings and connect pages now describe Telegram / TikTok / WhatsApp as future controlled channels, not near-ready authorization flows.
+- `[x]` Disabled provider cards keep clear reasons and do not imply token storage or OAuth flow is available before launch.
+- `[x]` Source coverage guards the controlled-provider wording on both `/channels` and `/channels/connect`.
+
+Remaining:
+
+- `[ ]` Continue local-only sweeps for channel connection edge cases, Instagram metadata, and reviewer-safe staging evidence.
+- `[ ]` Keep all non-Instagram providers behind separate security, platform, and support readiness work.
+
+# Latest - 2026-07-03 Official v2 launch channel scope polish
+
+Current status:
+
+- `[x]` `/official/v2` no longer displays Messenger as an active channel badge.
+- `[x]` `/official/v2` integration copy is now scoped to IG comments, Meta OAuth, and Webhooks.
+- `[x]` Source coverage prevents the legacy v2 page from reintroducing `siFacebook`, Messenger labels, or Messenger permission claims.
+
+Remaining:
+
+- `[ ]` Continue local-only sweep for old public pages and authenticated surfaces that can still over-promise unsupported channels.
+- `[ ]` Keep non-Instagram expansion behind explicit App Review, security, and operational support gates.
+
+# Latest - 2026-07-03 Public marketing launch-scope copy polish
+
+Current status:
+
+- `[x]` Templates page no longer mentions `LINE OA` as a launch-scope automation destination.
+- `[x]` About and Status pages now consistently use `PayUNI` naming.
+- `[x]` Official v3 landing integrations no longer describe Messenger as an active launch-scope permission.
+- `[x]` Source coverage guards public marketing pages from drifting back to unsupported channel claims or old PayUni spelling.
+
+Remaining:
+
+- `[ ]` Continue local-only sweeps for public onboarding pages, authenticated activation, and Billing / referral-credit clarity.
+- `[ ]` Keep non-Instagram channel expansion behind explicit platform, security, and App Review gates.
+
+# Latest - 2026-07-03 Contact support copy redaction polish
+
+Current status:
+
+- `[x]` Contact page now uses consistent `PayUNI` naming.
+- `[x]` Support copy no longer asks users to email complete Meta App IDs, PayUNI merchant identifiers, full card data, tokens, cookies, or production keys.
+- `[x]` Contact page now asks for redacted screenshots, error codes, timestamps, steps, and masked lookup references.
+- `[x]` Source coverage guards the support page from returning to unsafe support-data requests.
+
+Remaining:
+
+- `[ ]` Continue local-only product sweeps for public trust pages and authenticated paid/onboarding paths.
+- `[ ]` Keep real payment reconciliation, production keys, and Meta reviewer assets behind manual secure handoff.
+
+# Latest - 2026-07-03 Public API docs launch-safe scope
+
+Current status:
+
+- `[x]` `/api-docs` no longer lists internal or not-yet-public provider routes as official product APIs.
+- `[x]` API docs now focus on Instagram OAuth, Meta Webhook, PayUNI Sandbox, and scoped core app APIs.
+- `[x]` Public API copy now states that other channels and local test providers stay in controlled testing rather than public launch documentation.
+- `[x]` Source coverage guards against reintroducing Meta Facebook / Telegram / Mock / WhatsApp public API claims.
+
+Remaining:
+
+- `[ ]` Continue local-only product sweeps for public support pages, first-paid experience, and authenticated activation paths.
+- `[ ]` Keep unsupported provider expansion behind manual launch, App Review, and security gates.
+
+# Latest - 2026-07-03 Profile controlled settings polish
+
+Current status:
+
+- `[x]` Profile page no longer implies Apple / Telegram login methods are already waiting behind a hidden entry.
+- `[x]` Additional login methods now show a clear controlled-opening disabled UX with visible reason copy.
+- `[x]` Notification settings copy now has a real next-step link to `/channels#notifications`.
+- `[x]` Source coverage guards against returning to ambiguous profile settings copy.
+
+Remaining:
+
+- `[ ]` Continue local-only product sweeps for remaining profile/settings, Inbox, Contacts, Automations, and Billing surfaces.
+- `[ ]` Keep actual auth-provider expansion behind security review and manual launch gates.
+
+# Latest - 2026-07-03 Official landing channel scope alignment
+
+Current status:
+
+- `[x]` `/official` landing page no longer advertises WhatsApp, Messenger, TikTok, or YouTube as active product channels.
+- `[x]` Public channel promise is now scoped to Instagram and Meta authorization, matching the current launchable product surface.
+- `[x]` Footer social icons no longer imply unsupported multi-channel delivery.
+- `[x]` Source regression coverage now guards the active landing page from reintroducing unsupported channel claims.
+
+Remaining:
+
+- `[ ]` Continue local-only product sweeps across first-run onboarding, Inbox / Contacts / Automations, and Billing / Referral credit until all visible-but-unusable surfaces are closed.
+- `[ ]` Keep Vercel Preview / PR delivery batched until preview quota pressure is no longer a concern.
+
+# Latest - 2026-07-03 Sequences / Segments empty-state activation polish
+
+Current status:
+
+- `[x]` `Sequences` 空頁面不再只剩一句「尚未建立序列」，而是提供建立第一個序列與前往聯絡人的實際下一步 CTA。
+- `[x]` 當目前沒有聯絡人可加入序列時，`訂閱聯絡人` 控制項現在會清楚說明原因，並提供回到聯絡人的實際路徑。
+- `[x]` `Segments` 空頁面不再只是靜態提示，已補上建立第一個分群、前往聯絡人、以及尚未連接 IG 時的設定入口 CTA。
+- `[x]` Empty workspace Playwright smoke 現在額外覆蓋 `/sequences` 與 `/segments` 的 desktop / mobile first-run 路徑。
+- `[x]` Focused source tests、`npm run lint`、`npm run build -- --webpack`、`npm test` 都已在本機通過。
+
+Remaining:
+
+- `[ ]` 繼續檢查新使用者首次啟用路徑裡 `Contacts / Automations` 的 mobile CTA 密度、panel 遮擋與 disabled UX 一致性。
+- `[ ]` 之後再收掉更後段的 first-paid-experience：Pricing / Signup / Billing / Referrals 文案與 CTA 一致性。
+
+# Latest - 2026-07-03 Dashboard / Inbox onboarding CTA polish
+
+Current status:
+
+- `[x]` Dashboard 在已連接 Instagram 但尚無對話時，最近訊息空狀態已改成先導向 `收件匣`，不再把 `/mock-tester` 當成主要 first-run CTA。
+- `[x]` Full release 仍保留測試工具，但已降級為次要文字 CTA，避免新工作區把內部驗證工具誤認成產品主流程。
+- `[x]` Dashboard 右上主 CTA 現在會依 onboarding 階段切換：未連線時 `連接 IG`、零訊息或 simple release 時 `查看收件匣`、有資料後才回到 `新增廣播`。
+- `[x]` Inbox 頁首移除沒有動作的假 `設定` 圖示，避免新使用者看到像可點擊但其實沒作用的控制項。
+- `[x]` Focused source tests、`npm run lint`、`npm run build -- --webpack`、`npm test`、`tests/e2e/empty-workspace-activation.spec.ts` 都已在本機通過。
+
+Remaining:
+
+- `[ ]` 繼續檢查新使用者啟用路徑後段的 `Contacts / Automations`，收掉剩餘空狀態 dead end、假入口與 mobile CTA 擠壓。
+- `[ ]` 先維持 `/mock-tester` 為 internal/reviewer 輔助工具定位，不要再讓它回到公開 onboarding 主線。
+
+# Latest - 2026-07-03 Financial surfaces CTA polish
+
+Current status:
+
+- `[x]` Billing now exposes a clearer next-step path from plan payment to `推薦活動` and `折抵金錢包`, so users do not need to guess where pending / available credits are tracked.
+- `[x]` Billing add-on labels are localized to user-facing Traditional Chinese instead of leaving `Message Events`, `Active Contacts`, `Team Seat`, and `Retention` English strings in the product surface.
+- `[x]` Wallet empty state now links back to `推薦活動` and `方案與用量`, making the zero-ledger path actionable instead of ending on a static message.
+- `[x]` Referrals now points users back to `方案與用量` when they need to verify pending / available credit timing.
+- `[x]` Focused source tests, `npm run lint`, `npm run build -- --webpack`, `npm test`, and targeted Playwright smoke for Billing / Referrals / Wallet / Affiliate are green locally.
+
+Remaining:
+
+- `[ ]` Continue the first-paid-experience product sweep: Pricing / Signup / Dashboard / Billing handoff still needs a fuller CTA and copy consistency audit.
+- `[ ]` Keep cash payout, PayUNI production, production DB changes, and production deployment behind manual launch gates.
+
+# Latest - 2026-07-03 Local reviewer/build parity + Automations CTA de-dup
+
+Current status:
+
+- `[x]` Brought the main worktree back in sync with the staging reviewer-safe lane for mock inbound workspace/channel scoping.
+- `[x]` Extracted Meta OAuth / webhook helper exports out of App Router route files into `src/lib/meta-oauth-start.ts`, `src/lib/meta-oauth-callback.ts`, and `src/lib/meta-webhook-config.ts`, so local `next build --webpack` is green again on Next.js 16.
+- `[x]` Added `tests/mock-webhook-route.test.ts` to lock the deployed reviewer-safe mock inbound route behavior.
+- `[x]` Full local validation is green again:
+  - `npm run lint`
+  - `npm test`
+  - `npm run build -- --webpack`
+  - `npm run test:e2e:empty`
+  - `npm run test:e2e:reviewer`
+- `[x]` Fixed Automations empty-state CTA duplication by hiding the header-level `新增自動化` CTA when the real empty-state create CTA is already the primary action.
+- `[x]` Re-ran `tests/e2e/automations-editor.spec.ts`; desktop/mobile editor smoke is green again.
+
+Remaining:
+
+- `[ ]` Continue the authenticated product-flow QA sweep beyond Automations: Dashboard / Billing / Wallet / Referrals / first-paid-experience copy and disabled UX.
+- `[ ]` Keep Meta App Review in Hold until secure credential handoff, final redaction, and Business Verification / Advanced Access checks are complete.
+
+# Latest - 2026-07-03 Meta reviewer-safe evidence package
+
+Current status:
+
+- `[x]` Added a reviewer-safe evidence matrix separating direct-recording proof from demo-data, manual-asset, and not-yet-safe proof.
+- `[x]` Confirmed source-level support exists for Channels connect entry, connected-channel UI, Inbox, Contacts, Automations setup, and the public Privacy/Terms/Data Deletion pages.
+- `[x]` Synced submission package, checklist, recording shot list, screenshot checklist, and operator workbook to the same evidence boundaries.
+- `[x]` Added `docs/meta-reviewer-demo-data-prep-runbook.md` to map existing local seed / fixture assets into reviewer-safe rehearsal lanes.
+- `[x]` Added `docs/meta-reviewer-staging-rehearsal-gap-audit.md` to separate what local rehearsal already proves from what still needs a reviewer-safe staging tenant or real Instagram asset lane.
+- `[x]` Re-ran `npm run e2e:reviewer:ensure` and `npm run test:e2e:reviewer`; the local reviewer-safe rehearsal still passes on desktop/mobile.
+- `[x]` Added `docs/meta-reviewer-staging-tenant-sop.md` to define the manual staging login, synthetic-only workspace, Instagram asset lane, pre-recording validation, and post-review cleanup flow.
+- `[x]` Created a real reviewer-safe staging tenant through the product signup flow and verified the empty-workspace path on Dashboard / Channels / Inbox / Contacts / Automations.
+- `[x]` Created and saved a reviewer-safe staging automation draft named `Meta Review Keyword Reply`.
+- `[x]` Fixed `src/app/api/webhooks/mock/route.ts` locally so authenticated staging mock inbound writes use the current workspace instead of silently falling back to the default workspace.
+- `[x]` Added `tests/mock-webhook-route.test.ts` to lock the authenticated workspace scope regression.
+
+Remaining:
+
+- `[x]` Completed a real reviewer-safe Instagram OAuth lane on staging using the logged-in reviewer-safe Instagram session; the callback now returns `status=success`, and the connected channel is visible in Channels, the sidebar account dropdown, and the scoped Inbox / Contacts surfaces.
+- `[x]` Closed the reviewer-safe staging remote synthetic data lane; staging `/mock-tester` now lands a visible reviewer-safe conversation/contact in the same reviewer workspace, and the resulting Inbox / Contacts evidence is recordable.
+- `[ ]` Vercel Preview env pull currently does not expose staging DB connection vars, so remote seeding cannot be completed from the current CLI lane alone.
+- `[ ]` Prepare secure reviewer credential handoff for the staging tenant.
+- `[x]` Fill Meta Dashboard webhook callback URL and verify token in Meta Developers for the production webhook endpoint.
+- `[ ]` Re-check Business Verification / Advanced Access / technical provider status before final submission.
+
+# Latest - 2026-07-03 Broadcasts disabled action clarity
+
+# Latest - 2026-07-03 Meta App Review preflight gap audit
+
+Current status:
+
+- `[x]` Confirmed the correct Meta app is `InboxPilot` (`924285843989683`).
+- `[x]` Confirmed Dashboard is published and currently shows no required actions.
+- `[x]` Confirmed Basic Settings already contain production domain, contact email, privacy policy URL, terms URL, data deletion callback URL, and website URL.
+- `[x]` Confirmed required Instagram permissions are still only `可供測試`.
+- `[x]` Completed Instagram API setup webhook callback / verify token configuration in Meta Developers.
+- `[x]` Corrected App Review docs to treat `/api/instagram/oauth/callback` as the current production Instagram callback path.
+
+Remaining:
+
+- `[ ]` Review Business Verification / Advanced Access / technical provider status manually in Meta Dashboard.
+- `[ ]` Prepare reviewer-safe login, Instagram asset, test conversation, and test comment evidence.
+- `[ ]` Record reviewer walkthrough and capture redacted screenshots.
+- `[ ]` Submit Meta App Review manually after final product/security sign-off.
+
+Current status:
+
+- [x] Broadcast draft creation now shows which required fields are missing before the button can be used.
+- [x] Broadcast row actions now expose clearer disabled titles / labels for busy, sent, and sending states.
+- [x] Focused source coverage guards the disabled UX copy and linkage.
+
+Remaining:
+
+- [ ] Continue local-only product sweeps while Vercel Preview quota is conserved.
+
+# Latest - 2026-07-03 Inbox custom reminder disabled reason linkage
+
+Current status:
+
+- [x] Inbox custom reminder controlled-opening action now exposes a visible reason.
+- [x] Custom reminder action references the visible reason through aria-describedby while still providing click feedback.
+- [x] Inbox authenticated smoke coverage checks the disabled reason linkage.
+
+Remaining:
+
+- [ ] Continue local-only product sweeps while Vercel Preview quota is conserved.
+
+# Latest - 2026-07-03 Channels settings disabled reason linkage
+
+Current status:
+
+- [x] Channels settings disabled controls now expose visible controlled-opening reasons.
+- [x] Disabled setting buttons reference their reason text with aria-describedby.
+- [x] Auth smoke coverage checks the reason linkage for notification, display, logs, sequence, and conversion controls.
+
+Remaining:
+
+- [ ] Continue local-only product sweeps while Vercel Preview quota is conserved.
+
+# Latest - 2026-07-03 Social connect disabled provider reason linkage
+
+Current status:
+
+- [x] Social connect disabled provider buttons now reference their visible disabled reason with aria-describedby.
+- [x] Regression coverage guards against returning to disconnected disabled provider copy.
+
+Remaining:
+
+- [ ] Continue local-only product sweeps while Vercel Preview quota is conserved.
+
+# Latest - 2026-07-03 Automations basic and sequence disabled reason linkage
+
+Current status:
+
+- [x] Basic automation controlled-opening actions now link to their visible disabled reason.
+- [x] Simple-release sequence gate now links to visible scope explanation instead of relying on title alone.
+- [x] Source and Playwright regression coverage guard the disabled UX linkage.
+
+Remaining:
+
+- [ ] Continue local-only product sweeps while Vercel Preview quota is conserved.
+
+# Latest - 2026-07-03 Automations disabled controls reason linkage
+
+Current status:
+
+- [x] Automations overview回收桶 disabled control now links to a visible controlled-opening reason.
+- [x] Automation editor more-actions disabled control now links to a visible permission / audit prerequisite reason.
+- [x] Playwright smoke checks the disabled reasons are visible and connected through aria-describedby.
+
+Remaining:
+
+- [ ] Continue local-only product sweeps while Vercel Preview quota is conserved.
+
+# Latest - 2026-07-03 Inbox disabled controls reason linkage
+
+Current status:
+
+- [x] Inbox header disabled controls now connect to the visible disabled hint through aria-describedby.
+- [x] Inbox contact action disabled controls now connect to their export / block reason text.
+- [x] Inbox automation pause and sequence subscribe disabled controls now expose their visible reason through aria-describedby.
+- [x] Authenticated Inbox smoke now checks the most important disabled reason links.
+
+Remaining:
+
+- [ ] Continue local-only product sweeps while Vercel Preview quota is conserved.
+
+# Latest - 2026-07-03 Channels connect disabled reason linkage
+
+Current status:
+
+- [x] Channels connect controlled / disabled platform cards now connect their visible disabled reason to the disabled button with aria-describedby.
+- [x] Regression coverage guards against the connect page returning to title-only disabled platform explanations.
+
+Remaining:
+
+- [ ] Continue local-only sweeps for visible-but-unusable controls while Vercel Preview quota is conserved.
+
+# Latest - 2026-07-03 Analytics simple-release broadcast gate visible reason
+
+Current status:
+
+- [x] Analytics simple-release broadcast management gate now exposes the disabled reason through visible helper text and aria-describedby.
+- [x] Regression coverage prevents the broadcast gate from returning to a title-only explanation.
+
+Remaining:
+
+- [ ] Continue local-only sweeps for visible-but-unusable controls while Vercel Preview quota is conserved.
+
+# Latest - 2026-07-03 Contacts batch tag disabled reason polish
+
+Current status:
+
+- [x] Contacts batch add / remove tag buttons now expose a disabled reason through title and aria-describedby.
+- [x] The batch toolbar now shows a visible reason when tags are missing or no batch tag is selected.
+- [x] Source regression coverage prevents the batch actions from returning to silent disabled controls.
+
+Remaining:
+
+- [ ] Continue local-only product sweeps while Vercel Preview deployment quota is rate-limited.
+
+# Latest - 2026-07-03 Referral affiliate backend error wording cleanup
+
+Current status:
+
+- [x] Referral page now says controlled payment instead of cash withdrawal when explaining unavailable tracking boundaries.
+- [x] Affiliate page no longer says it will reopen cash commission in public copy.
+- [x] Affiliate and payout service errors now use controlled affiliate payment / internal review balance wording.
+- [x] Regression tests guard against the old cash-withdrawal service strings returning.
+
+Remaining:
+
+- [ ] Keep cash payout and production payment operations behind manual launch gates.
+
+# Latest - 2026-07-03 Admin affiliate controlled-review wording
+
+Current status:
+
+- [x] Admin affiliate surface now uses 受控聯盟審核 instead of a broad partner-management title.
+- [x] Operator copy now describes controlled cooperation eligibility and payment-review state instead of public-facing cash / bank-data wording.
+- [x] Auth smoke expectations were updated for the new affiliate disabled-payment copy.
+
+Remaining:
+
+- [ ] Keep cash payout and production payment operations behind legal / tax / anti-fraud / reconciliation gates.
+
+# Latest - 2026-07-03 Affiliate public cash wording de-emphasis
+
+Current status:
+
+- [x] /affiliate disabled CTA now says 受控聯盟後續開放 instead of cash-first wording.
+- [x] The controlled status section now uses 受控聯盟付款狀態.
+- [x] The old commission table is presented as internal calculation records, not as an open payout surface.
+- [x] Source regression tests guard against the old cash-first CTA and section title returning.
+
+Remaining:
+
+- [ ] Keep cash payout, production DB changes, PayUNI production, and production deployment behind manual launch gates.
+- [ ] After Vercel Preview quota recovers, batch PR / Preview validation can resume.
+
+# Latest - 2026-07-02 Referral credit rule docs v1 alignment
+
+Current status:
+
+- [x] Referral docs now state non-cash credits, 7-day refund observation, 30-day usage, and clawback / debit handling.
+- [x] Affiliate cash docs are framed as controlled future operations, not current public payout.
+- [x] Billing plan docs no longer promise public add-on cash commission.
+- [x] Regression coverage guards against the old 180-day and cash-first rules returning.
+
+Remaining:
+
+- [ ] Keep PayUNI production, cash payout, production DB changes, and production deploy behind manual launch gates.
+
+# Latest - 2026-07-02 Affiliate payout blocker copy hardening
+
+Current status:
+
+- [x] Affiliate payout blocker reasons now use 內部可審核 / 受控聯盟 wording instead of 可提領佣金.
+- [x] Regression coverage guards the service path from reintroducing withdrawable-commission copy.
+
+Remaining:
+
+- [ ] Cash payout remains gated behind legal, tax, anti-fraud, payout-profile, refund / clawback, and provider reconciliation approval.
+
+# Latest - 2026-07-02 Affiliate public title credit-first wording
+
+Current status:
+
+- [x] /affiliate now uses the title 推薦折抵與受控聯盟 instead of presenting the page as public 聯盟分潤.
+- [x] The status card now emphasizes controlled cash operations while keeping referral credit v1 as the public direction.
+- [x] Source and route smoke expectations were updated to prevent the old cash-first heading from returning.
+
+Remaining:
+
+- [ ] Keep cash payout hidden behind legal, tax, anti-fraud, reconciliation, and operator approval gates.
+
 # Latest - 2026-07-02 Financial surfaces mobile and cash-payout wording QA
 
 Current status:
@@ -213,7 +868,7 @@ Remaining:
 
 Current status:
 
-- `[x]` 推薦折抵已正式收斂成公開產品主線，現金分潤暫時降級為受控能力。
+- `[x]` 推薦折抵已正式收斂成公開產品主線，現金型合作暫時降級為受控內部能力。
 - `[x]` 推薦折抵現在先進 `pending`，7 天後才會變成 `available`。
 - `[x]` 可用折抵的產品規則已改成 30 天內使用，逾期失效。
 - `[x]` 退款 reconciliation service 已可取消 pending 折抵，並針對 available 折抵建立 idempotent clawback debit。
@@ -224,23 +879,23 @@ Current status:
 Remaining:
 
 - `[ ]` 仍需把實際 PayUNI refund callback 接到 refund reconciliation service。
-- `[ ]` 如果後續真的要重新開放現金分潤，仍需法務條款、反作弊、對帳與付款 SOP 收斂。
+- `[ ]` 如果後續真的要重新開放受控聯盟付款，仍需法務條款、反作弊、對帳與付款 SOP 收斂。
 
 # Latest - 2026-07-01 Affiliate / Referral MVP closeout
 
 Current status:
 
-- `[x]` 推薦活動與聯盟分潤已拆清楚：推薦活動是試用 / 折抵，聯盟分潤是 Creator+ 審核後的現金佣金。
+- `[x]` 推薦活動與受控聯盟已拆清楚：公開主線是試用 / 折抵，受控聯盟僅保留內部審核與後續付款能力。
 - `[x]` 推薦頁只顯示目前可驗證的註冊、啟用、付費轉換與折抵金，不再暗示尚未建模的點擊數。
-- `[x]` 聯盟頁補上等待確認、可提領、提領申請中、已付款等 MVP 指標與提領 blocker。
-- `[x]` 管理端提領申請有核准 / 退回操作入口，並說明核准不等於自動匯款。
+- `[x]` 受控聯盟頁補上等待確認、內部可審核、內部審核中、內部已結案等狀態與付款 blocker。
+- `[x]` 管理端內部付款審核有核准 / 退回操作入口，並說明核准不等於自動匯款。
 - `[x]` `POST /api/affiliate/apply` 已補 same-origin 與 rate limit。
 
 Remaining:
 
 - `[ ]` Click tracking 仍需專用事件表、去重與防作弊規則，尚未開放為真 KPI。
-- `[ ]` 自助提領仍需 payout profile 表單、稅務 / 銀行資料審核、退款 / clawback SOP 與對帳流程。
-- `[ ]` Public affiliate cash payout launch 仍需法務條款、防舞弊、營運與 PayUNI production gate 人工簽核。
+- `[ ]` 若未來開放受控付款，仍需 payout profile 表單、稅務 / 付款資料審核、退款 / clawback SOP 與對帳流程。
+- `[ ]` Public cash payout remains Hold；正式開放仍需法務條款、防舞弊、營運與 PayUNI production gate 人工簽核。
 
 # Latest - 2026-07-01 Social connect settings terminology polish
 
@@ -300,19 +955,19 @@ Remaining:
 - `[ ]` 若後續要讓測試工具支援多 channel / 多 persona，需要另補 channel picker 與 tenant-safe seeded smoke。
 - `[ ]` 繼續掃描 admin-only 頁面是否仍有深色內部工具樣式。
 
-# Latest - 2026-07-01 Affiliate light-theme and eligibility UX polish
+# Latest - 2026-07-01 Affiliate light-theme and controlled-payment UX polish
 
 Current status:
 
-- `[x]` 聯盟分潤頁不再使用深色內部工具卡片。
-- `[x]` 不符合 Creator 以上方案時，申請現金分潤按鈕會清楚 disabled，避免使用者按下後才被 API 拒絕。
-- `[x]` 聯盟狀態、等級、佣金狀態與佣金紀錄已改成使用者可讀的繁體中文與亮色表格。
+- `[x]` 推薦折抵與受控聯盟頁不再使用深色內部工具卡片。
+- `[x]` 受控聯盟付款未開放時，申請按鈕會清楚 disabled，避免使用者按下後才被 API 拒絕。
+- `[x]` 聯盟狀態、等級、內部計算狀態與計算紀錄已改成使用者可讀的繁體中文與亮色表格。
 - `[x]` Source-level regression test 防止聯盟頁回到暗色樣式與 raw `not_applied` / date formatting。
 
 Remaining:
 
-- `[ ]` 聯盟分潤仍不是 simple release 主軸；正式開通前仍需 affiliate terms、anti-fraud、refund/clawback 與 payout reconciliation。
-- `[ ]` 繼續掃描 admin-only 聯盟 / 提領頁是否仍有深色內部工具樣式。
+- `[ ]` 受控聯盟付款仍不是 simple release 主軸；正式開通前仍需 affiliate terms、anti-fraud、refund/clawback 與 payout reconciliation。
+- `[ ]` 繼續掃描 admin-only 受控聯盟 / 付款審核頁是否仍有深色內部工具樣式。
 
 # Latest - 2026-07-01 Wallet light-theme polish
 
@@ -3114,8 +3769,8 @@ Remaining:
 
 
 ## [2026-07-02] QA Analysis Complete
-- [x] Staging ���ҥ������ݨ�ݽ]�� (UI�@�P�ʻP�����s�ư�)
-- [ ] Analytics �����Ϫ��� (�����u�ƶ���)
+- [x] Staging ���ҥ������ݨ�ݽ]�� (UI�@�P�ʻP�����s�ư�)
+- [ ] Analytics �����Ϫ��� (�����u�ƶ���)
 
 
 ## Latest - 2026-07-02 Analytics Recharts 7-day message trend
@@ -3300,6 +3955,25 @@ Remaining:
 - `[ ]` Preview / Staging browser QA should still exercise the full public path: Pricing -> Signup with `?ref=` -> Billing Sandbox -> Referrals / Wallet copy.
 - `[ ]` PayUNI production go-live remains a separate manual gate.
 
+## 2026-07-03 - Billing custom-plan disabled UX polish
+
+Current status:
+
+- `[x]` Agency / custom-sales checkout now shows a visible disabled reason instead of relying only on hover `title`.
+- `[x]` The disabled checkout reason is connected with `aria-describedby`, so touch/mobile and assistive-tech users can understand why the CTA is unavailable.
+- `[x]` Billing source-level coverage now guards the custom-plan disabled copy.
+- `[x]` Affiliate controlled-payment disabled CTA now has an explicit described-by reason and clarifies it does not submit a payment request.
+- `[x]` Referrals simple-release view now explains that the Wallet ledger is a full-release surface instead of silently hiding the link.
+- `[x]` Sequences save / subscribe disabled reasons are now connected with `aria-describedby` instead of being only adjacent helper copy.
+- `[x]` AI Settings model test / refresh disabled states now expose visible helper copy and `aria-describedby` when API keys are missing.
+- `[x]` Instagram profile refresh status text is now connected to the refresh control with `aria-describedby`.
+- `[x]` Contacts empty-state disabled actions now show their disabled reason visibly instead of relying only on hover titles.
+
+Remaining:
+
+- `[ ]` PayUNI production go-live remains a separate manual gate; local product polish does not deploy or switch gateway mode.
+- `[ ]` Continue local-mode product sweeps for any remaining visible-but-unusable Billing / Wallet / Referral controls.
+
 ## Latest - 2026-07-02 New-user activation path empty-state QA
 
 Current status:
@@ -3312,7 +3986,7 @@ Current status:
 
 Remaining:
 
-- `[ ]` A Preview / Staging browser QA pass should still exercise a truly empty workspace because local E2E fixtures intentionally seed data for authenticated flow tests.
+- `[x]` A Preview / Staging browser QA pass now exercises a truly empty workspace with a fresh staging tenant on desktop/mobile.
 - `[ ]` Meta App Review, PayUNI production go-live, and final production deploy remain separate manual gates.
 
 ## Latest - 2026-07-02 Empty workspace activation smoke
@@ -3326,7 +4000,7 @@ Current status:
 
 Remaining:
 
-- `[ ]` Run the same empty-workspace path on Preview / Staging with a real empty test tenant before public paid launch.
+- `[x]` Ran the same empty-workspace path on Preview / Staging with a real empty test tenant before public paid launch.
 - `[ ]` Keep Production deployment and Production DB out of this test path unless a separate controlled launch runbook explicitly authorizes them.
 
 ## Latest - 2026-07-03 Reviewer-safe staging remote demo-data lane
@@ -3342,3 +4016,988 @@ Remaining:
 
 - [ ] Push this staging-only fix through the staging branch and confirm staging.carry-digital-nomad.in.net/mock-tester synthetic reviewer traffic becomes visible in staging Inbox and Contacts.
 - [ ] After UI confirmation, update the Meta reviewer staging SOP to mark connected-channel plus remote Inbox / Contacts evidence as recordable.
+
+
+## Latest - 2026-07-03 Empty workspace activation CTA clickthrough
+
+Current status:
+
+- `[x]` Contacts first-run CTA now matches Dashboard / Inbox and routes to `/channels/connect`.
+- `[x]` Empty workspace smoke now clicks through Dashboard, Inbox, Contacts, and Automations CTAs on desktop and mobile instead of only checking hrefs.
+- `[x]` Automations empty state smoke confirms “新增自動化” opens the template dialog and “查看基礎流程” switches to the basic-flow surface.
+
+Remaining:
+
+- `[ ]` Keep Production deployment and Production DB out of this test path unless a separate controlled launch runbook explicitly authorizes them.
+- `[ ]` Meta App Review, PayUNI production go-live, and final controlled Production launch remain separate manual gates.
+
+## Latest - 2026-07-03 Channels connect card accessibility polish
+
+Current status:
+
+- `[x]` Connectable platform cards now have visible keyboard focus treatment.
+- `[x]` Connect / disabled platform cards stack on mobile and use row layout on wider screens.
+- `[x]` Decorative platform icons no longer expose technical icon IDs to assistive technology.
+
+Remaining:
+
+- `[ ]` Continue product walkthroughs for any remaining visible-but-unusable controls in onboarding, Inbox, Contacts, Automations, Billing, and Referrals.
+
+## 2026-07-03 - Activation follow-up accessibility polish
+
+- 已完成：Social connect CTA/link focus states、decorative icons、Inbox post-connect icon-only actions accessibility。
+- 驗證：focused Vitest 與 Inbox authenticated Playwright smoke 通過。
+- 下一步：若沒有人工阻塞，繼續檢查新使用者啟用路徑後段的 mobile/RWD 與 Dashboard/Inbox/Contacts/Automations 空狀態一致性。
+
+## 2026-07-03 - PR #136 CI smoke stabilization
+
+- 已完成：Automations mobile auth smoke 不再依賴 role lookup 競態，改用 template dialog 與 stable test id 驗證。
+- 驗證：test:e2e:auth、lint、build、npm test 通過。
+
+## 2026-07-03 - Pricing -> Signup continuity
+
+- 已完成：公開方案頁會把 `plan` 意圖保留到 `/signup`，不再讓使用者選完方案後像重新開始。
+- 已完成：Signup 顯示目前選定方案、PayUNI Sandbox 提醒與返回方案頁連結。
+- 已完成：新增 public Playwright smoke，實際驗證 `/pricing -> /signup?plan=pro` 的承接路徑。
+- 下一步：繼續檢查首次付費前體驗是否還有 CTA 落差、simple/full release 語意混亂，優先看 Pricing / Signup / Billing 的連續性。
+
+## 2026-07-03 - Controlled financial surface clarity
+
+- 已完成：`Affiliate` 在受控聯盟關閉時，會明確導回 `推薦活動 / 折抵金錢包 / 方案與用量`，不再像卡住的死路。
+- 已完成：`Wallet` 的正式下一步 CTA 改成固定可見，而不是只在完全空白時才出現。
+- 已完成：authenticated Playwright smoke 驗證金融面 CTA 在 desktop/mobile 都有正確 href。
+- 下一步：回到 onboarding / empty workspace 主線，繼續檢查新使用者從 Dashboard -> Channels -> Inbox -> Contacts -> Automations 是否還有 CTA 斷點。
+
+## 2026-07-03 - Contacts mobile activation header polish
+
+- 已完成：Contacts mobile header actions 可換行、focus-visible 可見、空 workspace activation smoke 覆蓋 desktop/mobile。
+- 下一步：若沒有人工阻塞，繼續檢查 Dashboard/Inbox/Automations 的 mobile CTA 與 disabled UX 是否仍有擠壓或半實作入口。
+
+## 2026-07-03 - Sequences save disabled reason CI stabilization
+
+- 已完成：Sequences 建立表單在 hydration 完成時會同步目前 input DOM value，避免 mobile smoke 在清空名稱後看到可按但無 title 的「建立序列」狀態。
+- 下一步：重新跑 CI full-release-auth-smoke，確認 Sequences disabled UX 在 desktop/mobile 都穩定。
+
+## 2026-07-03 - Inbox composer disabled reason polish
+
+- 已完成：Inbox 回覆/備註 composer 在空內容時顯示明確 disabled reason、title 與 aria-describedby，不再只是灰色不可按。
+- 下一步：繼續檢查 Inbox / Dashboard / Automations 是否還有可見但不可理解的 disabled controls。
+
+## 2026-07-03 - Contacts / Inbox first-run disabled UX cleanup
+
+- 已完成：Contacts 在沒有任何可用聯絡人時，停用「建立分眾」並提示先連接 IG、匯入資料或調整篩選，避免建立 0 人分眾造成誤解。
+- 已完成：Inbox 手機版未選對話時，「訊息內容 / 聯絡人」pane 會提供 title 與 `aria-describedby`，不再只是靜默灰掉。
+- 驗證：focused Vitest、empty workspace activation smoke、Contacts / Inbox authenticated smoke 皆通過。
+- 下一步：若沒有人工阻塞，繼續檢查 Dashboard / Analytics / Automations 的 first-run CTA、mobile RWD 與 disabled UX 是否仍有可見但不可理解的控制項。
+
+## 2026-07-03 - Analytics CTA focus and smoke anchor polish
+
+- 已完成：Analytics state banner action、empty-state CTA 與 full-release broadcast action 補齊 keyboard-visible focus ring。
+- 已完成：Analytics 主要 CTA 補穩定 test id，後續 smoke / browser QA 更容易鎖定。
+- 已完成：Analytics CTA decorative icons 補 `aria-hidden`，降低輔助科技噪音。
+- 下一步：若沒有人工阻塞，切到 Dashboard / Automations / Billing 的 mobile CTA 密度與 remaining disabled UX 掃描。
+
+## 2026-07-03 - Billing checkout CTA focus polish
+
+- 已完成：Billing 方案 checkout 主按鈕補 `hover` 與 `focus-visible` ring，維持 PayUNI Sandbox / production gate 文案不變。
+- 已完成：focused billing source test 與 authenticated billing smoke 通過。
+- 下一步：若沒有人工阻塞，繼續檢查 Referrals / Wallet / Admin financial surfaces 的 mobile CTA 密度與 disabled UX。
+
+## 2026-07-03 - Referrals / Wallet / Affiliate next-step CTA focus polish
+
+- 已完成：Referrals、Wallet、Affiliate 中導回正式主線的主要 CTA 補齊 keyboard-visible focus ring。
+- 已完成：focused tests 與 authenticated desktop/mobile smoke 通過。
+- 下一步：若沒有人工阻塞，繼續掃 Admin financial surfaces 或回到 Automations / Dashboard 的剩餘 mobile CTA 與 disabled UX。
+
+## 2026-07-03 - Admin financial destructive action confirmation
+
+- 已完成：Admin payouts 的 `核准進入對帳 / 退回申請` 從直接 POST 表單改為確認 Dialog。
+- 已完成：Dialog 明確標示內部對帳、非自動匯款、非 PayUNI 付款，降低營運人員誤操作風險。
+- 已完成：focused test 覆蓋 Dialog、`aria-modal`、不使用 `window.confirm`。
+- 下一步：若沒有人工阻塞，繼續檢查 Admin invoices / payout batches 的 mobile table density，或切回 Automations / Dashboard 剩餘產品缺口。
+
+## 2026-07-03 - Dashboard action keyboard focus polish
+
+- 已完成：Dashboard 頂部 CTA、帳號連線卡、下一步清單、快速自動化卡與次要測試工具 CTA 補齊 keyboard-visible focus ring。
+- 已完成：Dashboard 主要 CTA 裝飾 icon 補 `aria-hidden`。
+- 下一步：若沒有人工阻塞，繼續檢查 Automations / Sequences / Segments 的 mobile CTA 與 destructive action 交互。
+
+## 2026-07-03 - Sequences / Segments mobile destructive dialog polish
+
+- 已完成：Sequences 列表 `編輯 / 刪除` 與編輯取消補 keyboard-visible focus ring。
+- 已完成：Sequence delete、Sequence step remove、Segment delete Dialog footer 改成手機版不擠壓的直向排列。
+- 下一步：若沒有人工阻塞，繼續檢查 Inbox / Contacts 詳情互動或 Channels connected-channel evidence lane 的剩餘 product gap。
+
+## 2026-07-03 - Contact detail tag control disabled UX polish
+
+- 已完成：聯絡人詳情頁的標籤管理在沒有可新增標籤時，會顯示明確 disabled reason，並連到 selector / button 的 `aria-describedby`。
+- 已完成：詳情頁取消、儲存、新增標籤、移除標籤補齊 keyboard-visible focus treatment；移除標籤按鈕也調整為更適合手機觸控的尺寸。
+- 下一步：若沒有人工阻塞，繼續檢查 Contacts list / Inbox detail / Channels connected-channel 的 remaining visible-but-unusable 或 mobile CTA 問題。
+
+## 2026-07-03 - Inbox focus affordance polish
+
+- 已完成：Inbox header、reminder menu、reply/note tabs、composer、sidebar filters、mobile chips 與 contact side panel controls 補齊 keyboard-visible focus treatment。
+- 已完成：新增 `tests/inbox-focus-affordances.test.ts`，並通過 Inbox authenticated desktop/mobile smoke。
+- 下一步：若沒有人工阻塞，繼續切到 Channels connected-channel / reviewer-safe staging lane，或回到 Contacts list advanced filtering / mobile bulk actions 的細節掃描。
+
+## 2026-07-03 - Channels Instagram action focus polish
+
+- 已完成：Instagram 功能檢查卡的自動化 / 預設回覆連結與 action buttons 補齊 keyboard-visible focus treatment。
+- 已完成：Instagram profile refresh button 補齊 amber focus ring，維持 safe error redaction 與 token/permission disabled reason 不變。
+- 下一步：若沒有人工阻塞，繼續回到 onboarding / empty workspace full-flow 或 Billing / Referrals 的 mobile CTA 密度掃描。
+
+## 2026-07-03 - AI settings controls focus polish
+
+- 已完成：AI 設定頁的測試模型、儲存設定、抓取最新模型、API Key 儲存與 CLI 連接建議按鈕補齊 keyboard-visible focus treatment。
+- 已完成：AI 設定頁裝飾 icon 補 `aria-hidden`，維持 API Key 加密儲存與 local CLI bridge 邏輯不變。
+- 下一步：若沒有人工阻塞，繼續檢查 Profile / Settings / Help Center 的 remaining IA 或回到 Billing / Referrals mobile CTA 掃描。
+
+## 2026-07-03 - Profile read-only affordance cleanup
+
+- 已完成：個人檔案頁的基本資料從 readonly input 改為唯讀資訊列，避免使用者把不可編輯欄位誤認成壞掉的表單。
+- 已完成：「新增平台帳號」CTA 補齊 keyboard-visible focus treatment，Profile 頁裝飾 icon 補 `aria-hidden`。
+- 下一步：若沒有人工阻塞，繼續掃 Help Center / Settings low-frequency pages，或切回 Inbox / Contacts / Automations 的剩餘 mobile CTA 與 disabled UX。
+
+## 2026-07-03 - Channels settings link and disabled UX polish
+
+- 已完成：Channels 設定側欄 anchor、Instagram 權限外連、方案頁與 AI 設定連結補齊 keyboard-visible focus treatment。
+- 已完成：Channels 共用 disabled control 現在即使沒有自訂 reason，也會顯示清楚的受控開通說明。
+- 下一步：若沒有人工阻塞，繼續檢查 Help Center / public info pages 的 CTA consistency，或切回 Inbox / Contacts / Automations 剩餘產品路徑。
+
+## 2026-07-03 - Help center actionable onboarding copy
+
+- 已完成：說明中心移除 placeholder-like「這裡放」語氣，改成 Dashboard / Channels / Inbox / Contacts 對齊的新使用者啟用路徑。
+- 已完成：說明中心主 CTA 直接導向 `/channels/connect`，並新增 desktop/mobile smoke。
+- 下一步：若沒有人工阻塞，切回產品核心頁面做 Inbox / Contacts / Automations 剩餘 visible-but-unusable 掃描，或整理本機 commits 等待後續批次交付。
+
+## 2026-07-03 - Contacts filter and batch action focus polish
+
+- 已完成：Contacts 篩選彈窗、批次操作工具列與聯絡人列連結補齊 keyboard-visible focus treatment。
+- 已完成：Contacts source-level guard 與 authenticated desktop/mobile smoke 通過。
+- 下一步：若沒有人工阻塞，繼續掃 Inbox composer / contact side panel 或 Automations editor mobile 仍可能存在的細節缺口。
+
+## 2026-07-03 - Channel disconnect dialog focus polish
+
+- 已完成：解除 Instagram 綁定 Dialog 的 destructive button、取消/確認按鈕與 mobile footer 補齊可操作性。
+- 已完成：Channel client feedback focused test 與 Channels authenticated desktop/mobile smoke 通過。
+- 下一步：若沒有人工阻塞，繼續掃 Knowledge Base / Tags / Broadcasts 等低頻頁面，或回到 Automations editor mobile 的剩餘交互。
+
+## 2026-07-03 - Broadcast destructive action dialog polish
+
+- 已完成：Broadcasts 刪除操作改為 in-app confirmation dialog，不再直接執行 DELETE。
+- 已完成：建立草稿、預覽、排程、刪除與 dialog 操作補齊 keyboard-visible focus treatment。
+- 下一步：若沒有人工阻塞，繼續掃 Tags / Knowledge Base 的 JSON CRUD 體驗，或回到 Dashboard / Inbox / Contacts 的完整空 workspace 啟用路徑。
+
+## 2026-07-03 - Tags and knowledge base CRUD polish
+
+- 已完成：共用 `JsonCrudClient` 補空狀態、mobile-friendly delete dialog footer 與 keyboard-visible focus treatment。
+- 已完成：Tags / Knowledge Base 預設新增範本改成正式產品語氣，避免 `new-tag` 與 placeholder 文案。
+- 下一步：若沒有人工阻塞，繼續回到完整空 workspace 啟用路徑，或掃 Admin / low-frequency financial surfaces 的 remaining disabled UX。
+
+## 2026-07-03 - Mobile navigation focus polish
+
+- 已完成：手機版主選單的開啟、關閉與 nav links 補齊 keyboard-visible focus treatment。
+- 已完成：Mobile nav decorative icons 補 `aria-hidden`，維持既有 IA 與 release-mode nav filtering 不變。
+- 下一步：若沒有人工阻塞，繼續掃完整 onboarding path 的 browser smoke，或回到 Billing / Referrals / Admin financial surfaces 做剩餘 mobile polish。
+
+## 2026-07-03 - OAuth fallback control focus polish
+
+- 已完成：Telegram token fallback form 補 input/button focus treatment 與 inline error status。
+- 已完成：已連接帳號重新同步 Channel 按鈕補 focus ring 與 decorative icon `aria-hidden`。
+- 下一步：若沒有人工阻塞，繼續檢查 OAuth / Connect 頁面在手機版的實際瀏覽器 smoke，或切回完整新使用者啟用路徑。
+
+## 2026-07-03 - Admin payout batch create confirmation
+
+- 已完成：`/admin/payouts/batches` 的「產生對帳批次」改成先顯示確認 Dialog，不再讓內部高風險操作一鍵提交。
+- 已完成：Dialog 文案明確標示不會執行銀行匯款、PayUNI 付款或現金提領，只建立內部對帳批次。
+- 下一步：若沒有人工阻塞，繼續掃 Admin financial surfaces / Wallet / Billing 的 mobile smoke，或切回新使用者首次啟用路徑。
+
+## 2026-07-03 - Dashboard referral credit label alignment
+
+- 已完成：Dashboard feature-gated `affiliate` label 改為「推薦折抵」，與非現金推薦制度 v1 對齊。
+- 下一步：若沒有人工阻塞，繼續掃 Dashboard / Billing / Referrals 之間的文案一致性與 mobile smoke。
+
+## 2026-07-03 - Contact tag create dialog accessibility polish
+
+- 已完成：Contacts / Inbox 共用的新增標籤彈窗補齊色彩選擇、色票、取消與建立按鈕的 keyboard-visible focus treatment。
+- 已完成：新增標籤錯誤訊息補 `role="alert"`，避免失敗時只靠靜態文字。
+- 下一步：若沒有人工阻塞，繼續掃 Contacts 詳情頁 / Inbox contact side panel 的 tag 與 custom field mobile smoke。
+
+## 2026-07-03 - Inbox assignee icon accessibility polish
+
+- 已完成：Inbox 對話指派 select 旁的裝飾 `ChevronDown` 補 `aria-hidden`。
+- 下一步：若沒有人工阻塞，繼續掃 Inbox contact side panel 的 mobile overflow / disabled UX，或切回 Automations editor。
+
+## 2026-07-03 - Reviewer-safe local rehearsal helper
+
+- 已完成：新增 `npm run e2e:reviewer:ensure`，只針對 `TEST_DATABASE_URL` 建立 reviewer-safe 本機演練資料，包含獨立 workspace、contact、conversation 與 automation draft。
+- 已完成：Meta reviewer demo data runbook 改為優先使用 reviewer-safe labels 進行本機 rehearsal，而不是直接沿用 `E2E` 命名。
+- 已完成：新增 `npm run test:e2e:reviewer`，把 Dashboard -> Channels -> Inbox -> Contacts -> Automations 的 reviewer rehearsal 串成可重跑 smoke。
+- 下一步：若沒有人工阻塞，將這組 smoke 對照未來真正 reviewer-safe staging tenant，再補一份實機驗證 SOP。
+
+## 2026-07-03 - Meta App Review evidence package alignment
+
+- 已完成：Meta App Review 文件重新對齊目前正確 app、callback path、webhook configured 狀態、reviewer-safe staging evidence 與 Hold/Go 判斷。
+- 已完成：文件明確標示可錄製 evidence 與仍需人工完成的 reviewer-safe remote / live webhook proof。
+- 下一步：若要進入真實送審，先完成安全錄製、截圖 redaction、reviewer credential handoff，並由人工確認 Meta Dashboard 權限狀態；送審前仍不可自動 Submit。
+
+## 2026-07-03 - Referrals empty state CTA polish
+
+- 已完成：推薦紀錄空狀態補上「查看方案與用量」CTA，讓新使用者可直接確認待確認 / 可用折抵與方案安排。
+- 已完成：Full release 下空狀態額外提供折抵金錢包入口；simple release 維持只在推薦活動與方案頁呈現折抵規則。
+- 下一步：若沒有人工阻塞，繼續掃 Billing / Wallet / Profile plan summary 的空狀態與 mobile CTA，或回到 Inbox / Contacts 的剩餘細節。
+
+## 2026-07-03 - Inbox and Contacts selection control accessibility polish
+
+- 已完成：Inbox 全選 checkbox 在沒有可選對話時補停用原因，並補齊鍵盤焦點樣式。
+- 已完成：Contacts 表格全選與列選取 checkbox 補齊 keyboard-visible focus treatment。
+- 下一步：若沒有人工阻塞，繼續掃 Contacts detail / Inbox side panel 的 mobile overflow，或切到 Automations editor mobile smoke。
+
+## 2026-07-03 - Automation editor action polish
+
+- 已完成：Automation editor 的預覽 / 儲存按鈕與列表刪除 icon 補齊 keyboard-visible focus treatment。
+- 已完成：刪除節點與刪除自動化 Dialog footer 改成 mobile-friendly 排版，降低手機誤觸風險。
+- 下一步：若沒有人工阻塞，繼續掃 Sequences / Segments 的 mobile smoke 或切回 Billing / Wallet 的剩餘空狀態。
+
+## 2026-07-03 - Analytics decorative icon accessibility polish
+
+- 已完成：Analytics simple-release broadcast gate 與 error banner 的裝飾 icon 補 `aria-hidden`，避免輔助工具重複朗讀。
+- 下一步：若沒有人工阻塞，繼續掃 Dashboard / Analytics / Billing 的 browser smoke，或切回真正空 workspace 啟用路徑。
+
+## 2026-07-03 - Admin payout CSV export confirmation
+
+- 已完成：`/admin/payouts/batches` 的「下載對帳 CSV」改為受控確認 Dialog，不再讓內部敏感資料一鍵直接下載。
+- 已完成：Dialog 明確列出批次 ID、筆數、總金額，並說明不會執行銀行匯款、PayUNI 付款或現金提領。
+- 下一步：若沒有人工阻塞，繼續掃 Billing / Wallet / Referrals / Admin financial surfaces 的 mobile smoke，或切回新使用者啟用路徑。 
+
+## 2026-07-03 - Billing referral credit CTA focus polish
+
+- 已完成：Billing 推薦折抵區的「查看推薦活動」與「查看折抵明細」CTA 補齊 keyboard-visible focus treatment。
+- 下一步：若沒有人工阻塞，繼續掃 Billing / Wallet / Referrals 的 mobile smoke，或切回 Dashboard / Inbox / Contacts 的新使用者路徑。
+
+## 2026-07-03 - Inbox filter panel focus polish
+
+- 已完成：Inbox 篩選面板內的 select、checkbox、重設、完成與關閉控制補齊 keyboard-visible focus treatment。
+- 下一步：若沒有人工阻塞，繼續掃 Inbox contact side panel / Contacts detail 的 mobile overflow，或切回 Channels / Connect reviewer-safe UX。
+
+## 2026-07-03 - Contacts create-segment dialog polish
+
+- 已完成：Contacts 建立分眾 Dialog 補齊關閉按鈕 focus treatment、mobile-friendly footer 排版與 decorative icon `aria-hidden`。
+- 下一步：若沒有人工阻塞，繼續掃 Contact detail / Inbox side panel 的 tag 與 custom field mobile smoke。
+
+## 2026-07-03 - Contact detail toast alert semantics
+
+- 已完成：Contact detail 錯誤 toast 改用 `role="alert"`，成功 toast 維持 `role="status"`。
+- 下一步：若沒有人工阻塞，繼續掃 Automations / Sequences / Segments 的 mobile smoke，或切回 Billing / Wallet 檢查剩餘 CTA。
+
+## 2026-07-03 - Automations empty-state header CTA regression fix
+
+- 已完成：Automations 空狀態 / 無符合篩選結果時，header「新增自動化」主要 CTA 仍保持可見，避免新使用者找不到建立入口。
+- 已完成：header CTA 補齊 keyboard-visible focus treatment，裝飾 icon 補 `aria-hidden`。
+- 下一步：若沒有人工阻塞，繼續掃 Automations / Sequences / Segments 的 mobile full-flow，或切回新使用者首次啟用路徑。
+
+## 2026-07-03 - Profile menu logout error alert semantics
+
+- 已完成：我的個人檔案展開選單的登出失敗提示改用 `role="alert"`，讓錯誤狀態能被輔助工具即時感知。
+- 下一步：若沒有人工阻塞，繼續掃 Profile / Settings / Billing 的 account-level CTA，或切回 Inbox / Contacts mobile smoke。
+
+## 2026-07-03 - Instagram account switch error alert semantics
+
+- 已完成：側邊欄多 IG 帳號切換失敗提示改用 `role="alert"`，包含新版 account dropdown 與舊版 switcher。
+- 下一步：若沒有人工阻塞，繼續掃 Channels / Social connect 的錯誤語意，或切回 Inbox / Contacts 的實際操作 smoke。
+
+## 2026-07-03 - OAuth connect error alert semantics
+
+- 已完成：Social connect popup error 與 token fallback error 改用 `role="alert"`，避免連接失敗只被當作一般狀態文字。
+- 下一步：若沒有人工阻塞，繼續掃 OAuth popup bridge / channel resync 的錯誤語意，或切回 reviewer-safe staging evidence lane。
+
+## 2026-07-03 - Segments and JSON CRUD error alert semantics
+
+- 已完成：Segments 與 shared JSON CRUD 的錯誤提示改用 `role="alert"`，成功回饋維持 `role="status"`。
+- 下一步：若沒有人工阻塞，繼續掃 Sequences / Broadcasts 的錯誤語意與 mobile smoke，或切回 Inbox / Contacts 實際操作路徑。
+
+## 2026-07-03 - Channel danger toast alert semantics
+
+- 已完成：`DismissibleNoticeToast` 的 danger tone 改用 `role="alert"`，解除綁定 channel 失敗提示也改用 alert 語意。
+- 下一步：若沒有人工阻塞，繼續掃 Channel resync / Instagram profile refresh 的錯誤文案與 browser smoke。
+
+## 2026-07-03 - Automations duplicate create CTA smoke fix
+
+- 已完成：Automations 空狀態新增 CTA 補更明確的 accessible name，避免與 header「新增自動化」主 CTA 在輔助工具與 Playwright strict locator 中混淆。
+- 已完成：Automations editor smoke 改鎖定 header create CTA，確認 React Flow editor、刪除節點確認、mobile canvas notice 與 mobile dialog scroll-safe 仍通過。
+- 下一步：若沒有人工阻塞，繼續做新使用者啟用路徑或 Inbox / Contacts / Channels 的實際操作 smoke，優先找 visible-but-unusable 控制項。
+
+## 2026-07-03 - Channel and referral client error alert semantics
+
+- 已完成：Instagram channel action 失敗訊息改用 `role="alert"`，避免貼文抓取、留言同步或權杖更新失敗只被當成一般狀態文字。
+- 已完成：推薦連結複製失敗訊息改用 `role="alert"`，成功複製仍保留 `role="status"`。
+- 下一步：若沒有人工阻塞，繼續掃 Inbox / Contacts / Billing / Channels 的 client-side action feedback，或改用 Playwright 做新使用者 activation route smoke。
+
+## 2026-07-03 - Reviewer rehearsal action error alert semantics
+
+- 已完成：Instagram profile refresh 失敗、Mock tester 送出失敗、Instagram 預設回覆儲存失敗都改用 `role="alert"`，成功 / 讀取中狀態仍保留 `role="status"`。
+- 已完成：補 source-level guards，避免 reviewer rehearsal 相關操作回到只用 polite status 顯示錯誤。
+- 下一步：若沒有人工阻塞，繼續以 Playwright 跑新使用者 activation / reviewer rehearsal route smoke，找剩餘空狀態、CTA 或 mobile overflow。
+
+## 2026-07-03 - AI settings toast tone clarity
+
+- 已完成：AI 設定頁不再把成功、受控限制與錯誤都顯示成 info toast；現在 success / warning / danger 分流更清楚。
+- 已完成：測試模型失敗、儲存失敗、模型清單讀取失敗會走 danger toast；成功操作走 success；前置條件不足走 warning。
+- 下一步：若沒有人工阻塞，繼續掃 AI settings / Billing / Channels 這類設定型頁面的錯誤提示與 mobile overflow。
+
+## 2026-07-03 - Sequences feedback tone clarity
+
+- 已完成：Sequences 建立 / 更新 / 訂閱成功、受控限制與真正錯誤不再共用同一種中性提示。
+- 已完成：重新載入、建立、刪除、訂閱失敗會走 danger tone 與 `role="alert"`；表單未完成與目前無法訂閱走 warning；成功操作維持 status。
+- 下一步：若沒有人工阻塞，繼續掃 Inbox / Billing / Settings 等剩餘 client-side feedback，或用 Playwright 跑新使用者 activation route smoke。
+
+## 2026-07-03 - Inbox notice alert semantics
+
+- 已完成：Inbox notice 的 danger 錯誤提示改用 `role="alert"`，避免切換 IG scope、重新載入、更新對話、送出回覆、批次操作或標籤操作失敗只被當成一般狀態。
+- 已完成：成功與一般提示仍維持 `role="status"`，不增加非錯誤流程的干擾。
+- 下一步：若沒有人工阻塞，繼續掃 Inbox / Contacts / Billing 的 client-side feedback，或回到新使用者首次啟用路徑做 mobile smoke。
+
+## 2026-07-03 - Broadcasts feedback tone clarity
+
+- 已完成：Broadcasts 建立、預覽、排程、刪除失敗改用 danger tone 與 `role="alert"`，成功回饋維持 status。
+- 已完成：維持既有草稿建立、預覽、排程、刪除確認與 disabled reason，不改廣播 API 或 worker。
+- 下一步：若沒有人工阻塞，繼續掃 Billing / Wallet / Admin financial surfaces 的 action feedback，或回到 activation route mobile smoke。
+
+## 2026-07-03 - Affiliate controlled-apply disabled UX
+
+- 已完成：受控聯盟申請按鈕補 `aria-describedby` 與 `title`，讓「目前以推薦折抵為主，現金型合作後續受控開放」不只是旁邊文字。
+- 已完成：維持推薦折抵制度 v1 與受控聯盟 gate，不開放現金提領、不改 payout / commission 邏輯。
+- 下一步：若沒有人工阻塞，繼續掃 Billing checkout / Wallet / Referrals mobile smoke，或切回 Channels / Inbox reviewer-safe UX。
+
+## 2026-07-03 - Automations media fetch error semantics
+
+- 已完成：Automations editor 的 Instagram 貼文抓取錯誤改用 `role="alert"`，並保留「重新連接 Instagram」修復入口。
+- 已完成：抓取貼文按鈕補 loading / idle title，避免按鈕 disabled 時只靠 spinner 表示狀態。
+- 下一步：若沒有人工阻塞，繼續掃 Automations editor mobile / Channels reviewer-safe connected-channel UX，或切回 Contacts detail mobile smoke。
+
+## 2026-07-03 - Analytics error alert semantics
+
+- 已完成：Analytics 資料載入失敗提示補 `role="alert"` 與穩定 test id，讓紅色錯誤區塊不只是視覺提示。
+- 已完成：保留既有 Recharts 趨勢圖、simple release 廣播 gate、空狀態 CTA 與 scope badge，不改資料查詢或 workspace scope。
+- 下一步：若沒有人工阻塞，繼續掃 Dashboard / Analytics / Billing / Wallet 的 client-side error feedback，或用 Playwright 跑新使用者 activation route smoke。
+
+## 2026-07-03 - Contact detail action disabled UX
+
+- 已完成：Contacts 詳情頁「取消 / 儲存變更」在沒有未儲存變更或正在儲存時，補清楚 disabled reason、`aria-describedby` 與 `title`。
+- 已完成：維持既有聯絡人資料更新、標籤管理、toast alert semantics 與 tenant scope 不變。
+- 下一步：若沒有人工阻塞，繼續掃 Contacts list bulk actions / detail mobile smoke，或切到 Inbox / Dashboard activation route smoke。
+
+## 2026-07-03 - OAuth popup bridge error alert semantics
+
+- 已完成：OAuth popup callback bridge 的失敗訊息改用 `role="alert"`，成功狀態維持 `role="status"`。
+- 已完成：popup 內失敗狀態補紅色視覺語意與穩定 test id，不改 token exchange、callback payload 或 popup auto-close 流程。
+- 下一步：若沒有人工阻塞，繼續掃 Social connect / Channels reviewer-safe UX，或補 reviewer rehearsal / simple release smoke。
+
+## 2026-07-03 - Token provider fallback gate clarity
+
+- 已完成：Telegram token provider 表單空 token 時不再送出 API，並補 disabled reason、`aria-describedby`、`title` 與 network error fallback。
+- 已完成：保留既有 token API、popup postMessage 與 provider registry，不改資料模型或 OAuth 主流程。
+- 下一步：若沒有人工阻塞，繼續掃 Channels fallback / profile menu / settings entry 的 remaining visible-but-unusable controls。
+
+## 2026-07-03 - Signup submit gate clarity
+
+- 已完成：Signup 表單補名稱、Email、密碼基本條件的 submit gate 與 disabled reason，避免新使用者空白送出後才得到泛用錯誤。
+- 已完成：保留 Google signup、推薦碼、pricing plan context、後端 signup validation、rate limit 與 referral attribution 不變。
+- 下一步：若沒有人工阻塞，繼續掃 Login / Signup / Pricing onboarding smoke，或回到 Dashboard activation path。
+
+## 2026-07-03 - JSON CRUD editor validation clarity
+
+- 已完成：知識庫 / 標籤管理共用 JSON 編輯器補送出前 JSON 物件驗證，格式錯誤時會直接顯示可讀中文原因。
+- 已完成：新增 / 編輯 textarea 補 helper text、`aria-invalid`、`aria-describedby`，送出按鈕在 JSON 無效時有 disabled reason。
+- 下一步：若沒有人工阻塞，繼續掃 Knowledge Base / Tags / Settings 類頁面的 mobile overflow、空狀態與表單錯誤提示；或回到 Dashboard / Inbox activation route 做 smoke。
+
+## 2026-07-03 - Login focus affordance polish
+
+- 已完成：Login 首屏的 Email 登入按鈕與 Google login link 補齊 keyboard-visible focus ring。
+- 已完成：維持既有 login disabled reason、network error fallback、Google OAuth start route 與後端 auth 流程不變。
+- 下一步：若沒有人工阻塞，繼續掃 Signup / Pricing / Dashboard activation route 的 keyboard focus 與 mobile smoke。
+
+## 2026-07-03 - Signup fallback and link focus polish
+
+- 已完成：Signup fetch/network 失敗不再顯示 raw browser error，改成可讀中文 fallback。
+- 已完成：Signup 底部「回到登入 / 回看方案與價格」連結補齊 keyboard-visible focus ring。
+- 下一步：若沒有人工阻塞，繼續掃 Pricing CTA / Dashboard activation path / Help Center 的 keyboard focus 與 mobile smoke。
+
+## 2026-07-03 - Dashboard recent automation focus polish
+
+- 已完成：Dashboard 最近自動化列表項目補齊 keyboard-visible focus ring，避免可點擊項目只支援 hover 體感。
+- 已完成：保留既有首頁 summary、channel scope、空狀態 CTA 與 quick automation 行為不變。
+- 下一步：若沒有人工阻塞，繼續掃 Dashboard / Inbox / Contacts activation path 的 mobile smoke，或切到 Help Center / Settings 低頻頁的可用性缺口。
+
+## 2026-07-03 - Public status PayUNI Sandbox clarity
+
+- 已完成：Status 頁付款與方案文案從「保留串接位置」更新為 PayUNI Sandbox 已作為目前驗證主線。
+- 已完成：公開狀態頁明確說明正式金流會在 Return URL / Notify URL / 簽章 / idempotency 受控檢查後才啟用。
+- 下一步：若沒有人工阻塞，繼續掃 About / Contact / Billing / Pricing 對外 PayUNI wording 是否一致。
+
+## 2026-07-03 - Local product smoke convergence sweep
+
+- 已完成：本機依序跑完 empty workspace、Inbox、Contacts、Automations editor、authenticated route、simple release smoke。
+- 已完成：Inbox / Contacts / Automations / Billing / Referrals / Wallet / Affiliate 主要 desktop / mobile gate 都維持可讀、可操作或有清楚 disabled UX。
+- 已完成：本輪未發現新的假按鈕、粗糙原生 confirm / alert、raw provider error 外溢或 simple/full release 立即破口。
+- 下一步：若仍維持本機模式，建議切到低頻 admin / settings QA 或 reviewer-safe staging evidence lane 的本機替代檢查；若要上線交付，等 Vercel Preview quota 恢復後再批次 push / PR / merge。
+
+## 2026-07-03 - Public, legal, and reviewer-safe local smoke sweep
+
+- 已完成：公開官網、v2 / v3 官方頁、Pricing、Help Center、Status 已用本機 Playwright 做 desktop / mobile 快速渲染與 overflow 檢查。
+- 已完成：Contact、Privacy Policy、Terms of Service、Data Deletion、API Docs 已用本機 Playwright 做 desktop / mobile 快速渲染與 overflow 檢查。
+- 已完成：`npm run test:e2e:reviewer` 通過，reviewer-safe local demo lane 可重複走主要 reviewer evidence path。
+- 下一步：若仍維持本機模式，建議切到 admin / settings 低頻頁或 API error surface source-level scan；若要進 reviewer staging lane，需使用 staging-safe tenant 與 reviewer-safe Instagram asset，但仍不可碰 production DB。
+
+## 2026-07-03 - Instagram API error surface source-level audit
+
+- 已完成：掃描 Instagram media / comments / token refresh 相關 route 與 helper，確認使用者可見錯誤已走 safe mapper，不直接回傳 raw provider error、`fbtrace_id` 或 token 類細節。
+- 已完成：focused tests 覆蓋 `normalizeInstagramMediaError`、`getSafeInstagramCommentSyncError`、`getSafeChannelActionMessage` 與 token refresh route safe copy。
+- 下一步：本機模式可切到 admin / settings / low-frequency surfaces 的逐頁 smoke，或回到產品主線掃 profile menu、settings IA 與非核心頁 CTA。
+
+## 2026-07-03 - Low-frequency settings and admin surface local smoke sweep
+
+- 已完成：本機 Playwright smoke 逐頁覆蓋 profile、AI settings、billing、wallet、referrals、affiliate、channels、tags、knowledge base、sequences、segments 與 admin financial / audit surfaces。
+- 已完成：desktop / mobile 均可讀、沒有水平 overflow，未捕捉 console warning / error。
+- 下一步：若仍維持本機模式，建議切到可販售前 final local sweep：比對 product-readiness / launch checklist，找出是否只剩 staging/production/Meta/PayUNI 人工 gate；若還要產品修補，優先從實際頁面 smoke 發現的具體缺口處理。
+
+## 2026-07-03 - Final local readiness gate sweep
+
+- 已完成：`npm run lint`、`npm run build`、`npm test` 全部通過。
+- 已完成：本機模式下已覆蓋核心產品主線與低頻營運面，暫未發現新的 P0/P1 假按鈕、raw error、空白頁或 mobile overflow。
+- 剩餘：Meta App Review / Advanced Access / Business Verification、staging reviewer-safe real asset lane、PayUNI production go-live、Production deploy、production DB 變更與正式低額金流 smoke 仍是人工 gate。
+- 下一步：若仍不推遠端，建議停止本機亂修，改為整理 batch delivery diff；若要繼續產品 QA，需用 staging-safe tenant / reviewer-safe IG asset 做實機 evidence，但不可碰 production DB。
+
+# Latest - 2026-07-04 AI model cache refresh automation
+
+Current status:
+
+- [x] `npm run ai-models:refresh` completed successfully at 2026-07-04 05:31 +08:00.
+- [x] Refreshed API provider model counts for `failed-workspace` and `available-refund-workspace`: `chatgpt=10`, `gemini=7`, `deepseek=2`, `xai=2`.
+- [x] No provider failure was reported by the script.
+
+Remaining:
+
+- [ ] `codex_cli` / `antigravity_cli` remain local opt-in providers and are not refreshed unless `AI_ENABLE_LOCAL_CLI` is enabled on this machine.
+
+# Latest - 2026-07-04 Local admin login sync
+
+Current status:
+
+- [x] `.env.local` already contains `ADMIN_EMAIL=admin@example.com` and an `ADMIN_PASSWORD` value.
+- [x] `npm run admin:ensure` synced the local admin user into `Default Workspace`.
+- [x] Local login API returned HTTP 200 using the `.env.local` admin credentials.
+
+Remaining:
+
+- [ ] Keep local credentials out of docs, logs, screenshots, and committed files.
+
+# Latest - 2026-07-04 AI docs minimization and release autopilot consolidation
+
+Current status:
+
+- [x] AI artifact discovery completed: 387 AI / release / QA / autopilot artifacts detected.
+- [x] Canonical AI source of truth minimized to:
+  - `AGENTS.md`
+  - `docs/AI_SOURCE_OF_TRUTH.md`
+  - `docs/AI_RELEASE_CONTROL.md`
+  - `docs/AI_TEAM_AUTOPILOT.md`
+- [x] Old `AI_TEAM` docs / tasks / reports / roles archived under `docs/archive/ai-legacy-2026-07-04/`.
+- [x] Old `AI_TEAM/scripts/*` automation archived under `.ai-team/archive/automation-legacy-2026-07-04/scripts/`.
+- [x] Single active autopilot entry created: `scripts/ai_release_autopilot.py`.
+- [x] CLI probe created: `scripts/ai_cli_probe.py`.
+- [x] Validation passed:
+  - `python -m py_compile scripts/ai_cli_probe.py scripts/ai_release_autopilot.py`
+  - `python scripts/ai_cli_probe.py`
+  - `python scripts/ai_release_autopilot.py --mode status`
+  - `python scripts/ai_release_autopilot.py --mode inventory`
+  - `python scripts/ai_release_autopilot.py --mode docs-check`
+  - `python scripts/ai_release_autopilot.py --mode run-once --profile dry-run`
+  - `python scripts/ai_release_autopilot.py --mode run-once --profile local-aggressive`
+
+Remaining:
+
+- [ ] Keep root-level untracked historical reports excluded unless they are separately redacted and intentionally archived.
+- [ ] Use `scripts/ai_release_autopilot.py` for future local / staging release loops; do not resurrect old Node AI_TEAM runner state.
+- [ ] Production deploy, production DB mutation, Meta App Review submission, and PayUNI production switch remain explicit human gates.
+
+# Latest - 2026-07-04 AI_TEAM verification fix mode
+
+Current status:
+
+- [x] Antigravity verification FAIL items were scoped and fixed without entering product work.
+- [x] `scripts/ai_release_autopilot.py --doctor` works without requiring `--mode`.
+- [x] `scripts/ai_release_autopilot.py --dry-run --target sale-ready --max-rounds 1` works without requiring `--mode`.
+- [x] Legacy `--profile dry-run` remains compatible.
+- [x] Missing mode now prints help instead of traceback.
+- [x] Active `videos/` residual `AGENTS.md` / `CLAUDE.md` copies were removed from active tree and archived under `docs/archive/ai-legacy-2026-07-04/videos/`.
+- [x] Verification report written to `reports/ai-team/AI_TEAM_VERIFICATION_FIX_REPORT.md`.
+
+Validation:
+
+- [x] `python scripts/ai_cli_probe.py`
+- [x] `python scripts/ai_release_autopilot.py --doctor`
+- [x] `python scripts/ai_release_autopilot.py --dry-run --target sale-ready --max-rounds 1`
+
+Remaining:
+
+- [ ] Hand this fix back to Antigravity for recheck.
+- [ ] Keep `YOLO_RELEASE_READY=FAIL` until Antigravity independently verifies the fix.
+
+# Latest - 2026-07-04 Single-folder latest-state consolidation
+
+Current status:
+
+- [x] Main local folder `ig-auto-reply-manychat` is the active workspace for AI_TEAM / YOLO verification.
+- [x] `ai-team-yolo-release` has been merged with `origin/master` so verification can run against the latest product baseline plus AI_TEAM changes.
+- [x] Reviewer-safe mock webhook selected-channel behavior was preserved during conflict resolution.
+
+Remaining:
+
+- [ ] Re-run AI_TEAM doctor / dry-run verification after the merge.
+- [ ] Keep older sibling worktrees as read-only references until this consolidated branch is confirmed.
+
+# Latest - 2026-07-04 YOLO status machine evidence classification fix
+
+Current status:
+
+- [x] YOLO runner now runs local validation before external AI review.
+- [x] Codex Lead / Antigravity prompts receive local validation evidence and cannot reclassify passing lint/build/test/e2e as missing evidence.
+- [x] Status machine now supports:
+  - `PRODUCT_FIX_REQUIRED`
+  - `STAGING_EVIDENCE_REQUIRED`
+  - `HUMAN_ACCEPTANCE_REQUIRED`
+  - `HUMAN_BLOCKED`
+  - `SALE_READY_CANDIDATE`
+  - `CONTINUE`
+  - `FAIL`
+- [x] Antigravity dynamic QA sandbox limitation is classified as `EXTERNAL_QA_LIMITED` when local validation passed.
+- [x] Report-only YOLO delivery uses `release: collect ai team yolo evidence` when `--write-final-report` is enabled.
+- [x] Fix report written to `reports/ai-team/YOLO_STATUS_MACHINE_FIX_REPORT.md`.
+
+Validation:
+
+- [x] `python -m py_compile scripts/ai_release_autopilot.py`
+- [x] `python scripts/ai_release_autopilot.py --doctor`
+- [x] `python scripts/ai_release_autopilot.py --dry-run --target sale-ready --max-rounds 1`
+
+Remaining:
+
+- [ ] Run one short certification pass only after user explicitly approves; do not start long YOLO from this fix mode.
+
+# Latest - 2026-07-03 AI model cache refresh automation
+
+Current status:
+
+- [x] `npm run ai-models:refresh` completed successfully.
+- [x] Refreshed API provider model counts for `failed-workspace`, `available-refund-workspace`, and `default-workspace`: `chatgpt=10`, `gemini=7`, `deepseek=2`, `xai=2`.
+- [x] No provider failure was reported by the script.
+
+Remaining:
+
+- [ ] `codex_cli` / `antigravity_cli` remain local opt-in providers and are not refreshed unless `AI_ENABLE_LOCAL_CLI` is enabled on this machine.
+
+### Meta OAuth app id/name lane follow-up (2026-07-06 06:05)
+
+- [!] Directly switching staging Instagram OAuth to InboxPilot app id 924285843989683 failed with Instagram Invalid platform app.
+- [!] Current custom staging alias was rolled back to the previous working Preview, but future staging Preview env now needs repair before the next staging redeploy.
+- [ ] Either restore the working Instagram app id 1530009762118735 plus matching secret for branch-scoped Preview env, or configure 924285843989683 as a valid Instagram platform app in Meta before final recording.
+- [ ] Final Meta App Review recording remains blocked on OAuth app id/name lane confirmation.
+
+### Meta 924 Instagram platform setup audit (2026-07-06 06:20)
+
+- [x] Confirmed Meta Developers parent app `InboxPilot / 924285843989683` is reachable and published.
+- [x] Confirmed dashboard shows the Instagram business use case.
+- [!] Instagram API Setup / Permissions / Webhooks panels did not fully render in the in-app browser; treat those settings as unconfirmed.
+- [!] Product code sends `META_INSTAGRAM_APP_ID` directly as the Instagram OAuth `client_id`; using 924 will keep failing until Meta accepts it as the Instagram platform app id.
+- [x] Follow-up feasibility run loaded the 924 Instagram API Setup panel successfully.
+- [x] Confirmed the 924 parent app's Instagram API setup shows Instagram app name `manychat-auto-reply-IG` and Instagram app id `1530009762118735`.
+- [x] Direct OAuth smoke confirmed `924285843989683` returns `Invalid platform app`, while `1530009762118735` opens Instagram consent.
+- [!] Decision: do not use `924285843989683` as `META_INSTAGRAM_APP_ID` for the current Instagram Platform OAuth flow.
+- [ ] Restore staging branch Preview env to the working Instagram platform id `1530009762118735` plus matching secret before the next staging deployment.
+- [ ] If possible, rename the Instagram app display name to `InboxPilot` while keeping client id `1530009762118735`, or document the parent app / Instagram app relationship in reviewer notes.
+
+### Meta 924 full unification feasibility (2026-07-06 07:35)
+
+- [x] Created `reports/ai-team/META_924_FULL_UNIFICATION_FEASIBILITY_REPORT.md`.
+- [x] Classified current OAuth architecture as mixed:
+  - Instagram Platform OAuth uses `https://api.instagram.com/oauth/authorize` and requires the Instagram app id.
+  - Facebook / Meta Graph OAuth uses `https://www.facebook.com/<graphVersion>/dialog/oauth` and can use the parent Meta app id.
+- [x] Final status:
+  - `META_924_FULL_UNIFICATION_FEASIBLE=NO`
+  - `STAGING_CAN_USE_924=NO`
+  - `INVALID_PLATFORM_APP_RESOLVED=NO`
+  - `RECOMMENDED_CLIENT_ID_FOR_INSTAGRAM_OAUTH=1530009762118735`
+  - `READY_TO_RESUME_META_RECORDING=YES_AFTER_STAGING_ENV_REPAIRED_TO_153`
+- [x] Owner decision accepted:
+  - Continue using `1530009762118735` as `META_INSTAGRAM_APP_ID`.
+  - Keep `924285843989683` as the parent Meta app under review.
+  - Document the parent app / Instagram OAuth client id relationship in the App Review package.
+  - Do not block final recording on renaming `manychat-auto-reply-IG`; treat it as `APP_NAME_CONSISTENCY=WARNING_ACCEPTED`.
+- [ ] Next Meta recording work should use the reviewer note and continue final MP4 / screenshot / redaction package.
+
+### Meta new clean InboxPilot app lane (2026-07-06)
+
+- [x] Owner selected option B: create a new Meta App / Instagram OAuth lane named `InboxPilot`.
+- [x] Started Meta Developers app creation wizard.
+- [x] Entered app name `InboxPilot`.
+- [x] Selected Instagram API / `管理 Instagram 的訊息和內容` use case.
+- [x] Selected business portfolio `零元兄弟`.
+- [x] Human owner completed Meta password re-authentication in the browser.
+- [x] New parent Meta app created: `InboxPilot / 1383365527078199`.
+- [x] New Instagram API setup created with display name `InboxPilot-IG`.
+- [x] New Instagram OAuth client id confirmed: `2542520412924029`.
+- [x] Saved Privacy Policy, Terms, and Data Deletion URLs in new app basic settings.
+- [x] Saved staging Instagram redirect URI.
+- [x] OAuth smoke confirmed `Invalid platform app` is resolved for `2542520412924029`.
+- [!] OAuth smoke now fails with `開發人員角色不足`, meaning reviewer-safe tester / app role setup is still required.
+- [ ] Owner must copy the new Instagram app secret into staging / Preview env. Do not commit it.
+- [ ] Add reviewer-safe Meta / Instagram account as an app role / tester for the new app lane.
+- [ ] Configure Webhooks callback / verify token through secure env; do not write verify token to repo.
+- [ ] Re-run staging OAuth consent smoke and connected-channel evidence after env + tester setup.
+- [ ] Keep Production env unchanged until staging evidence passes.
+
+### Meta new lane staging / Preview env setup (2026-07-06)
+
+- [x] Identified the exact env keys required for the new clean Meta / Instagram lane.
+- [x] Confirmed the switch is not only `META_INSTAGRAM_APP_ID`; callback and webhook paths still depend on `META_APP_ID` + `META_APP_SECRET`.
+- [x] Added `reports/ai-team/META_NEW_APP_STAGING_ENV_SETUP_CHECKLIST.md`.
+- [x] Confirmed the required staging / Preview-only key set:
+  - `META_APP_ID=1383365527078199`
+  - `META_APP_SECRET=<manual secret>`
+  - `META_INSTAGRAM_APP_ID=2542520412924029`
+  - `META_INSTAGRAM_APP_SECRET=<manual secret>`
+  - `META_INSTAGRAM_REDIRECT_URI=https://staging.carry-digital-nomad.in.net/api/instagram/oauth/callback`
+  - `META_FACEBOOK_REDIRECT_URI=https://staging.carry-digital-nomad.in.net/api/meta/oauth/callback`
+  - `APP_URL=https://staging.carry-digital-nomad.in.net`
+  - `APP_DOMAIN=staging.carry-digital-nomad.in.net`
+  - `META_GRAPH_API_VERSION=v25.0`
+  - `META_VERIFY_TOKEN=<existing or coordinated token>`
+- [ ] Owner must enter new parent app secret into staging / Preview env.
+- [ ] Owner must enter new Instagram app secret into staging / Preview env.
+- [x] Verified new app roles page currently shows `測試人員 0 / 50`.
+- [ ] Reviewer-safe Meta / Instagram account must be added as app role / tester for the new lane.
+- [ ] After env + tester setup, rerun OAuth smoke and connected-channel evidence on the new lane.
+
+### Meta new lane staging activation (2026-07-06)
+
+- [x] Confirmed the custom staging domain was still serving the old deployment and therefore still redirecting OAuth with `client_id=1530009762118735`.
+- [x] Updated non-sensitive branch-scoped Preview env for `staging` to the new lane:
+  - `META_APP_ID=1383365527078199`
+  - `META_INSTAGRAM_APP_ID=2542520412924029`
+  - `META_INSTAGRAM_REDIRECT_URI=https://staging.carry-digital-nomad.in.net/api/instagram/oauth/callback`
+  - `META_FACEBOOK_REDIRECT_URI=https://staging.carry-digital-nomad.in.net/api/meta/oauth/callback`
+  - `APP_URL=https://staging.carry-digital-nomad.in.net`
+  - `APP_DOMAIN=staging.carry-digital-nomad.in.net`
+- [x] Redeployed the latest staging Preview and reassigned `staging.carry-digital-nomad.in.net` to the fresh deployment.
+- [x] Verified live staging now redirects Instagram OAuth with `client_id=2542520412924029`.
+- [x] Verified live staging no longer shows `Invalid platform app`.
+- [x] Verified live staging no longer immediately shows `開發人員角色不足` before login.
+- [x] Submitted the reviewer-safe Instagram credentials from `.env.local`.
+- [!] After real login, Instagram still returns `開發人員角色不足`.
+- [!] Direct Meta Developers role assignment also returned: `A Facebook Developer Account is required to be added to an app. Test users can't be added.`
+- [ ] Replace the current reviewer-safe Meta identity with a real Facebook Developer account, then add it to app `1383365527078199`.
+- [ ] If Meta asks for asset choice, select reviewer-safe Business / Page / IG assets only.
+- [ ] Refresh connected-channel screenshots and final Meta recording package on the new lane so the final evidence no longer mixes old and new lanes.
+
+### Meta new lane callback precision + staging env repair (2026-07-07)
+
+- [x] Fixed `src/app/api/meta/oauth/callback/route.ts` so Instagram token exchange failures now read `error_message` / `fbtrace_id` instead of collapsing into a raw generic failure.
+- [x] Added focused callback-route regression coverage for Instagram `error_message` propagation.
+- [x] Added `.vercelignore` so local Preview deploys stop uploading `.next`, `node_modules`, reports, and large evidence artifacts.
+- [x] Confirmed a plain CLI Preview deploy does **not** inherit branch-scoped staging env automatically; without git metadata, staging runtime fell back to empty generic Preview `DATABASE_URL`.
+- [x] Re-deployed with Vercel metadata `githubDeployment=1` + `githubCommitRef=staging`.
+- [x] Re-aliased `staging.carry-digital-nomad.in.net` to the repaired Preview deployment.
+- [x] Verified staging login API returned HTTP 200 again after branch-scoped staging env was correctly applied.
+- [x] Verified the new Meta lane reaches:
+  - reviewer-safe Instagram login
+  - `InboxPilot-IG` consent
+  - consent approval callback
+- [!] New exact blocker after consent:
+  - `Error validating verification code. Please make sure your redirect_uri is identical to the one you used in the OAuth dialog request`
+- [ ] Manually verify that `META_INSTAGRAM_APP_SECRET` in Vercel Preview(staging) is the Instagram-app secret for `2542520412924029`, not the parent app secret.
+- [ ] Manually verify the new Meta app lane contains **exact** valid Instagram redirect URIs:
+  - `https://staging.carry-digital-nomad.in.net/api/instagram/oauth/callback`
+  - `https://carry-digital-nomad.in.net/api/instagram/oauth/callback`
+- [ ] After secret / redirect verification, rerun connected-channel evidence:
+  - Channels list
+  - sidebar connected account
+  - Inbox scope
+  - Contacts scope
+  - Automations scope
+
+### Meta new lane redirect URI re-smoke (2026-07-07)
+
+- [x] Confirmed in Meta Developers `商家登入設定` that the new app lane includes both redirect URIs:
+  - `https://staging.carry-digital-nomad.in.net/api/instagram/oauth/callback`
+  - `https://carry-digital-nomad.in.net/api/instagram/oauth/callback`
+- [x] Re-ran staging Instagram OAuth smoke with the new lane:
+  - `client_id=2542520412924029`
+  - reviewer-safe staging login PASS
+  - Instagram login page PASS
+- [x] Confirmed the previous callback error was no longer reproduced:
+  - `Error validating verification code. Please make sure your redirect_uri is identical...`
+- [x] Refreshed staging connected-surface evidence:
+  - Channels
+  - Sidebar
+  - Inbox
+  - Contacts
+  - Automations
+- [!] New blocker is now external:
+  - Instagram `auth_platform/recaptcha`
+- [ ] Human must complete the reviewer-safe Instagram reCAPTCHA / risk verification.
+- [ ] After human completes reCAPTCHA, re-check whether the flow continues to:
+  - OAuth callback success
+  - connected channel persistence on the new lane
+  - final Meta MP4 recording
+## Meta new lane fresh callback status (2026-07-07)
+
+- New lane app ids remain correct:
+  - Parent Meta app: `1383365527078199`
+  - Instagram OAuth client id: `2542520412924029`
+- Staging redirect URI repair is effective; the previous callback mismatch is no longer reproducible.
+- Remaining blocker is Instagram `auth_platform/recaptcha` in fresh automated rechecks.
+- Treat this as an external human gate, not a product code regression.
+- Final Meta recording package still needs one human-completed reviewer-safe OAuth continuation before it can claim fresh callback success on the new lane.
+## Meta popup OAuth redirect mismatch hotfix (2026-07-07)
+
+- Root cause was not Instagram itself but a split redirect URI policy between:
+  - legacy popup authorize flow (`/api/oauth/meta-instagram/authorize`)
+  - shared callback token exchange (`/api/instagram/oauth/callback`)
+- The callback side already respected `META_INSTAGRAM_REDIRECT_URI`, but the popup authorize side still derived its legacy callback from `getAppUrl(request)`.
+- Fix applied: legacy Meta callback URL generation now prefers the configured environment redirect URI, matching the callback exchange path.
+- Expected result: staging popup OAuth should no longer fail with `Error validating verification code...` as long as the configured `META_INSTAGRAM_REDIRECT_URI` matches the URI registered in the Meta / Instagram app lane.
+
+## Meta new lane fresh callback success (2026-07-07)
+
+- [x] Confirmed the popup redirect hotfix is effective on live staging.
+- [x] Added safe callback diagnostics and proved the remaining failure was caused by the staging branch Preview `META_INSTAGRAM_APP_SECRET` override, not by redirect mismatch.
+- [x] Repaired the staging branch Preview Instagram app secret override for the new lane and redeployed staging.
+- [x] Fresh staging OAuth on the new lane now passes end-to-end:
+  - reviewer-safe login
+  - `InboxPilot-IG` consent
+  - popup callback success
+- [x] Fresh connected-channel evidence is now confirmed on:
+  - Channels / Settings
+  - sidebar account dropdown
+  - Inbox
+  - Contacts
+  - Automations
+- [ ] Remaining Meta gates are now package-only:
+  - final MP4 recording
+  - Meta Developers screenshots
+  - redaction review
+  - Business Verification / Advanced Access confirmation
+- [x] Meta reviewer-safe final package：產出 `reports/ai-team/meta-review-evidence/12-meta-reviewer-recording.mp4` draft evidence reel，剩餘 final redaction review 與 human sign-off。
+- [ ] Meta final package closeout：替換 stale `02/07/08` 截圖、排除 `oauth-instagram-login-filled.png` 與未遮蔽 Meta Developers 圖、重新輸出最終 MP4，之後才可評估 `SALE_READY_CANDIDATE`。
+## 2026-07-07 Meta final package closeout
+
+- [x] Replace stale legacy/disconnected Meta review evidence with fresh new-lane assets.
+- [x] Rebuild `12-meta-reviewer-recording.mp4` from the refreshed package.
+- [x] Exclude unsafe originals from the active submission package.
+- [x] Re-run final redaction review on the active Meta package.
+- [ ] Human owner decides whether to start Business Verification / Advanced Access before Meta App Review submission.
+- [ ] Human owner approves the final Meta package and authorizes actual submission.
+
+## 2026-07-07 Meta personal-operator compliance alignment
+
+- [x] Keep product brand as `InboxPilot`.
+- [x] Align legal/operator wording to `Luo Shih Lin / 羅仕林` on public legal surfaces.
+- [x] Add consistent owner statement to Privacy Policy, Terms, Data Deletion, and official-site footers.
+- [x] Clarify that InboxPilot is not currently represented as a registered company or formal legal entity.
+- [x] Add canonical status doc: `docs/meta-verification-status.md`.
+- [x] Add canonical reviewer package doc: `docs/meta-app-review-package.md`.
+- [x] Mark Business Verification as blocked by missing formal documents instead of attempting mismatched submissions.
+- [ ] If future formal business registration documents become available, revisit Meta Business Verification wording and legal-subject mapping.
+
+## 2026-07-07 Settings review-facing owner block
+
+- [x] Add `關於 InboxPilot` section to the bottom of Settings.
+- [x] Keep owner / operator / contact / website details visible for Meta review preparation.
+- [x] Add focused source-level test coverage so the block is not removed accidentally during future IA cleanup.
+
+## 2026-07-07 Contact and website consistency audit
+
+- [x] Audit active public/legal surfaces for owner / contact / website consistency.
+- [x] Replace `InboxPilot 團隊` style wording on Contact with personal-operator wording.
+- [x] Normalize active public website references to `https://inboxpilot.carry-digital-nomad.in.net/` where this canonical public site is explicitly shown.
+- [x] Add focused source-level consistency coverage for owner / contact / website fields.
+
+## 2026-07-07 Settings IA simplification and split scrolling
+
+- [x] Reduce Settings left navigation to four top-level entries only.
+- [x] Remove duplicate left-rail heading copy that repeated the page title.
+- [x] Keep Settings desktop header fixed while left rail and content pane scroll independently.
+- [x] Add focused source-level coverage for the simplified Settings navigation structure.
+
+## 2026-07-07 Settings mobile quick-nav polish
+
+- [x] Add mobile-only quick navigation for the four top-level Settings sections.
+- [x] Shorten the Settings header CTA on narrow screens to reduce crowding.
+- [x] Keep independent content-pane scrolling desktop-only so mobile preserves natural page scrolling.
+
+## 2026-07-07 Local admin dev bootstrapping and Settings / Channels visual polish
+
+- [x] Re-verify `admin@example.com` local login against the active dev DB.
+- [x] Ensure `npm run dev` automatically restores the local admin account before booting the app.
+- [x] Confirm `localhost:3041/api/health` and login API are healthy after the admin restore flow.
+- [x] Review `Settings / Channels` on desktop/mobile and trim the most obvious spacing / hierarchy issues without changing IA again.
+- [x] Add focused source-level coverage for the updated quick-nav snapping and platform-card layout behavior.
+
+## 2026-07-07 Settings topic-page IA and billing comparison closeout
+
+- [x] Stop treating `/channels` as a one-page settings catch-all.
+- [x] Route `方案與用量` to `/billing` and `AI 設定` to `/ai-settings`.
+- [x] Keep `/channels` focused on social platform connection state only.
+- [x] Hide the previous `一般設定` group until it has real usable controls.
+- [x] Keep TikTok and WhatsApp visible as `未開放`, not `受控開通` or fake connectable entries.
+- [x] Remove Mock OAuth Provider and `規劃中` provider cards from the authenticated online Settings surface.
+- [x] Add clear plan comparison rows to `/billing` so Starter / Creator / Pro / Business / Agency differences are visible.
+- [x] Mark add-ons as `尚未開放線上購買` with disabled purchase buttons until checkout support exists.
+- [x] Move current model information to the top of `/ai-settings`.
+- [x] Update profile-menu and Playwright smoke coverage so stale `/channels#...` anchors do not return.
+- [x] Validate desktop/mobile `localhost:3041` Settings, Billing, and AI Settings surfaces with no horizontal overflow.
+
+## 2026-07-07 Billing add-on purchase guard
+
+- [x] Audit whether add-ons are real product logic or only public-facing pricing UI.
+- [x] Confirm current state:
+  - invoice supports `addonKeys`
+  - entitlement reader supports `SubscriptionAddon`
+  - public checkout does not safely fulfill paid add-ons yet
+- [x] Block public add-on checkout in `/api/billing/payuni/checkout` until fulfillment logic exists.
+- [x] Update authenticated Billing copy so add-ons read as pricing / capacity-planning references, not active purchasable products.
+- [x] Update public Pricing copy so it no longer implies add-ons can already be bought online.
+- [x] Update `docs/billing/PLANS.md` to document the actual launch boundary.
+- [x] Add focused route/source tests covering the add-on checkout guard and disabled UX wording.
+- [ ] Future implementation gate for add-ons:
+  - add-on selection UI
+  - paid add-on -> `SubscriptionAddon` writeback
+  - refund / void -> entitlement rollback
+
+## 2026-07-07 Billing information architecture and visual-density cleanup
+
+- [x] Audit `/billing` desktop/mobile for repeated PayUNI Sandbox guidance, overly tall cards, and CTA hierarchy drift.
+- [x] Replace the floating PayUNI manual-action toast on `/billing` with a single inline explainer block.
+- [x] Keep the gateway state visible while reducing duplicate sandbox wording across the first viewport.
+- [x] Split `Agency` out of the self-serve comparison grid so Starter / Creator / Pro / Business stay easier to compare.
+- [x] Rework public `/pricing` bottom rules into separate `加量包` and `推薦折抵` sections instead of one dense paragraph.
+- [x] Add focused source-level assertions for the new Billing / Pricing copy structure.
+- [ ] Future Billing polish candidates:
+  - decide whether `/pricing` needs a dedicated feature comparison table instead of card-only comparison
+  - decide whether add-on cards should be grouped by category once online purchase is actually opened
+
+## 2026-07-07 Billing / Referrals / Wallet CTA and density alignment
+
+- [x] Audit the authenticated Billing -> Referrals -> Wallet path in desktop/mobile viewports.
+- [x] Reduce repeated recommendation-credit rule copy on Wallet.
+- [x] Move Wallet next-step timing and action links into a clearer summary / quick-action structure.
+- [x] Replace low-emphasis Referrals text links with real secondary CTA buttons for Wallet / Billing.
+- [x] Simplify Wallet empty-state guidance so it points to the quick actions instead of repeating the full navigation wording.
+- [x] Add focused source-level coverage for the updated Wallet structure and Referrals CTA hierarchy.
+- [ ] Future follow-up:
+  - decide whether the `Full release` / `Simple release` badge on Referrals should stay product-facing or become a clearer launch-state label
+
+## 2026-07-07 Billing / Referrals / Wallet mobile CTA closeout
+
+- [x] Re-audit `/billing`, `/referrals`, and `/wallet` specifically in narrow mobile viewport after the previous path polish.
+- [x] Convert Billing / Referrals / Wallet quick-action rows to full-width stacked buttons on mobile so CTA widths stay consistent.
+- [x] Keep the same CTA hierarchy on desktop by preserving the existing inline multi-button layout at `sm` and above.
+- [x] Move Referrals metrics to a two-column mobile grid to reduce unnecessary page height in the first viewport.
+- [x] Tighten Referrals metric value / description spacing without changing any recommendation-credit rules or release-mode behavior.
+- [x] Add focused source-level coverage for the new mobile CTA and metric-density behavior.
+- [ ] Future follow-up:
+  - decide whether Wallet summary cards need a denser mobile layout once real non-zero balances and longer dates are available for realistic QA
+
+## 2026-07-07 Billing / Referrals / Wallet desktop density closeout
+
+- [x] Re-audit `/billing`, `/referrals`, and `/wallet` in a wide desktop viewport after the mobile CTA cleanup.
+- [x] Stop the `Referrals` rules/boundary row from forcing equal-height cards that leave a large dead zone under the right-side CTA area.
+- [x] Adjust the `Referrals` desktop section to an asymmetric two-column ratio that better matches content density.
+- [x] Increase `Billing` add-on density on wide screens by moving the add-on grid from three columns to four columns at `xl`.
+- [x] Add focused source-level coverage for the new desktop layout classes.
+- [ ] Future follow-up:
+  - decide whether `/wallet` should gain a dedicated desktop two-column summary shell once non-empty ledger data is available for more realistic spacing QA
+
+## 2026-07-07 Billing / Wallet empty-state parity
+
+- [x] Audit empty vs non-empty section treatment for Billing invoices, Billing recent PayUNI orders, and Wallet ledger.
+- [x] Replace Billing's thin one-line empty invoice / order messages with structured empty states that explain what will appear after the first successful checkout.
+- [x] Upgrade Billing invoice / order headers to title + helper-copy blocks so empty and non-empty states share the same hierarchy.
+- [x] Promote Wallet empty ledger messaging to match the stronger non-empty section rhythm and clarify which record types will appear there.
+- [x] Add focused source-level coverage for the new Billing / Wallet empty-state copy.
+- [ ] Future follow-up:
+  - decide whether Referrals empty records should eventually switch to a denser two-column desktop CTA layout once real recommendation data exists for side-by-side comparison QA
+
+## 2026-07-07 Billing / Referrals populated-record alignment
+
+- [x] Audit non-empty Billing invoices, recent PayUNI orders, Referrals records, and Wallet ledger for desktop/mobile column clarity.
+- [x] Add explicit desktop column headers to Billing invoice and PayUNI order rows so users do not need to infer value order.
+- [x] Add mobile field labels to Billing populated rows so stacked layouts keep invoice/order meaning clear on narrow screens.
+- [x] Upgrade Referrals populated records from a loose list to a stronger product record surface with intro copy, column headers, and status badges.
+- [x] Add focused source-level coverage for the new populated-record hierarchy and badge treatment.
+- [ ] Future follow-up:
+  - decide whether Wallet ledger needs the same mobile field-label treatment if real long invoice references or longer localized status text start to wrap awkwardly in production-like data
+
+## 2026-07-07 Billing / Referrals / Wallet section hierarchy polish
+
+- [x] Audit the transition between summary cards and downstream record sections across Billing, Referrals, and Wallet.
+- [x] Add a compact `方案升級選項` bridge above the Billing plan comparison area so the page no longer jumps from current-plan summary straight into the next card grid.
+- [x] Add a `推薦成效概況` intro above the Referrals metrics so users understand that the card row is the snapshot before the rules and records.
+- [x] Add a `折抵概況` intro above the Wallet summary cards so the top KPI row reads as a section instead of three floating tiles.
+- [x] Extend focused source-level coverage for the new section-intro hierarchy.
+- [x] Stabilize the existing `tests/ai-providers.test.ts` hook timeout so unrelated UI passes are not blocked by DB cleanup timing in the full batch runner.
+- [ ] Future follow-up:
+  - decide whether Billing, Referrals, and Wallet should eventually share one common `section intro + card grid + records` shell component once the rest of the financial surfaces stop moving
+
+## 2026-07-07 Billing / Referrals / Wallet CTA-to-record balance
+
+- [x] Audit whether quick-action CTAs above Billing / Referrals / Wallet records were visually competing with the tables and record lists below.
+- [x] Downgrade Billing referral-credit shortcuts into a compact `快速前往` utility group.
+- [x] Downgrade Referrals and Wallet quick-action rows into the same compact utility pattern so the helper area no longer shouts louder than the data.
+- [x] Add a stronger Billing bridge heading before invoice / PayUNI history so the page clearly shifts from planning/comparison into real records.
+- [x] Update focused source-level coverage for the new CTA sizing and record-section transition copy.
+- [ ] Future follow-up:
+  - decide whether the same compact `快速前往` pattern should eventually replace the remaining empty-state CTAs too, or stay limited to non-empty helper sections only
+
+## 2026-07-07 Sale-ready UI polish pass
+
+- [x] Change simple-release feature gating to a softer `/dashboard?toast=feature_gated` path and dashboard toast instead of a hard dead-end redirect.
+- [x] Add a safe Contacts demo-data bootstrap route and empty-state CTA so a new workspace can enter a contact detail page for review/testing.
+- [x] Preserve the real Contacts filter panel and avoid hiding a working control as if it were fake.
+- [x] Guard Automations / Segments destructive actions against native `window.confirm` regression.
+- [x] Add logout pending-spinner feedback in the profile menu.
+- [x] Add explicit horizontal table scroll containment for Contacts mobile layouts.
+- [x] Add a branded PayUNI return loading surface for GET transitions while preserving POST callback behavior.
+- [x] Mark the active Billing plan as `使用中` and disable duplicate checkout for the current plan.
+- [x] Make unavailable Channels cards visually and semantically disabled with opacity, `aria-disabled`, and `cursor-not-allowed`.
+- [ ] Future follow-up:
+  - run a full Antigravity / browser QA pass across Dashboard, Inbox, Contacts, Billing, Wallet, Referrals, Channels, and Settings to catch visual polish issues that source-level tests cannot see.
+
+## 2026-07-08 ai-team-yolo-release delivery cleanup
+
+- [x] Audit dirty worktree for commit candidates versus generated artifacts before any delivery action.
+- [x] Ignore raw Meta / PayUNI evidence assets, local tmp outputs, and local child-project video work so they cannot be staged by accident.
+- [x] Harden `.vercelignore` so reports, videos, tmp files, local child projects, and `.env*` files are excluded from Vercel build context.
+- [x] Keep `.env.example` visible for documentation while protecting real local env files.
+- [x] Remove raw Meta OAuth callback URL and app-secret fingerprint from callback failure diagnostics.
+- [x] Add regression coverage for sanitized Meta OAuth callback diagnostics.
+- [x] Run lint, build, focused tests, and full `npm test`.
+- [ ] Future follow-up:
+  - start a fresh local dev server and run browser QA / Antigravity over Dashboard, Inbox, Contacts, Billing, Wallet, Referrals, Channels, and Settings before final sale-ready acceptance.
+
+## 2026-07-08 Sale-ready polish QA leak cleanup
+
+- [x] Verify local dev admin readiness: `npm run dev` still runs `admin:ensure` before Next.js, and the admin seed path is healthy.
+- [x] Replace `/tags` raw JSON management with a proper SaaS tag-management UI.
+- [x] Remove targeted developer-facing Billing / Pricing / Signup wording around test station, sandbox, and production gate from product surfaces.
+- [x] Replace Contacts empty-state copy with the professional `CSV 匯入功能即將推出` message.
+- [x] Standardize Automations disabled tooltip and helper copy to `功能即將推出`.
+- [x] Remove Full/Simple release language from Referrals user-facing copy.
+- [x] Remove the Profile menu language-rollout engineering note and duplicate Social Platform shortcut.
+- [x] Remove the misplaced editor-side overview search/filter block from the Automations editor.
+- [x] Place Signup referral-code helper text directly below the referral-code input.
+- [x] Deduplicate Inbox tags before client rendering to prevent repeated tag rows.
+- [x] Add focused regression coverage for tags UI, sale-ready copy, local admin ensure, Inbox tag dedupe, Billing copy, Signup referral helper, Referrals copy, Profile menu IA, Contacts empty state, and Automations disabled UX.
+- [ ] Future follow-up:
+  - run a browser / Antigravity visual QA pass to verify these copy and IA fixes in real desktop/mobile screenshots, especially Billing, Tags, Inbox, Referrals, Profile menu, Signup, and Automations editor.

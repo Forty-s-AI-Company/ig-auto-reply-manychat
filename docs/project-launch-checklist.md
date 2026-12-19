@@ -116,11 +116,11 @@
 - `[x]` `npm run lint`、`npm test`、`npm run build` passed locally.
 - `[ ]` Public paid launch still requires remaining human gates: Meta App Review, PayUNI production go-live, and final launch approval.
 
-# 2026-07-01 - Affiliate light-theme and eligibility UX polish
+# 2026-07-01 - Affiliate light-theme and controlled-credit UX polish
 
-- `[x]` 聯盟分潤頁已改成亮色 SaaS 後台風格。
-- `[x]` 不符合現金分潤資格時，申請按鈕會清楚 disabled 並說明 Creator+ 條件。
-- `[x]` 佣金紀錄、狀態與空狀態不再像深色內部工具。
+- `[x]` 推薦折抵與受控聯盟頁已改成亮色 SaaS 後台風格。
+- `[x]` 受控聯盟付款未開放時，申請按鈕會清楚 disabled 並說明推薦折抵才是公開產品主線。
+- `[x]` 內部計算紀錄、狀態與空狀態不再像深色內部工具，也不暗示自助現金付款已開放。
 - `[x]` `npm run lint`、`npm test`、`npm run build` passed locally.
 - `[ ]` Affiliate cash payout go-live still requires terms, anti-fraud, refund/clawback, payout reconciliation, and final operational approval.
 - `[ ]` Public paid launch still requires remaining human gates: Meta App Review, PayUNI production go-live, and final launch approval.
@@ -733,4 +733,4 @@ Current decision:
 
 - `[x]` Local Playwright coverage now includes an isolated empty workspace smoke for Dashboard -> Channels connect -> Inbox empty -> Contacts empty -> Automations empty.
 - `[x]` Dashboard no-data CTA now points a zero-IG workspace to Instagram connection before mock tester flows.
-- `[ ]` Preview / Staging still needs a real empty tenant browser QA pass before paid launch.
+- `[x]` Preview / Staging now has a real empty tenant browser QA pass on desktop/mobile via a fresh staging signup, and the staging branch has been synced with master (`PR #132`) so the same empty-workspace CTA path is live on `staging.carry-digital-nomad.in.net`.

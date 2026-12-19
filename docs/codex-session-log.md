@@ -1,3 +1,289 @@
+## 2026-07-03 13:45 +08:00 - Sequences / Segments empty-state activation polish
+
+- Mode: local development verification only; no push, no PR, no Production deploy, no production DB.
+- Scope: `src/components/SequencesClient.tsx`, `src/components/SegmentsClient.tsx`, `tests/sequences-form-state.test.ts`, `tests/segments-empty-state.test.ts`, `tests/e2e/empty-workspace-activation.spec.ts`.
+- `Sequences` 空頁面現在提供 `建立第一個序列` 與 `前往聯絡人` CTA，不再只是靜態一句話。
+- `訂閱聯絡人` 在 zero-contact 狀態下，現在會明確說明先建立聯絡人，再提供回到聯絡人的實際入口。
+- `Segments` 空頁面現在提供建立分群、查看聯絡人，以及尚未接好 IG 時的設定入口，不再只是純文字提示。
+- `tests/e2e/empty-workspace-activation.spec.ts` 現在會額外驗證 `/sequences` 與 `/segments` 的 desktop/mobile first-run 路徑與無水平 overflow。
+- Local validation passed:
+  - `npx eslint src/components/SequencesClient.tsx src/components/SegmentsClient.tsx tests/sequences-form-state.test.ts tests/segments-empty-state.test.ts tests/e2e/empty-workspace-activation.spec.ts`
+  - `node --env-file=.env.local .\\node_modules\\vitest\\vitest.mjs run tests\\sequences-form-state.test.ts tests\\segments-empty-state.test.ts`
+  - `npm run e2e:empty:ensure && npx playwright test tests/e2e/empty-workspace-activation.spec.ts --workers=1`
+  - `npm run lint`
+  - `npm run build -- --webpack`
+  - `npm test`
+  - `npm test` 仍有既知 Windows Vitest multi-file batch crash `3221225477`，但 runner 自動逐檔診斷後全部通過，沒有本輪新增回歸。
+
+## 2026-07-03 13:35 +08:00 - Dashboard / Inbox onboarding CTA polish
+
+- Mode: local development verification only; no push, no PR, no Production deploy, no production DB.
+- Scope: `src/app/dashboard/page.tsx`, `src/app/inbox/page.tsx`, `tests/dashboard-empty-state.test.ts`, `tests/activation-path-empty-states.test.ts`.
+- Dashboard recent-message empty state now sends a connected-but-empty workspace to `收件匣` first, instead of making `/mock-tester` the main onboarding route.
+- Full release keeps `/mock-tester` only as a secondary text CTA for fast internal verification.
+- Dashboard top-right primary CTA now follows onboarding stage: `連接 IG` -> `查看收件匣` -> `新增廣播`.
+- Inbox header no longer renders a visible `設定` icon with no attached action.
+- Added / updated source guards in `tests/dashboard-empty-state.test.ts` and `tests/activation-path-empty-states.test.ts`.
+- Local validation passed:
+  - `node --env-file=.env.local .\\node_modules\\vitest\\vitest.mjs run tests/dashboard-empty-state.test.ts tests/activation-path-empty-states.test.ts`
+  - `npx eslint src/app/dashboard/page.tsx src/app/inbox/page.tsx tests/dashboard-empty-state.test.ts tests/activation-path-empty-states.test.ts`
+  - `npm run e2e:empty:ensure && npx playwright test tests/e2e/empty-workspace-activation.spec.ts --workers=1`
+  - `npm run lint`
+  - `npm run build -- --webpack`
+  - `npm test`
+  - `npm test` 仍會碰到既知 Windows Vitest multi-file batch crash `3221225477`，但 `scripts/run-tests.mjs` 已自動逐檔診斷，所有檔案皆 individually passed。
+
+## 2026-07-03 13:10 +08:00 - Financial surfaces CTA and localization polish
+
+- Mode: local development verification only; no push, no PR, no Production deploy, no production DB.
+- Scope: `src/app/billing/page.tsx`, `src/app/referrals/page.tsx`, `src/app/wallet/page.tsx`.
+- Billing now exposes direct next-step links to `推薦活動` and `折抵金錢包`, and add-on names are localized into Traditional Chinese.
+- Wallet empty state now points users to `推薦活動` and `方案與用量` instead of ending in a static no-data message.
+- Referrals now links back to `方案與用量` when users need to verify pending / available credit timing.
+- Added / updated focused guards in `tests/billing-page-status-copy.test.ts`, `tests/referral-affiliate-mvp-ui.test.ts`, and `tests/wallet-light-theme.test.ts`.
+- Local validation passed:
+  - `node --env-file=.env.local .\\node_modules\\vitest\\vitest.mjs run tests/billing-page-status-copy.test.ts tests/referral-affiliate-mvp-ui.test.ts tests/wallet-light-theme.test.ts`
+  - `npm run lint`
+  - `npm run build -- --webpack`
+  - `npm test`
+  - `npm run e2e:admin:ensure && npx playwright test tests/e2e/public-and-auth.spec.ts --grep "billing sandbox gate guidance|referral URL|Affiliate cash payout|wallet lifecycle" --workers=1`
+  - `npm test` still hits the known Windows Vitest batch crash `3221225477`, but the runner isolated the affected batch and every diagnostic rerun passed individually.
+
+## 2026-07-03 06:00 +08:00 - Broadcasts disabled action clarity
+
+- Scope: local development verification mode only; no production deploy, no production DB, no Vercel Preview push.
+- Updated Broadcasts draft creation disabled state to show the missing required fields before users can create a draft.
+- Added clearer disabled reasons for busy, sent, and sending row actions through title and aria-label copy.
+- Validation target: focused source test, lint, build, npm test.
+## 2026-07-03 05:50 +08:00 - Inbox custom reminder disabled reason linkage
+
+- Scope: local development verification mode only; no production deploy, no production DB, no Vercel Preview push.
+- Updated Inbox custom reminder controlled-opening action with aria-describedby and visible reason text inside the reminder menu.
+- Kept click feedback so users still get a clear toast instead of a dead control.
+- Validation target: Inbox authenticated smoke, lint, build, npm test.
+## 2026-07-03 05:40 +08:00 - Channels settings disabled controls reason linkage
+
+- Scope: local development verification mode only; no production deploy, no production DB, no Vercel Preview push.
+- Updated Channels settings disabled controls so planned notification, logs, display, sequence, conversion, and AI settings actions expose visible controlled-opening reasons.
+- Connected disabled controls to their reason text with aria-describedby and expanded auth smoke coverage.
+- Validation target: focused auth smoke, lint, build, npm test.
+## 2026-07-03 - Social connect disabled provider reason linkage
+
+- Mode: local development verification only; no push, no PR, no Production deploy, no production DB.
+- Scope: Channels social connect disabled OAuth provider cards.
+- Change: connected disabled provider buttons to visible disabled reasons with aria-describedby.
+- Validation planned: focused channel-connect visibility test, lint, build, npm test.
+## 2026-07-03 - Automations basic and sequence disabled reason linkage
+
+- Mode: local development verification only; no push, no PR, no Production deploy, no production DB.
+- Scope: Automations basic controlled actions and simple-release sequence gate.
+- Change: connected disabled automation actions to visible helper reasons with aria-describedby.
+- Validation planned: automation disabled UX unit test, auth Playwright smoke, lint, build, npm test.
+## 2026-07-03 - Automations disabled controls reason linkage
+
+- Mode: local development verification only; no push, no PR, no Production deploy, no production DB.
+- Scope: Automations overview trash control and editor more-actions control.
+- Change: added visible controlled-opening reasons and connected disabled controls with aria-describedby.
+- Validation planned: focused auth Playwright smoke, lint, build, npm test.
+## 2026-07-03 - Inbox disabled controls reason linkage
+
+- Mode: local development verification only; no push, no PR, no Production deploy, no production DB.
+- Scope: Inbox disabled header actions, contact actions, automation pause, and sequence subscribe controls.
+- Change: connected visible disabled reasons to controls with aria-describedby and expanded authenticated smoke expectations.
+- Validation planned: e2e admin ensure, Inbox Playwright smoke, lint, build, npm test.
+## 2026-07-03 - Channels connect disabled reason linkage
+
+- Mode: local development verification only; no push, no PR, no Production deploy, no production DB.
+- Scope: Channels connect disabled / controlled platform cards.
+- Change: connected visible disabled platform reasons to their disabled buttons with aria-describedby.
+- Validation planned: focused channel-connect visibility test, lint, build, npm test.
+## 2026-07-03 - Analytics simple-release broadcast gate visible reason
+
+- Mode: local development verification only; no push, no PR, no Production deploy, no production DB.
+- Scope: Analytics simple-release broadcast management gate.
+- Change: replaced title-only disabled explanation with visible helper text connected through aria-describedby.
+- Validation planned: focused analytics test, lint, build, npm test.
+## 2026-07-03 - Contacts empty-state disabled action clarity
+
+- Mode: local development validation only; no Production deploy, no Production DB, no Vercel Preview push.
+- Contacts empty-state disabled actions now show their disabled reason visibly and connect it with aria-describedby.
+- Next: continue local-mode sweeps for remaining onboarding and contacts controls.
+## 2026-07-03 - Instagram profile refresh accessibility polish
+
+- Mode: local development validation only; no Production deploy, no Production DB, no Vercel Preview push.
+- Connected Instagram profile refresh status / disabled helper text to the refresh button with aria-describedby.
+- Next: continue local-mode sweeps for Channels and onboarding controls.
+## 2026-07-03 - AI Settings disabled UX polish
+
+- Mode: local development validation only; no Production deploy, no Production DB, no Vercel Preview push.
+- Added visible disabled reasons and aria-describedby wiring for model test / model refresh actions when API keys are missing.
+- Next: continue local-mode product sweeps for remaining visible-but-unusable controls.
+## 2026-07-03 - Sequences disabled reason accessibility polish
+
+- Mode: local development validation only; no Production deploy, no Production DB, no Vercel Preview push.
+- Connected Sequences save and subscribe disabled helper text to the disabled buttons with aria-describedby.
+- Next: continue local-mode sweeps for remaining visible-but-unusable or unclear disabled controls.
+## 2026-07-03 - Referrals simple-release wallet gate clarity
+
+- Mode: local development validation only; no Production deploy, no Production DB, no Vercel Preview push.
+- Referrals now explains that the Wallet ledger is a full-release surface instead of silently hiding the link in simple release.
+- Next: continue local-mode sweeps for remaining simple/full release clarity issues across product surfaces.
+## 2026-07-03 - Affiliate controlled-payment disabled UX polish
+
+- Mode: local development validation only; no Production deploy, no Production DB, no Vercel Preview push.
+- Added an explicit described-by reason for the Affiliate controlled-payment disabled CTA so users understand it is informational only and does not submit a payment request.
+- Next: continue local-mode product sweeps for Billing / Wallet / Referral / Admin financial surfaces.
+## 2026-07-03 - Billing custom-plan disabled UX polish
+
+- Mode: local development validation only; no Production deploy, no Production DB, no Vercel Preview push.
+- Changed Billing custom-sales checkout from title-only explanation to visible disabled reason with aria-describedby.
+- Added source-level coverage in billing-page-status-copy.test.ts.
+- Next: continue local-mode Billing / Wallet / Referral sweep for any remaining visible-but-unusable controls.
+# 2026-07-03 - Contacts batch tag disabled reason polish
+
+Task:
+
+- Make Contacts batch tag actions explain why they are disabled when no tag is available or selected.
+
+Changes:
+
+- Added title / aria-describedby wiring for Contacts batch add / remove tag actions.
+- Added an inline disabled reason for missing or unselected batch tags.
+- Added a source regression guard so the batch toolbar does not silently gray out again.
+
+Validation:
+
+- Focused Contacts empty-state source test was updated.
+- No production DB, production deployment, migration / db push, Meta App Review, PayUNI production switch, push, or PR action was performed.
+
+Launch impact:
+
+- Contacts batch actions are less likely to feel broken on a new or lightly configured workspace.
+# 2026-07-03 - Referral affiliate backend error wording cleanup
+
+Task:
+
+- Remove remaining cash-withdrawal wording from referral / affiliate public copy and backend error strings that could surface to users.
+
+Changes:
+
+- Reworded referral tracking boundary copy from cash withdrawal to controlled payment.
+- Reworded affiliate public copy from reopening cash commission to reopening controlled cash-type cooperation.
+- Reworded affiliate / payout service errors toward controlled affiliate payment and internal review balance wording.
+- Added regression guards for public copy and service error strings.
+
+Validation:
+
+- Focused referral / affiliate source tests were updated.
+- No production DB, production deployment, migration / db push, Meta App Review, PayUNI production switch, push, or PR action was performed.
+
+Launch impact:
+
+- User-facing and API-propagated wording is less likely to imply self-service cash payout is available.
+# 2026-07-03 - Admin affiliate controlled-review wording
+
+Task:
+
+- Keep internal affiliate administration aligned with the referral-credit-first product direction.
+
+Changes:
+
+- Renamed the admin affiliate surface from general partner management to controlled affiliate review.
+- Reworded creator payout / bank-data copy into controlled cooperation and payment-review copy.
+- Updated admin title and authenticated smoke guards so old cash-forward wording does not return.
+
+Validation:
+
+- Focused admin / affiliate source and Playwright expectation tests were updated.
+- No production DB, production deployment, migration / db push, Meta App Review, PayUNI production switch, push, or PR action was performed.
+
+Launch impact:
+
+- Internal operator surfaces are less likely to accidentally imply that cash affiliate payout is open as a public product.
+# 2026-07-03 - Affiliate public cash wording de-emphasis
+
+Task:
+
+- Reduce the remaining public-facing cash payout emphasis on `/affiliate` while keeping the controlled affiliate data model untouched.
+
+Changes:
+
+- Reworded the disabled affiliate application CTA from cash-first wording to controlled-affiliate wording.
+- Renamed the controlled cash status section to controlled affiliate payment status.
+- Renamed the commission table copy to internal calculation records so users are less likely to read it as an open cash payout product.
+- Updated source regression tests to prevent the old cash-first CTA and section title from returning.
+
+Validation:
+
+- Focused referral / affiliate UX tests were updated for the copy guard.
+- No production DB, production deployment, migration / db push, Meta App Review, PayUNI production switch, push, or PR action was performed.
+
+Launch impact:
+
+- Public referral credit remains the primary launch-safe direction; controlled affiliate payment remains a future internal capability.
+# 2026-07-02 - Referral credit rule docs v1 alignment
+
+Task:
+
+- Align referral / affiliate rule documents with the public referral credit v1 direction.
+
+Changes:
+
+- Updated referral rules from old 180-day carryover credit language to 7-day refund observation, 30-day usage, non-cash bill credit, and clawback / debit handling.
+- Reframed affiliate cash rules as controlled future operations rather than a public payout promise.
+- Updated billing plan docs so add-ons do not promise public cash affiliate commission.
+- Added doc regression coverage for the referral-credit v1 rules.
+
+Validation:
+
+- Focused docs regression test was added for referral / affiliate / billing plan rule alignment.
+- No production DB, production deployment, migration / db push, Meta App Review, or PayUNI production switch was performed.
+
+Launch impact:
+
+- Reduces risk that future development follows outdated cash-payout or 180-day credit rules.
+
+# 2026-07-02 - Affiliate payout blocker copy hardening
+
+Task:
+
+- Remove the remaining cash-withdrawal phrasing from affiliate payout blocker reasons.
+
+Changes:
+
+- Reworded affiliate-service payout blockers from user-facing withdrawable commission language to internal review language.
+- Added regression coverage so 可提領佣金 does not return through the affiliate dashboard service path.
+
+Validation:
+
+- Focused referral / affiliate source tests were updated for the blocker copy guard.
+- No production DB, production deployment, migration / db push, Meta App Review, or PayUNI production switch was performed.
+
+Launch impact:
+
+- Keeps cash payout language controlled even if the public affiliate gate changes later.
+
+# 2026-07-02 - Affiliate public title credit-first wording
+
+Task:
+
+- Reduce public confusion around the affiliate page now that referral credit v1 is the launch-safe incentive direction.
+
+Changes:
+
+- Renamed /affiliate from 聯盟分潤 to 推薦折抵與受控聯盟.
+- Reworded the page status sections so the visible product promise stays on non-cash bill credits.
+- Kept cash payout / commission data framed as controlled future operations, not self-service payout.
+
+Validation:
+
+- Focused source and Playwright smoke expectations were updated for the new page heading.
+- No production DB, production deployment, migration / db push, Meta App Review, or PayUNI production switch was performed.
+
+Launch impact:
+
+- Reduces the chance that users interpret the affiliate surface as public cash payout being available.
+
 # 2026-07-02 - Financial surfaces mobile and cash-payout wording QA
 
 Task:
@@ -8128,14 +8414,14 @@ Launch impact:
 
 
 ## 2026-07-02 Session
-1. �������ȥؼСG�w�� InboxPilot Staging ���Ҷi��v����ʥ\��P��ı�@�P�� QA ���աC
-2. �ק��ɮסGdocs/qa-analysis-report.md
-3. �ק鷺�e�G�إߧ��㪺 QA ���R���i�A�[�\ Dashboard�BInbox�BContacts�BAutomations�BAnalytics�BBilling�BChannels ���֤߭������A�C
-4. ���ҫ��O�P���G�G�d�\ React Components �P Page ���c�T�{�\���@ (�Ҧp Contacts Tag + ���s�� <ContactTagCreateButton> �u���޿�BBilling ��ú�I�ڦ걵 <form action='/api/billing/payuni/checkout'>)�C���G���ƥ\�ৡ�u��B�@�C
-5. �O�_�v�T�W�u���A�G���v�T�C
-6. �O�_�s�W���I�G�L�C
-7. ����s�M��Gdocs/qa-analysis-report.md
-8. �U�@�ӫ�ĳ Codex Prompt�G'�Юھ� QA ���i�A�w�� Analytics �����ɤJ Recharts�Aø�s�� 7 �ѰT����u�ϡA���ɵ�ı�״I�סC'
+1. �������ȥؼСG�w�� InboxPilot Staging ���Ҷi��v����ʥ\��P��ı�@�P�� QA ���աC
+2. �ק��ɮסGdocs/qa-analysis-report.md
+3. �ק鷺�e�G�إߧ��㪺 QA ���R���i�A�[�\ Dashboard�BInbox�BContacts�BAutomations�BAnalytics�BBilling�BChannels ���֤߭������A�C
+4. ���ҫ��O�P���G�G�d�\ React Components �P Page ���c�T�{�\���@ (�Ҧp Contacts Tag + ���s�� <ContactTagCreateButton> �u���޿�BBilling ��ú�I�ڦ걵 <form action='/api/billing/payuni/checkout'>)�C���G���ƥ\�ৡ�u��B�@�C
+5. �O�_�v�T�W�u���A�G���v�T�C
+6. �O�_�s�W���I�G�L�C
+7. ����s�M��Gdocs/qa-analysis-report.md
+8. �U�@�ӫ�ĳ Codex Prompt�G'�Юھ� QA ���i�A�w�� Analytics �����ɤJ Recharts�Aø�s�� 7 �ѰT����u�ϡA���ɵ�ı�״I�סC'
 
 # 2026-07-02 - Analytics Recharts 7-day message trend
 
@@ -8577,3 +8863,2844 @@ Launch impact:
 
 - Adds local test coverage and first-run CTA correction only.
 - No production DB, Production deployment, migration/db push, Meta App Review, PayUNI production switch, or secret output.
+
+# 2026-07-02 - Staging empty tenant QA parity
+
+Task:
+
+- Compare the new local empty-workspace smoke against a real empty tenant on Preview / Staging, without touching production DB, Production deployment, migrations, Meta App Review, or PayUNI production.
+
+Findings:
+
+- A fresh staging email signup could create a truly empty tenant safely, so no third-party secret or operator login was required.
+- The first browser pass showed `staging` was behind `master`, which explained why the empty-workspace path still looked like the older seeded-product experience.
+- `origin/staging` was 8 commits behind `origin/master`, so the correct fix was branch parity rather than another product-side patch on `master`.
+
+Changes:
+
+- Created and merged `PR #132` (`Sync master into staging for empty-workspace QA parity`) into `staging`.
+- Preserved the staging alias guard while keeping the production-skip protection in `.github/workflows/update-staging-alias.yml`.
+- Re-ran a real staging empty-tenant browser QA after the sync, covering desktop and mobile for Dashboard -> Channels connect -> Inbox empty -> Contacts empty -> Automations empty.
+
+Validation:
+
+- Fresh staging signup and login worked with a generated empty tenant on `https://staging.carry-digital-nomad.in.net`.
+- Selector-level assertions passed for desktop and mobile:
+  - `dashboard-recent-messages-empty-cta` -> `/channels/connect`
+  - `inbox-empty-onboarding`
+  - `inbox-empty-connect-instagram` -> `/channels/connect`
+  - Contacts empty guidance copy
+  - `automation-list-empty`
+  - `automation-empty-create-cta`
+  - `automation-empty-basic-cta`
+- `PR #132` checks passed:
+  - Vercel Preview
+  - staging alias update
+  - staging CI (`lint-test`, `full-release-auth-smoke`, `simple-release-smoke`)
+- Health checks after merge:
+  - Production `/api/health`: OK
+  - Staging `/api/health/staging`: OK
+
+Launch impact:
+
+- The real empty-tenant staging/browser QA gate is now closed.
+- Remaining public paid launch blockers stay external/manual: Meta App Review, PayUNI production go-live, and final controlled Production launch.
+
+# 2026-07-03 - Empty workspace activation CTA clickthrough
+
+Task:
+
+- Close the remaining first-run activation path gap for a true empty workspace: Dashboard -> Channels connect -> Inbox empty -> Contacts empty -> Automations empty, without touching production DB, Production deployment, migrations, Meta App Review, or PayUNI production.
+
+Findings:
+
+- Dashboard and Inbox already sent a zero-Instagram workspace to `/channels/connect`.
+- Contacts still sent the first-run “connect Instagram” CTA directly to `/channels/connect/social`, which skipped the higher-level connection choice screen used by the rest of the onboarding path.
+- The local empty-workspace Playwright smoke verified CTA hrefs and page visibility, but did not actually click the main first-run CTAs.
+
+Changes:
+
+- Updated Contacts empty-state “連接 Instagram 帳號” to route to `/channels/connect`.
+- Extended the empty-workspace Playwright smoke to click through Dashboard, Inbox, Contacts, and Automations first-run CTAs on desktop and mobile.
+- Added coverage that Automations “新增自動化” opens the template dialog and “查看基礎流程” switches to the basic-flow surface.
+
+Validation:
+
+- `npx vitest run tests/contacts-empty-state.test.ts tests/activation-path-empty-states.test.ts --reporter=dot`: passed.
+- `npm run e2e:empty:ensure`: passed.
+- `npx playwright test tests/e2e/empty-workspace-activation.spec.ts --workers=1`: passed on `chromium` and `mobile-chrome`.
+
+Launch impact:
+
+- First-run onboarding is more consistent and better covered by repeatable local smoke.
+- No production DB, Production deployment, migration/db push, Meta App Review, PayUNI production switch, or secret output.
+
+# 2026-07-03 - Channels connect card accessibility polish
+
+Task:
+
+- Continue the first-run activation path closeout by tightening Channels connect card UX, without touching production DB, Production deployment, migrations, Meta App Review, or PayUNI production.
+
+Findings:
+
+- The connectable platform card was a full-card link but did not expose a visible focus ring for keyboard users.
+- Platform cards used a horizontal layout at all sizes, which was more cramped on narrow mobile viewports.
+- Decorative platform icons exposed technical labels such as `social` to assistive technology.
+
+Changes:
+
+- Added visible focus treatment to connectable platform cards.
+- Made connectable and disabled channel cards stack on mobile and switch to row layout on wider screens.
+- Marked platform icons as decorative and added stable disabled-button test IDs / title text.
+
+Validation:
+
+- `npx vitest run tests/channels-connect-visibility.test.ts tests/activation-path-empty-states.test.ts --reporter=dot`: passed.
+
+Launch impact:
+
+- Product UX / accessibility polish only.
+- No production DB, Production deployment, migration/db push, Meta App Review, PayUNI production switch, or secret output.
+
+## 2026-07-03 - Activation follow-up accessibility polish
+
+- 目標：延續空 workspace 啟用路徑，修補 Social connect 與 Inbox post-connect controls 的鍵盤可用性與 icon-only accessibility。
+- 變更：Social connect 的提示/連結/OAuth CTA 補上 focus-visible 狀態與 decorative icon aria-hidden；Inbox 對話右上 icon actions 補 aria-label、穩定 test id 與 visible focus ring。
+- 驗證：npx vitest run tests/activation-path-empty-states.test.ts tests/channels-connect-visibility.test.ts --reporter=dot 通過；npm run e2e:admin:ensure 後 npx playwright test tests/e2e/inbox-auth.spec.ts --project=chromium --workers=1 通過。第一次 Playwright 失敗是本機 3041 dev server 狀態/fixture 未同步造成，重新 ensure fixture 並清乾淨 3041 後通過。
+- 安全：未碰 production DB、未部署 Production、未跑 migration/db push、未切 PayUNI production。
+
+## 2026-07-03 - PR #136 CI smoke stabilization
+
+- 目標：修正 PR #136 其中一組 CI full-release-auth-smoke 在 mobile Automations 測項 timeout 的不穩定狀態。
+- 變更：Automations template dialog 的「從空白開始」補穩定 data-testid，Playwright auth smoke 改為先等待 template dialog，再點擊該 test id；同時將按鈕 Plus icon 標為 decorative。
+- 驗證：npm run e2e:admin:ensure && npm run test:e2e:auth 通過；npm run lint、npm run build、npm test 通過。
+- 安全：未碰 production DB、未部署 Production、未跑 migration/db push、未切 PayUNI production。
+
+## 2026-07-03 - Contacts mobile activation header polish
+
+- 目標：延續新使用者啟用路徑，修補 Contacts 空狀態/篩選工具列在 mobile 下的按鈕擁擠與鍵盤 focus 可見性。
+- 變更：Contacts shell 改為 mobile min-height、desktop fixed-height；篩選/新增標籤/建立分眾工具列在 mobile 可換行，並補 focus-visible ring 與 decorative icon aria-hidden。
+- 驗證：focused Vitest 通過；empty workspace activation Playwright smoke desktop/mobile 通過。
+- 安全：未碰 production DB、未部署 Production、未跑 migration/db push、未切 PayUNI production。
+
+## 2026-07-03 - Sequences save disabled reason CI stabilization
+
+- 目標：修正 master CI full-release-auth-smoke 中 mobile Sequences 測項的 disabled reason 競態。
+- 變更：Sequences 表單 hydration 完成前若使用者或測試已更新名稱輸入框，先從 DOM 同步目前值再開放儲存狀態，避免空名稱時「建立序列」按鈕短暫失去 disabled title。
+- 驗證：npx vitest run tests/sequences-form-state.test.ts --reporter=dot 通過；本機整包 auth smoke 另受本機 login 404 環境問題影響，CI 的失敗點已縮小為 Sequences button title race。
+- 安全：未碰 production DB、未部署 Production、未跑 migration/db push、未切 PayUNI production。
+
+## 2026-07-03 - Inbox composer disabled reason polish
+
+- 目標：修補 Inbox 回覆/備註 composer 空內容時只是灰色 disabled、缺少明確原因的 UX 缺口。
+- 變更：送出按鈕在空回覆與空內部備註時顯示對應 title、aria-describedby 與可讀說明文字；送出 icon 標為 decorative，並補 focus-visible ring。
+- 驗證：補 inbox authenticated Playwright smoke 斷言；後續跑 lint、build、npm test 與 inbox smoke。
+- 安全：未碰 production DB、未部署 Production、未跑 migration/db push、未切 PayUNI production。
+
+## 2026-07-03 - AI model cache refresh automation
+
+- 目標：執行每日 `npm run ai-models:refresh`，刷新 ChatGPT、Gemini、DeepSeek、XAI 與 local CLI provider 模型快取狀態。
+- 結果：刷新成功；`failed-workspace`、`available-refund-workspace`、`default-workspace` 都回傳 `chatgpt=10`、`gemini=7`、`deepseek=2`、`xai=2`。
+- 備註：`codex_cli` / `antigravity_cli` 未出現在 refresh payload，延續 `AI_ENABLE_LOCAL_CLI` 未啟用時的 local CLI opt-in gating；未判定為 provider API 失敗。
+- 安全：未修改產品程式碼、未碰 production DB、未部署 Production、未跑 migration/db push、未切 PayUNI production、未執行 Meta App Review 動作。
+# 2026-07-03 - Meta App Review preflight gap audit
+
+- Scope: read-only audit of the real Meta Developers state for the correct `InboxPilot` app (`924285843989683`) and alignment of the repo submission package docs.
+- Browser findings:
+  - Dashboard is published and currently shows no required actions.
+  - Basic Settings already include the production domain, contact email, privacy policy URL, terms URL, data deletion callback URL, and website URL.
+  - Instagram API setup still shows webhook callback / verify token as unfilled.
+  - Instagram permission entries needed for InboxPilot are still `可供測試`.
+  - The visible generated Instagram login setup currently uses `/api/instagram/oauth/callback`.
+- Documentation changes:
+  - Updated the checklist/package/workbook/recording docs to reflect the real callback path, current testable-only permission state, and manual webhook/dashboard blockers.
+- Safety:
+  - Did not click submit.
+  - Did not reveal app secret, verify token, OAuth code, or any other secret.
+  - Did not change Meta Dashboard settings, production DB, or Production deployment.
+
+## 2026-07-03 - Meta reviewer-safe evidence package
+
+- 目標：延續 Meta preflight 文件，補齊 reviewer-safe evidence package，避免文件把 demo 假設寫成已可實證的產品能力。
+- 產品 / source-level 對照：
+  - `src/app/channels/connect/social/page.tsx` 已有清楚的 Instagram connect CTA、連接成功區塊、Meta 錯誤提示 alert。
+  - `src/app/channels/page.tsx` 已有 Instagram channel 設定區，可作為 connected-channel 補充證據。
+  - `src/app/inbox/page.tsx`、`src/app/contacts/page.tsx`、`src/app/automations/page.tsx` 都是實頁面，但 reviewer 要看懂仍需要 synthetic demo data。
+  - `src/app/privacy-policy/page.tsx`、`src/app/terms-of-service/page.tsx`、`src/app/data-deletion/page.tsx` 可直接作為 public policy evidence。
+- 文件補強：
+  - 在 submission package、checklist、recording shot list、operator workbook、screenshot checklist 中新增 reviewer-safe evidence matrix / readiness 說明。
+  - 明確切開四類狀態：可直接錄、需要 demo data、需要人工資產、目前無法安全證明。
+  - 明確標示 webhook callback / verify token 未填前，不得宣稱 live webhook-backed message/comment proof 已可錄製。
+- 結論：
+  - 這輪沒有必要動產品碼；主要缺口是 reviewer-safe IG 資產、synthetic Inbox/Contacts/Automations 資料、以及 Meta Dashboard webhook 手動配置。
+  - 未送審、未變更 Meta Dashboard、未碰 production DB、未部署 Production。
+
+## 2026-07-03 - Meta reviewer demo data and asset prep runbook
+
+- 目標：把現有本機 seed / fixture / Playwright smoke 整理成 reviewer-safe evidence prep SOP，明確分出哪些可以直接重用，哪些仍需人工資產。
+- 盤點結果：
+  - `npm run admin:ensure` 可重用於本機 admin/bootstrap，但不足以形成 reviewer evidence。
+  - `npm run prisma:seed` 可重用於本機 demo automation copy rehearsal，但不是 reviewer-ready Instagram evidence。
+  - `npm run e2e:admin:ensure` 可重用於 `TEST_DATABASE_URL` 的 rich Inbox / Contacts rehearsal，但命名仍偏 E2E。
+  - `npm run e2e:empty:ensure` 與 `tests/e2e/empty-workspace-activation.spec.ts` 可重用於空 workspace 啟用路徑 rehearsal。
+  - `tests/e2e/public-and-auth.spec.ts`、`tests/e2e/inbox-auth.spec.ts`、`tests/e2e/empty-workspace-activation.spec.ts` 可重用於本機 reviewer flow rehearsal。
+- 文件新增 / 串接：
+  - 新增 `docs/meta-reviewer-demo-data-prep-runbook.md`
+  - 將 submission package、operator workbook、recording shot list、day-of run card、reviewer handoff checklist、Meta checklist 全部串回這份 runbook
+- 結論：
+  - 目前不需要為 reviewer package 急著再加一支新 seed script。
+  - 真正缺的是 reviewer-safe 命名、reviewer-safe IG 資產、synthetic Inbox/Contacts/Automations demo data，以及 webhook 尚未配置前不得過度宣稱 live proof 的邊界。
+
+## 2026-07-03 - Reviewer-safe local demo helper
+
+- 目標：評估並補最小安全版本的 reviewer-safe local demo helper，只服務 `TEST_DATABASE_URL` 的本機 rehearsal，不碰正式 reviewer 資產。
+- 判斷：值得新增。原因是現有 `e2e:admin:ensure` fixture 功能足夠，但命名仍偏 `E2E`，不利於 reviewer 錄影演練與操作腳本對齊。
+- 變更：
+  - 新增 `scripts/ensure-reviewer-demo-data.ts`
+  - 新增 `npm run e2e:reviewer:ensure`
+  - helper 只會在 `TEST_DATABASE_URL` 上建立 reviewer-safe local fixtures：
+    - `InboxPilot Review Workspace`
+    - `Instagram Review Channel`
+    - `Meta Reviewer Test Contact`
+    - synthetic conversation text
+    - disabled reviewer-safe automation draft
+  - 更新 `docs/meta-reviewer-demo-data-prep-runbook.md`，把這支 helper 納入 Lane A rehearsal。
+- 驗證：
+  - 後續跑 helper 與 lint，確認本機 rehearsal 鏈路可用。
+- 安全：
+  - helper 明確拒絕 production DB / production project ref。
+  - 未送審、未修改 Meta Dashboard、未碰 production DB、未部署 Production。
+
+## 2026-07-03 - Reviewer-safe rehearsal smoke
+
+- 目標：把 reviewer-safe local demo helper 再往前推一步，補成一條可重跑的 local rehearsal smoke，而不是只停留在 seed script。
+- 變更：
+  - 新增 `tests/e2e/meta-reviewer-rehearsal.spec.ts`
+  - 新增 `npm run test:e2e:reviewer`
+  - smoke 會使用 reviewer-safe local fixture 驗證：
+    - Dashboard
+    - Channels / Connect / Social
+    - Inbox（可見 reviewer-safe conversation）
+    - Contacts（可見 reviewer-safe contact/tag）
+    - Automations（可見 reviewer-safe automation draft）
+  - runbook 同步更新，將 `test:e2e:reviewer` 納入 Lane A rehearsal。
+- 驗證：
+  - 後續執行 `npm run test:e2e:reviewer`、`npm run lint`、`npm run build`、`npm test`。
+- 安全：
+  - 只跑 `TEST_DATABASE_URL`。
+  - 未送審、未變更 Meta Dashboard、未碰 production DB、未部署 Production。
+
+## 2026-07-03 - Reviewer-safe staging rehearsal gap audit
+
+- 目標：在不碰 production DB、不送審、不改 Meta Dashboard 的前提下，整理 local reviewer rehearsal 已證明的證據，以及哪些仍必須透過 staging / real reviewer-safe asset lane 才能成立。
+- 盤點：
+  - `npm run e2e:reviewer:ensure` + `npm run test:e2e:reviewer` 已可穩定演練 Dashboard / Channels / Inbox / Contacts / Automations，且 reviewer-safe 命名已和最終 reviewer 話術接近。
+  - 這組 local smoke 仍不等於 real OAuth success、connected Instagram asset、live webhook proof，也不等於 remote reviewer-safe tenant 已準備完成。
+  - 既有 launch/readiness 文件已記錄 staging health、staging alias、以及 empty-tenant browser QA pass，因此 staging rehearsal 在技術方向上是可行的，但仍需人工準備 reviewer-safe tenant、secure login handoff、reviewer-safe Instagram asset。
+- 文件：
+  - 新增 `docs/meta-reviewer-staging-rehearsal-gap-audit.md`
+  - 更新 submission package / operator workbook / handoff checklist / local demo runbook，明確加入 staging rehearsal lane 與 manual blockers。
+- 驗證：
+  - `npm run e2e:reviewer:ensure`: passed
+  - `npm run test:e2e:reviewer`: passed
+- 安全：
+  - 未送出 Meta App Review
+  - 未變更 Meta Dashboard
+  - 未碰 production DB
+  - 未部署 Production
+
+## 2026-07-03 - Reviewer-safe staging tenant SOP
+
+- 目標：把 reviewer-safe staging tenant 的人工流程整理成可執行 SOP，避免之後 remote reviewer rehearsal 仍停留在零散備忘錄。
+- 文件：
+  - 新增 `docs/meta-reviewer-staging-tenant-sop.md`
+  - 串接至 submission package、operator workbook、handoff checklist、local demo runbook、staging gap audit。
+- SOP 範圍：
+  - reviewer-safe staging login
+  - reviewer-safe synthetic-only workspace
+  - reviewer-safe Instagram asset lane
+  - pre-recording validation
+  - post-review cleanup
+  - manual blocker checklist
+- 驗證：
+  - 本輪為文件收尾，沿用上一輪已通過的 local reviewer rehearsal 結果：
+    - `npm run e2e:reviewer:ensure`: passed
+    - `npm run test:e2e:reviewer`: passed
+- 安全：
+  - 未送審
+  - 未變更 Meta Dashboard
+  - 未碰 production DB
+  - 未部署 Production
+
+## 2026-07-03 - Meta webhook callback configured in dashboard
+
+- 目標：驗證先前文件裡的 Meta webhook blocker 是否能直接在 Meta Developers 與既有環境設定中完成，而不是繼續停留在手動待辦。
+- 根因釐清：
+  - production 實際可用 host 是 `https://inboxpilot.carry-digital-nomad.in.net`，不是 root `carry-digital-nomad.in.net`。
+  - 以 `.env.local` 的 `META_VERIFY_TOKEN` 直接測試 production `/api/webhooks/meta`，已可回傳 `200 + challenge`。
+- 實際操作：
+  - 在正確 Meta App `InboxPilot` (`924285843989683`) 的 Instagram API setup 頁面，填入 production webhook callback URL。
+  - 填入既有 verify token。
+  - 觸發 `驗證並儲存` 後，Meta Developers Webhooks 第 3 步已顯示綠勾。
+- 文件同步：
+  - 更新 `docs/meta-app-review-checklist.md`
+  - 更新 `docs/meta-app-review-submission-package.md`
+  - 更新 `docs/meta-app-review-operator-submission-workbook.md`
+  - 更新 `docs/meta-reviewer-staging-tenant-sop.md`
+  - 更新 `docs/fix-roadmap.md`
+- 仍未完成：
+  - reviewer-safe staging tenant / secure login handoff
+  - reviewer-safe Instagram asset lane
+  - reviewer-safe remote Inbox / Contacts / Automations evidence
+  - Business Verification / Advanced Access 的最終人工確認
+- 安全：
+  - 未送審
+  - 未碰 production DB
+  - 未部署 Production
+  - 未輸出 verify token 或其他 secret
+
+## 2026-07-03 - Reviewer-safe staging tenant advanced to real app state
+
+- 目標：把 Meta reviewer-safe staging lane 從純文件規劃推進到真實 app state，盡量減少仍需人工補的部分。
+- 已完成：
+  - 透過 staging `/signup` 建立一個 reviewer-safe staging 使用者與獨立 workspace。
+  - 用瀏覽器逐頁確認該 workspace 在 Dashboard / Channels / Inbox / Contacts / Automations 都是空狀態，沒有混入既有客戶資料。
+  - 在 staging `/automations` 實際建立並儲存一個 reviewer-safe draft：`Meta Review Keyword Reply`。
+  - 發現 staging `/mock-tester` 送出的 mock inbound 雖然成功入列，但沒有進到目前 reviewer-safe workspace。
+- 根因：
+  - `src/app/api/webhooks/mock/route.ts` 在 authenticated production/staging 路徑只做 `requireApiUser()`，沒有把目前 workspaceId 傳給 `handleInboundMessage()`。
+  - `handleInboundMessage()` 因此退回 `getDefaultWorkspaceId()`，把 synthetic conversation/contact 寫到 default workspace，而不是目前登入的 reviewer-safe tenant。
+- 本地修補：
+  - `src/app/api/webhooks/mock/route.ts` 現已在 authenticated production/staging 路徑補上 `getCurrentWorkspaceId()`，並把 `workspaceId` 傳入 `handleInboundMessage()`。
+  - 新增 `tests/mock-webhook-route.test.ts`，鎖住這個 workspace scope regression。
+- 驗證：
+  - `npx vitest run tests/mock-webhook-route.test.ts`: passed
+  - `npm run build`: passed
+  - 直接裸跑 `tests/mock-webhook-flow.test.ts` 時因未帶 project env 而失敗；不是這次修補邏輯回歸。
+- 仍未完成：
+  - reviewer-safe staging Inbox / Contacts synthetic data 仍需把這個 route fix 送到 non-production remote lane，或改走 direct staging-only seed。
+  - Instagram OAuth reviewer-safe connected-channel proof 仍卡在 Instagram 強制重新驗證，需要真正 reviewer-safe 帳號的 credentialed session 才能完成。
+  - 嘗試從 Vercel Preview env 直接取得 staging DB 連線失敗；目前 preview env pull 不包含 DB 連線變數，因此無法只靠現有 CLI lane 直接 seed staging reviewer data。
+- 安全：
+  - 未送審
+  - 未碰 production DB
+  - 未部署 Production
+  - 未輸出 Instagram / Meta / staging 帳密或其他 secrets
+
+## 2026-07-03 - Reviewer-safe staging connected-channel lane completed
+
+- 目標：把 Meta reviewer-safe staging lane 最後一段的真實 Instagram connected-channel evidence 做到可直接錄製，而不是只停在本機 rehearsal 或文件假設。
+- 實際操作：
+  - 在 Meta Developers `InboxPilot` (`924285843989683`) 補齊 / 確認 staging app domains、Business Login `嵌入的瀏覽器 OAuth 登入`，並用 Meta redirect URI validator 確認 staging callback 合法。
+  - 釐清 staging preview branch env 的 Meta app ids 與 redirect URIs 仍是舊值，直接把 `staging` branch preview env 校正到目前產品使用的 Instagram / Meta callback 路徑。
+  - redeploy staging preview 後，在 `https://staging.carry-digital-nomad.in.net/channels/connect/social` 重新走真實 Instagram OAuth。
+  - 用 reviewer-safe Instagram session 完成 consent，callback 成功回到 `status=success&provider=meta-instagram`。
+- 已完成證據：
+  - Channels 的 Instagram 卡片可見 `Instagram @carry.digital.nomad`。
+  - 左側 sidebar account dropdown 已顯示 `@carry.digital.nomad` 與正確帳號名稱/頭像。
+  - Inbox / Contacts 已切到同一個 channel-scoped workspace surface，且不再是 metadata incomplete 狀態。
+- 額外檢查：
+  - staging `/mock-tester` 現在會回傳真實 `conversationId`，代表 reviewer-safe synthetic data lane 已經往前走；但 reviewer workspace 的 Inbox / Contacts 仍未立刻顯示這筆資料，所以 remote demo data evidence 仍未完全收斂。
+- 仍未完成：
+  - reviewer-safe staging Inbox / Contacts synthetic data 要嘛還卡在 remote workspace scope，要嘛卡在 async processing / non-default workspace可見性，這條 lane 仍需下一輪收尾。
+  - Facebook / Meta Login lane 仍未納入最小 submission scope，不必為了本輪 reviewer-safe Instagram evidence 強行打通。
+- 安全：
+  - 未送審
+  - 未碰 production DB
+  - 未部署 Production
+  - 未輸出任何 Meta / Instagram / Vercel secret
+
+## 2026-07-03 - Reviewer-safe staging remote demo-data lane completed
+
+- 目標：收尾 reviewer-safe staging remote demo-data lane，確認 connected channel 之外，Inbox / Contacts / Automations 的 reviewer-safe evidence 也能在 staging UI 真正看見。
+- 實際驗證：
+  - staging `/api/health/staging` 回傳 `status: ok`，database / redis / staging 檢查均正常。
+  - staging `/mock-tester` 以 reviewer-safe synthetic inbound 提交後，回傳真實 `conversationId`：`cmr4fqi4w0003l704fy7gjz3l`。
+  - staging `/inbox` 實際可見 `Meta Reviewer Test Contact` 與訊息 `Hi, I want product information.`，並顯示 Instagram channel scope。
+  - staging `/contacts` 實際可見 `Meta Reviewer Test Contact` 與 `meta-reviewer-staging-contact`，且歸屬 `Instagram @carry.digital.nomad`。
+  - staging `/automations` 仍可見 reviewer-safe draft：`Meta Review Keyword Reply`。
+- 文件同步：
+  - Meta reviewer package / checklist / workbook / runbook / staging SOP / readiness docs 全部改成已完成 connected-channel、Inbox、Contacts、Automations draft 的 staging reviewer-safe evidence。
+  - 剩餘 blocker 改為：secure credential handoff、final redaction sign-off、Business Verification / Advanced Access 確認，以及仍不可過度宣稱的 live webhook-backed proof。
+- 安全：
+  - 未送審
+  - 未碰 production DB
+  - 未部署 Production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Local reviewer/build parity and Automations empty-state CTA cleanup
+
+- 目標：把主 worktree 的 source 與 staging reviewer-safe lane 對齊，恢復本機 build / test / reviewer smoke 的一致性，順手收掉 Automations 空狀態重複主 CTA 的體感問題。
+- source 修補：
+  - 新增 `src/lib/meta-oauth-start.ts`、`src/lib/meta-oauth-callback.ts`、`src/lib/meta-webhook-config.ts`，把 Next.js 16 App Router 不該留在 route file 的 helper exports 抽回 lib。
+  - 更新 `src/app/api/meta/oauth/start/route.ts`、`src/app/api/meta/oauth/callback/route.ts`、`src/app/api/webhooks/meta/route.ts` 改用上述 helper。
+  - 將 staging reviewer-safe lane 的 mock inbound IG scope 修補帶回主 worktree：
+    - `src/lib/messages.ts` 支援直接指定 `channelId`
+    - `src/app/api/webhooks/mock/route.ts` 會優先寫入目前選定的 Instagram channel，若 workspace 僅有一個啟用中的 IG channel 也會自動落到那個 channel
+  - 新增 `tests/mock-webhook-route.test.ts` 鎖住 reviewer-safe mock inbound workspace/channel scope。
+- 本機測試基礎設施：
+  - 補 `package.json` 的 `npm run test:e2e:empty`，避免之後再手動忘記先跑 `e2e:empty:ensure` 導致 401。
+- 產品 UX 修補：
+  - `src/components/AutomationBuilderClient.tsx` 在真正空狀態時，不再同時顯示頁首與 empty state 兩顆同名「新增自動化」按鈕；empty state 只保留單一主要 CTA。
+- 驗證：
+  - `npx eslint src/app/api/meta/oauth/start/route.ts src/app/api/meta/oauth/callback/route.ts src/app/api/webhooks/meta/route.ts src/app/api/webhooks/mock/route.ts src/lib/messages.ts src/lib/meta-oauth-start.ts src/lib/meta-oauth-callback.ts src/lib/meta-webhook-config.ts tests/meta-oauth.test.ts tests/meta-webhook.test.ts tests/mock-webhook-route.test.ts`: passed
+  - `node --env-file=.env.local .\\node_modules\\vitest\\vitest.mjs run tests/meta-oauth.test.ts tests/meta-webhook.test.ts tests/mock-webhook-route.test.ts tests/mock-webhook-flow.test.ts`: passed
+  - `npm test`: passed
+  - `npm run lint`: passed
+  - `npm run build -- --webpack`: passed
+  - `npm run test:e2e:empty`: passed
+  - `npm run test:e2e:reviewer`: passed
+  - `npm run e2e:admin:ensure && npx playwright test tests/e2e/inbox-auth.spec.ts tests/e2e/contacts-auth.spec.ts tests/e2e/automations-editor.spec.ts --workers=1`: initial run surfaced Automations duplicate CTA strict-mode failures; after the UX fix, `npx playwright test tests/e2e/automations-editor.spec.ts --workers=1` passed on desktop/mobile.
+- 安全：
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未輸出任何 secret
+
+## 2026-07-03 - Pricing to signup plan-intent continuity
+
+- 目標：補齊新使用者從 `Pricing -> Signup` 的付費前路徑，避免選了方案之後進入註冊頁卻像重新開始，降低首購前的認知斷點。
+- 產品修補：
+  - `src/components/PricingPageClient.tsx` 的 CTA 改為保留 `?plan=` query，所有公開方案都會把選定方案帶到 `/signup`。
+  - `src/components/SignupForm.tsx` 新增 `signup-selected-plan` 提示卡，明確顯示目前是從哪個方案入口進來，並提醒後續 PayUNI Sandbox 與推薦折抵確認流程。
+  - `src/components/SignupForm.tsx` 補上回到 `/pricing` 的明確連結，避免使用者想重看用量與價格時卡住。
+- 測試：
+  - `tests/pricing-page-polish.test.ts`
+  - `tests/signup-light-theme.test.ts`
+  - `tests/e2e/public-and-auth.spec.ts` 新增從 `/pricing` 點到 `/signup?plan=pro` 的實際 smoke。
+- 驗證：
+  - `npx eslint src/components/PricingPageClient.tsx src/components/SignupForm.tsx tests/pricing-page-polish.test.ts tests/signup-light-theme.test.ts tests/e2e/public-and-auth.spec.ts`
+  - `node --env-file=.env.local .\\node_modules\\vitest\\vitest.mjs run tests\\pricing-page-polish.test.ts tests\\signup-light-theme.test.ts`
+  - `npx playwright test tests/e2e/public-and-auth.spec.ts --grep "preserves selected plan context from pricing into signup" --workers=1`
+  - 後續再跑 `npm run lint`、`npm run build -- --webpack`、`npm test`
+- 安全：
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未輸出任何 secret
+
+## 2026-07-03 - Billing / Wallet / Affiliate controlled-lane clarity
+
+- 目標：把金融面中已受控關閉的現金分潤入口整理成「清楚導回正式主線」，避免 `Affiliate` 或 `Wallet` 看起來像死路。
+- 產品修補：
+  - `src/app/affiliate/page.tsx` 新增「目前正式可用主線」區塊，明確導回 `推薦活動 / 折抵金錢包 / 方案與用量`。
+  - `src/app/wallet/page.tsx` 將 `查看推薦活動 / 查看方案與用量` CTA 提升為固定可見，不再只在空狀態才出現。
+  - `Wallet` 空狀態文案改成提醒使用者直接用上方 CTA 回去確認待確認折抵、可用折抵與付款安排。
+- 測試：
+  - `tests/referral-affiliate-mvp-ui.test.ts`
+  - `tests/wallet-light-theme.test.ts`
+  - `tests/e2e/public-and-auth.spec.ts` 補 `affiliate-open-*` 與 `wallet-open-*` 的實際 smoke。
+- 驗證：
+  - `npx eslint src/app/affiliate/page.tsx src/app/wallet/page.tsx tests/referral-affiliate-mvp-ui.test.ts tests/wallet-light-theme.test.ts tests/e2e/public-and-auth.spec.ts`
+  - `node --env-file=.env.local .\\node_modules\\vitest\\vitest.mjs run tests\\referral-affiliate-mvp-ui.test.ts tests\\wallet-light-theme.test.ts`
+  - `npm run admin:ensure`
+  - `npm run e2e:admin:ensure`
+  - `npx playwright test tests/e2e/public-and-auth.spec.ts --grep "Affiliate cash payout|wallet lifecycle guidance" --workers=1`
+- 安全：
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未輸出任何 secret
+
+## 2026-07-03 - Contacts / Inbox first-run disabled UX cleanup
+
+- 目標：接續空 workspace 啟用路徑，收掉 Contacts 與 Inbox 中仍可能讓新手誤會「按鈕壞掉」的低風險控制項。
+- 產品修補：
+  - `src/components/ContactsListClient.tsx` 在目前沒有任何符合條件的聯絡人時，會停用「建立分眾」並顯示明確原因；不再讓使用者建立 0 人空分眾。
+  - `src/components/InboxClient.tsx` 在手機版未選對話時，`訊息內容 / 聯絡人` pane button 會提供 title 與 `aria-describedby`，說明需先從對話清單選一則對話。
+- 測試：
+  - `tests/contacts-empty-state.test.ts` 補 Contacts 空分眾 disabled reason source-level 覆蓋。
+  - 新增 `tests/inbox-mobile-pane-disabled.test.ts`，鎖住 Inbox mobile pane 不可再退回靜默 disabled。
+- 驗證：
+  - `npx vitest run tests/contacts-empty-state.test.ts tests/inbox-mobile-pane-disabled.test.ts`: passed
+  - `npx playwright test tests/e2e/empty-workspace-activation.spec.ts --workers=1`: passed
+  - `npm run e2e:admin:ensure`: passed，重新建立本機 E2E admin fixture
+  - `npx playwright test tests/e2e/contacts-auth.spec.ts tests/e2e/inbox-auth.spec.ts --workers=1`: passed
+  - `npm run lint`: passed
+  - `npm run build -- --webpack`: passed
+  - `npm test`: passed
+- 安全：
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未輸出任何 secret
+
+## 2026-07-03 - Analytics CTA focus and smoke anchor polish
+
+- 目標：接續 Dashboard / Analytics first-run audit，補強 Analytics 主要 CTA 的鍵盤可見焦點與 smoke selector 穩定性。
+- 產品修補：
+  - `src/app/analytics/page.tsx` 的 state banner action、full-release broadcast action、empty-state CTA 都補齊 `focus-visible` ring。
+  - 補 `analytics-state-banner-action` 與 `analytics-broadcast-open` test id，讓後續 browser / Playwright QA 能穩定鎖定 Analytics 主要 CTA。
+  - 裝飾 icon 補 `aria-hidden`，避免輔助科技讀出不必要的 icon 資訊。
+- 測試：
+  - `tests/analytics-empty-state.test.ts` 補 CTA focus / selector / decorative icon source-level 覆蓋。
+- 驗證：
+  - `npx vitest run tests/analytics-empty-state.test.ts`: passed
+  - `npx playwright test tests/e2e/simple-release.spec.ts --grep "Analytics broadcast" --workers=1`: skipped by current local release guard, no failure
+  - `npm run e2e:admin:ensure; npx playwright test tests/e2e/public-and-auth.spec.ts --grep "analytics scope" --workers=1`: passed
+  - `npm run lint`: passed
+  - `npm run build -- --webpack`: passed
+  - `npm test`: passed；Windows Vitest batch `3221225477` 仍偶發，但 runner 逐檔診斷重跑後全部通過
+- 安全：
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未輸出任何 secret
+
+## 2026-07-03 - Billing checkout CTA focus polish
+
+- 目標：接續 Billing / Referrals / Wallet 付費前路徑 audit，補強方案 checkout 主 CTA 的鍵盤可見焦點。
+- 產品修補：
+  - `src/app/billing/page.tsx` 的 PayUNI / Sandbox checkout button 補 `hover` 與 `focus-visible` ring，避免付費前主按鈕只靠滑鼠 hover 才有明確狀態。
+  - 保留既有 disabled reason、`aria-describedby`、Sandbox / production gate 文案，不改付款流程。
+- 測試：
+  - `tests/billing-page-status-copy.test.ts` 補 checkout focus-visible source-level 覆蓋。
+- 驗證：
+  - `npx vitest run tests/billing-page-status-copy.test.ts`: passed
+  - `npm run e2e:admin:ensure; npx playwright test tests/e2e/public-and-auth.spec.ts --grep "billing sandbox" --workers=1`: passed
+  - `npm run lint`: passed
+  - `npm run build -- --webpack`: passed
+  - `npm test`: passed
+- 安全：
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Referrals / Wallet / Affiliate next-step CTA focus polish
+
+- 目標：接續金融與推薦折抵路徑 audit，補強 `Referrals / Wallet / Affiliate` 中返回正式主線的主要 CTA 鍵盤可見焦點。
+- 產品修補：
+  - `src/app/referrals/page.tsx` 的 `前往折抵金錢包 / 查看方案與用量` 連結補 `focus-visible` ring。
+  - `src/app/wallet/page.tsx` 的 `查看推薦活動 / 查看方案與用量` 連結補 `focus-visible` ring。
+  - `src/app/affiliate/page.tsx` 的 `查看推薦活動 / 查看折抵金錢包 / 查看方案與用量` 連結補 `focus-visible` ring。
+- 測試：
+  - `tests/referral-affiliate-mvp-ui.test.ts` 與 `tests/wallet-light-theme.test.ts` 補金融面 CTA focus 覆蓋。
+- 驗證：
+  - `npx vitest run tests/referral-affiliate-mvp-ui.test.ts tests/wallet-light-theme.test.ts`: passed
+  - `npm run e2e:admin:ensure; npx playwright test tests/e2e/public-and-auth.spec.ts --grep "Referrals|Affiliate|wallet" --workers=1`: passed
+- 安全：
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Admin financial destructive action confirmation
+
+- 目標：接續 Admin financial surfaces audit，收斂分潤審核中的高風險內部狀態變更，避免「核准 / 退回」像單擊即執行的粗糙操作。
+- 產品修補：
+  - 新增 `src/components/AdminPayoutDecisionButtons.tsx`，把分潤 `核准進入對帳 / 退回申請` 改為明確確認 Dialog。
+  - Dialog 會顯示申請人、金額、操作說明與安全提醒，並明確說明不會自動匯款、不會觸發 PayUNI 付款。
+  - `src/app/admin/payouts/page.tsx` 改用 client decision component，保留既有 API route 與內部審核流程。
+- 測試：
+  - `tests/referral-affiliate-mvp-ui.test.ts` 補 Admin payout decision Dialog、`aria-modal`、不使用 `window.confirm` 與不觸發現金付款文案覆蓋。
+- 安全：
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Dashboard action keyboard focus polish
+
+- 目標：接續新使用者首頁啟用路徑 audit，補強 Dashboard 主要 CTA、帳號連線卡與快速自動化入口的鍵盤可見焦點。
+- 產品修補：
+  - 首頁頂部 `查看收件匣 / 連接 IG / 查看收件匣 / 新增廣播` 主操作補 `focus-visible` ring。
+  - 帳號連線卡、下一步清單、快速自動化卡片與次要測試工具 CTA 補 keyboard-visible focus treatment。
+  - 主要 CTA 內的裝飾 icon 補 `aria-hidden`，減少輔助科技噪音。
+- 測試：
+  - `tests/dashboard-empty-state.test.ts` 補 Dashboard action focus 與 decorative icon guard。
+- 安全：
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Sequences / Segments mobile destructive dialog polish
+
+- 目標：接續 Automations / Sequences / Segments full-flow audit，補強序列與分眾破壞性操作在鍵盤與手機版的可操作性。
+- 產品修補：
+  - `SequencesClient` 的序列列表 `編輯 / 刪除` 補 `focus-visible` ring。
+  - `SequencesClient` 編輯取消按鈕補 keyboard-visible focus treatment。
+  - 序列刪除 Dialog、序列步驟移除 Dialog 與分眾刪除 Dialog 的 footer 改為手機友善的 `flex-col-reverse`，避免窄螢幕按鈕擠壓。
+- 測試：
+  - `tests/sequences-form-state.test.ts` 與 `tests/segments-light-theme.test.ts` 補 mobile dialog footer 與 focus guard。
+- 安全：
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Contact detail tag control disabled UX polish
+
+- 目標：接續 Contacts 完整性 audit，收斂聯絡人詳情頁標籤管理在「沒有可新增標籤」時的靜默 disabled 體感。
+- 產品修補：
+  - `ContactDetailEditor` 的取消、儲存、新增標籤與移除標籤控制補齊 keyboard-visible focus treatment。
+  - 詳情頁標籤 selector / 新增標籤按鈕在所有標籤已套用時，會顯示清楚 disabled reason，不再只是灰掉。
+  - 標籤工具列改為 mobile-friendly 直向排列，移除標籤按鈕加大觸控尺寸。
+- 測試：
+  - 新增 `tests/contact-detail-editor-ux.test.ts`，覆蓋 disabled reason、`aria-describedby`、title、mobile layout 與 focus guard。
+- 安全：
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Inbox focus affordance polish
+
+- 目標：接續 Inbox 完整性 audit，補強收件匣可用操作在鍵盤與手機情境下的可見焦點，避免功能已可用但體感像半成品。
+- 產品修補：
+  - 收件匣對話 header 的返回清單、指派 select、提醒選單、回覆/備註 tab 與 composer textarea 補齊 focus treatment。
+  - Inbox 共用控制 `InboxNavItem`、`ToolbarButton`、`ComposerIconButton`、`MobileChip`、`MobilePaneButton` 補齊 keyboard-visible focus ring。
+  - 右側聯絡人 panel 的更多操作、詳情連結、快速分類、標籤 select、移除標籤與自訂欄位操作補齊可見焦點。
+- 測試：
+  - 新增 `tests/inbox-focus-affordances.test.ts`，覆蓋 header、composer、共用控制與聯絡人 panel focus guard。
+  - Inbox authenticated desktop/mobile smoke 通過。
+- 安全：
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Channels Instagram action focus polish
+
+- 目標：接續 Channels / connected-channel audit，補強 Instagram 功能檢查與 profile refresh 操作的鍵盤可見焦點。
+- 產品修補：
+  - `InstagramChannelActions` 的自動化連結、預設回覆連結與功能檢查按鈕補 `focus-visible` ring。
+  - `RefreshInstagramProfileButton` 補 amber focus ring，維持既有 safe error / disabled reason 行為不變。
+- 測試：
+  - `tests/channel-client-feedback.test.ts` 補 profile refresh 與 Instagram action focus guard。
+  - Channels planned settings authenticated desktop/mobile smoke 通過。
+- 安全：
+  - 未改 OAuth、Webhook、token refresh 或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - AI settings controls focus polish
+
+- 目標：接續 profile/settings IA 收尾，補強 AI 設定頁主要操作按鈕的鍵盤可見焦點與裝飾 icon 語意。
+- 產品修補：
+  - `AiSettingsClient` 的測試模型、儲存設定、抓取最新模型、API Key 儲存與 CLI 連接建議按鈕補 `focus-visible` ring。
+  - 主要裝飾 icon 補 `aria-hidden`，避免輔助科技讀到多餘圖示。
+- 測試：
+  - `tests/ai-settings-disabled-ux.test.ts` 補 focus / icon guard。
+  - authenticated route desktop/mobile smoke 通過。
+- 安全：
+  - 未改 AI provider、API key 加密、local CLI bridge 或後端資料邏輯
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Profile page read-only affordance polish
+
+- 目標：接續 Profile / Settings IA audit，移除個人檔案頁「看起來可以編輯但實際不能編輯」的 readonly input 體感。
+- 產品修補：
+  - `src/app/profile/page.tsx` 的基本資料從 readonly input 改為唯讀資訊列，避免使用者誤以為欄位可直接編輯。
+  - 「新增平台帳號」CTA 補齊 keyboard-visible focus ring。
+  - Profile 頁裝飾 icon 補 `aria-hidden`，降低輔助科技噪音。
+- 測試：
+  - `tests/profile-menu-ia.test.ts` 補 guard，避免 Profile 頁再把唯讀帳號資訊呈現成 input。
+  - Profile menu mobile authenticated smoke 通過。
+- 安全：
+  - 未改 auth、workspace、channel、OAuth 或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Channels settings link and disabled UX polish
+
+- 目標：接續 Settings / Channels low-frequency settings audit，補強設定頁內部連結與受控開通控制項的可理解性。
+- 產品修補：
+  - Channels 設定側欄 anchor、頁首新增平台帳號、Instagram 權限外連、方案頁與 AI 設定連結補齊 keyboard-visible focus ring。
+  - `DisabledFeatureButton` 在未提供自訂 reason 時會顯示預設受控開通說明，避免只留下灰色不可按按鈕。
+  - 靜態平台入口補「供應商串接、權限與訊息收發驗證」說明。
+  - Settings panel 裝飾 icon 補 `aria-hidden`。
+- 測試：
+  - `tests/channels-connect-visibility.test.ts` 補 settings page link / disabled UX guard。
+  - Channels planned settings authenticated desktop/mobile smoke 通過。
+- 安全：
+  - 未改 OAuth、Webhook、token、workspace scope 或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Help center actionable onboarding copy
+
+- 目標：接續 Help Center / public info page audit，把說明中心從 placeholder-like 文案改成新使用者可直接照做的啟用路徑。
+- 產品修補：
+  - `src/app/help-center/page.tsx` 移除「這裡放」草稿語氣。
+  - 說明中心主 CTA 改為「開始連接 Instagram」，直接導向 `/channels/connect`。
+  - 快速開始內容補上左側帳號切換器、Inbox / Contacts 範圍確認與受控開通的進階節點說明。
+- 測試：
+  - `tests/marketing-info-page-polish.test.ts` 補 Help Center 文案 guard。
+  - `tests/e2e/public-and-auth.spec.ts` 新增 `/help-center` desktop/mobile smoke，確認 CTA 與非 placeholder 文案。
+- 安全：
+  - 未改 auth、workspace、OAuth、Webhook、付款或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Contacts filter and batch action focus polish
+
+- 目標：接續 Contacts list audit，補強篩選彈窗、批次操作工具列與聯絡人列連結的鍵盤可見焦點。
+- 產品修補：
+  - Contacts 搜尋、篩選關閉、篩選 select、清除、套用篩選補齊 keyboard-visible focus treatment。
+  - 批次加標籤、批次移除標籤、取消選取與批次標籤 select 補齊 focus ring。
+  - 聯絡人列表姓名連結補 focus ring，避免鍵盤使用者看不出目前焦點。
+- 測試：
+  - `tests/contacts-empty-state.test.ts` 補 filter / batch action focus guard。
+  - Contacts authenticated desktop/mobile smoke 全部通過。
+- 安全：
+  - 未改 Contacts API、batch tag API、segment API 或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Channel disconnect dialog focus polish
+
+- 目標：接續 Channels destructive action audit，補強解除 Instagram 綁定 Dialog 在鍵盤與手機情境下的可操作性。
+- 產品修補：
+  - `DisconnectChannelButton` 解除綁定 icon button 補齊 destructive focus ring。
+  - Dialog footer 改為 mobile-friendly `flex-col-reverse`，避免窄螢幕按鈕擠壓。
+  - Dialog 取消與確認解除按鈕補齊 keyboard-visible focus treatment。
+- 測試：
+  - `tests/channel-client-feedback.test.ts` 補 Dialog footer / focus guard。
+  - Channels planned settings authenticated desktop/mobile smoke 通過。
+- 安全：
+  - 未改 DELETE channel API、OAuth、Webhook、token 或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Broadcast destructive action dialog polish
+
+- 目標：接續低頻頁面 audit，先收掉 Broadcasts 頁「看得到且可刪除，但缺少正式確認流程」的產品缺口。
+- 產品修補：
+  - `BroadcastsClient` 的刪除操作改為 in-app confirmation dialog，不再點擊後直接送 DELETE。
+  - Dialog 補上清楚文案：說明正在發送中的活動不能刪除、草稿刪除後需重新建立。
+  - 建立草稿、預覽、排程、刪除與 dialog 按鈕補齊 keyboard-visible focus treatment。
+- 測試：
+  - `tests/broadcasts-client-disabled-ux.test.ts` 補 destructive dialog 與 focus guard。
+- 安全：
+  - 未改 broadcasts API、queue/preview 邏輯、付款、OAuth、Webhook 或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Tags and knowledge base CRUD polish
+
+- 目標：接續 Tags / Knowledge Base 低頻頁面 audit，讓共用 JSON CRUD 介面不再像未收尾的內部工具。
+- 產品修補：
+  - `JsonCrudClient` 新增空狀態說明，讓尚未建立標籤或知識庫時有清楚下一步。
+  - 新增、編輯、刪除、預覽與 Dialog 按鈕補齊 keyboard-visible focus treatment。
+  - 刪除 Dialog 補 `aria-describedby`，footer 改為手機版不擠壓的 `flex-col-reverse`。
+  - Tags 預設範本改為「重要客戶」，Knowledge Base 預設範本改為「營業時間怎麼查？」與正式回答提示，避免 `new-tag` / placeholder 語氣。
+- 測試：
+  - `tests/channel-client-feedback.test.ts` 補 JsonCrud delete dialog / focus / empty state guard。
+  - `tests/admin-shell-localized-titles.test.ts` 補 Tags / Knowledge Base 預設範本文案 guard。
+- 安全：
+  - 未改 tags API、knowledge-base API、OAuth、Webhook、付款或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Mobile navigation focus polish
+
+- 目標：接續 IA / navigation audit，補強手機版主選單在鍵盤與輔助操作下的可見焦點。
+- 產品修補：
+  - `AdminMobileNav` 漢堡按鈕補 hover / focus-visible treatment。
+  - 手機抽屜關閉按鈕與主選單 links 補深色側欄上的 focus ring。
+  - Menu / Close icons 補 `aria-hidden`，避免重複朗讀。
+- 測試：
+  - `tests/profile-menu-ia.test.ts` 補 mobile navigation focus guard。
+- 安全：
+  - 未改 auth、workspace、release gate、OAuth、付款或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Inbox E2E seed preflight
+
+- 目標：修正本機 `test:e2e:inbox` 在沒有先 seed E2E admin 時，還沒進 Inbox 就因 login 401 失敗的問題。
+- 發現：
+  - 直接跑 `npm run test:e2e:inbox` 時，desktop / mobile 都在登入階段回 401。
+  - 這是測試前置資料問題，不是 Inbox route 或 UI assertion 失敗。
+- 修補：
+  - `test:e2e:inbox` script 改成先執行 `npm run e2e:admin:ensure` 再跑 Playwright Inbox smoke。
+- 安全：
+  - 只影響本機 / TEST_DATABASE_URL 的 E2E 前置資料流程，未改 Inbox 產品邏輯、登入 API、production DB、部署、Meta App Review 或 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Contacts E2E seed preflight
+
+- 目標：修正本機 `test:e2e:contacts` 在沒有先 seed E2E admin 時，還沒進 Contacts 就因 login 401 失敗的問題。
+- 發現：
+  - 直接跑 `npm run test:e2e:contacts` 時，desktop / mobile 的所有案例都在登入階段回 401。
+  - 這是測試前置資料問題，不是 Contacts 標籤、篩選、分眾或詳情頁互動失敗。
+- 修補：
+  - `test:e2e:contacts` script 改成先執行 `npm run e2e:admin:ensure` 再跑 Playwright Contacts smoke。
+- 安全：
+  - 只影響本機 / TEST_DATABASE_URL 的 E2E 前置資料流程，未改 Contacts 產品邏輯、登入 API、production DB、部署、Meta App Review 或 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Empty workspace E2E script entry
+
+- 目標：讓新使用者首次啟用路徑有固定本機 smoke 入口，不再只依賴既有 seeded workspace。
+- 驗證範圍：
+  - Dashboard
+  - Channels connect
+  - Inbox empty state
+  - Contacts empty state
+  - Automations empty state
+  - desktop / mobile
+- 修補：
+  - `test:e2e:empty` script 先執行 `npm run e2e:empty:ensure`，再跑 `empty-workspace-activation` Playwright smoke。
+- 安全：
+  - 只影響本機 / TEST_DATABASE_URL 的 E2E 前置資料流程，未改產品邏輯、production DB、部署、Meta App Review 或 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Simple release E2E runner
+
+- 目標：修正 `npm run test:e2e:simple` 會 exit 0 但 12 個案例全部 skipped 的假通過問題。
+- 發現：
+  - `simple-release.spec.ts` 需要 `INBOXPILOT_RELEASE_CHANNEL=simple`。
+  - 原本 npm script 沒有設定 release channel，因此只看到 skipped，不是真的跑過 simple release smoke。
+- 修補：
+  - 新增 `scripts/run-simple-release-e2e.mjs`。
+  - script 會先跑 `npm run e2e:admin:ensure`，再以 `INBOXPILOT_RELEASE_CHANNEL=simple` 執行 Playwright simple-release smoke。
+- 安全：
+  - 只影響本機測試入口，未改 simple/full release 產品邏輯、production DB、部署、Meta App Review 或 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Reviewer-safe local rehearsal smoke
+
+- 目標：把 Meta App Review 的 reviewer-safe local demo lane 收成可重複本機演練流程。
+- 修補：
+  - 新增 `scripts/ensure-reviewer-demo-data.ts`，只在 `TEST_DATABASE_URL` 建立 reviewer-safe workspace / channel / contact / conversation / automation draft。
+  - 新增 `tests/e2e/meta-reviewer-rehearsal.spec.ts`，覆蓋 Dashboard、Channels、Inbox、Contacts、Automations 的 reviewer-safe walkthrough。
+  - 新增 `e2e:reviewer:ensure` 與 `test:e2e:reviewer` script。
+  - 補 reviewer demo data / staging gap / staging tenant SOP 文件。
+- 驗證：
+  - `npm run test:e2e:reviewer` desktop / mobile 通過。
+- 安全：
+  - 只影響本機 / TEST_DATABASE_URL reviewer rehearsal，不送 Meta App Review、不改 Meta Dashboard、不碰 production DB、不部署 Production、不切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Meta OAuth/Webhook helper extraction
+
+- 目標：降低 Meta OAuth / Webhook route handler 的測試耦合，把純 helper 移到 `src/lib`。
+- 修補：
+  - 新增 `src/lib/meta-oauth-callback.ts`，承接 OAuth error code / user message / Instagram secret / callback mode helper。
+  - 新增 `src/lib/meta-oauth-start.ts`，承接 Meta Business Login preference helper。
+  - 新增 `src/lib/meta-webhook-config.ts`，承接 webhook fallback channel config helper。
+  - focused tests 改為直接 import lib helper。
+- 驗證：
+  - `npx vitest run tests/meta-oauth.test.ts tests/meta-webhook.test.ts` 通過。
+- 安全：
+  - 純重構 / 可測性修補，未改 Meta Dashboard、OAuth scope、Webhook provider 設定、production DB、部署、Meta App Review 或 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Mock webhook workspace/channel scope
+
+- 目標：收斂 reviewer-safe remote demo data lane 中 `/mock-tester` 可能寫入不可見 scope 的問題。
+- 修補：
+  - `mock` webhook 在 production-mode authenticated path 會讀取目前 workspace。
+  - 若目前有 selected Instagram channel，synthetic inbound message 會寫入該 channel。
+  - 若沒有 selected channel 但 workspace 只有一個 enabled Instagram channel，會安全 fallback 到該 channel。
+  - `handleInboundMessage` 支援傳入既有 channel id，並檢查 workspace scope。
+- 驗證：
+  - `npx vitest run tests/mock-webhook-route.test.ts tests/mock-webhook-flow.test.ts tests/conversation-routes.test.ts` 在 TEST_DATABASE_URL 指向 55322 時通過。
+- 安全：
+  - 未放寬 production route guard；部署環境仍需要 shared secret 或 authenticated user
+  - 未碰 production DB、未部署 Production、未送 Meta App Review、未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Automations empty-state duplicate CTA polish
+
+- 目標：修正真正空 workspace 的 Automations 首次啟用畫面中，header 與 empty state 同時出現「新增自動化」造成選擇感混亂的問題。
+- 修補：
+  - `AutomationBuilderClient` 在 `my` tab、無資料、無資料夾、無搜尋、無篩選時，隱藏 header create CTA。
+  - 保留 empty state 內的主要「新增自動化」與「查看基礎流程」CTA。
+  - `activation-path-empty-states` 補 source-level guard。
+- 驗證：
+  - `npx vitest run tests/activation-path-empty-states.test.ts` 通過。
+  - `npm run test:e2e:empty` desktop / mobile 通過。
+  - `npm run lint`、`npm run build -- --webpack`、`npm test` 通過。
+- 安全：
+  - 純 UI/UX 修補，未改 Automations API、執行邏輯、資料模型、production DB、部署、Meta App Review 或 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Authenticated E2E seed preflight
+
+- 目標：修正本機 `test:e2e:auth` 容易因 TEST_DATABASE_URL 尚未 seed admin 而出現 401 的測試前置問題。
+- 發現：
+  - 直接跑 Billing / Referrals / Wallet authenticated smoke 時，登入回傳 HTTP 401。
+  - 先跑 `npm run e2e:admin:ensure` 後，同一組 Playwright smoke 在 desktop / mobile 都通過。
+- 修補：
+  - `test:e2e:auth` script 改成先執行 `npm run e2e:admin:ensure` 再跑 Playwright。
+- 安全：
+  - 只影響本機 / TEST_DATABASE_URL 的 E2E 前置資料流程，未改產品登入邏輯、production DB、部署、Meta App Review 或 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Instagram channel action status accessibility
+
+- 目標：補齊 Channels / Instagram 功能檢查區的操作結果可達性，避免按下貼文、留言、token 動作後只靠視覺文字變化。
+- 產品修補：
+  - `InstagramChannelActions` 的狀態訊息加入 `role="status"` 與 `aria-live="polite"`。
+- 測試：
+  - `tests/channel-client-feedback.test.ts` 補 Instagram action status accessibility guard。
+- 安全：
+  - 純 UI / accessibility 修補，未改 API route、OAuth、token refresh、Webhook、資料模型、tenant scope 或付款流程
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - PayUNI redirect fallback localization
+
+- 目標：補齊 PayUNI 付款轉址 fallback 頁面的中文化，避免使用者在轉址瞬間看到英文技術頁。
+- 產品修補：
+  - `renderAutoSubmitForm()` 改成 `lang="zh-Hant"`。
+  - 頁面標題改成 `正在前往 PayUNI`。
+  - fallback submit button 改成 `前往 PayUNI 付款頁`。
+- 測試：
+  - `tests/payuni-billing.test.ts` 補 PayUNI redirect fallback localization guard。
+- 安全：
+  - 純 HTML fallback 文案修補，未改 PayUNI 加密、HashInfo、callback、invoice、推薦折抵、Sandbox / production gate 或付款狀態
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Inbox setup reply launch-scope wording
+
+- 目標：讓 Inbox 的設定協助回覆草稿更貼近 Instagram-first launch scope，避免操作員看到 `Meta / Facebook 資產` 後誤以為 Messenger / Facebook 也是目前主線。
+- 產品修補：
+  - `buildReplySuggestion()` 的設定協助文案改成 `Meta 商業資產`。
+- 測試：
+  - `tests/inbox-focus-affordances.test.ts` 補 Inbox 草稿文案 guard。
+- 安全：
+  - 純文案修補，未改回覆送出、AI 草稿判斷、channel scope、OAuth、Webhook、資料模型或付款流程
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Channel action feedback provider wording
+
+- 目標：接續 Channels provider wording 收斂，把 action feedback 的舊 `Facebook 粉專登入` 顯示改成同一套 `Meta Page Login（舊流程）` 語意。
+- 產品修補：
+  - `getChannelActionDisabledReason()` 的 token refresh disabled reason 改用 `Meta Page Login（舊流程）`。
+- 測試：
+  - `tests/channel-action-feedback.test.ts` 更新 provider wording guard。
+- 安全：
+  - 純顯示文案修補，未改 OAuth、token refresh、callback、Webhook、資料模型、tenant scope 或付款流程
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Channel login provider label alignment
+
+- 目標：接續 Social connect copy polish，把已連接帳號與成功頁的 provider 顯示也統一到相同語意。
+- 產品修補：
+  - `/channels` 已連接 Instagram 卡片 fallback 改成 `Meta Page Login（舊流程）`。
+  - `/channels/connect/success` fallback 改成 `登入方式：Meta Page Login（舊流程）`。
+- 測試：
+  - `tests/channels-connect-visibility.test.ts` 補 settings / success provider label guard。
+- 安全：
+  - 純顯示文案修補，未改 OAuth、callback、token 儲存、Webhook、付款、資料模型或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Social connect legacy Meta Page Login copy polish
+
+- 目標：接續 Channels / Social connect audit，降低舊版 Meta / Page 授權流程與主要 Instagram OAuth 流程混淆。
+- 產品修補：
+  - `Facebook / Meta Login` 改為 `Meta Page Login（舊流程）`。
+  - 描述補上正式主線仍以 Instagram OAuth 為主，舊流程只在需要透過 Facebook Page 找回 IG 商業帳號時使用。
+  - secondary action 從 `切換 Meta 帳號` 改為 `重新授權粉專`。
+- 測試：
+  - `tests/channels-connect-visibility.test.ts` 補 legacy Meta Page Login 文案 guard。
+- 安全：
+  - 純 UI 文案修補，未改 OAuth provider、callback、token 儲存、Webhook、付款、資料模型或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Channels controlled provider copy polish
+
+- 目標：接續 Channels / Connect audit，修正 disabled provider card 的描述仍可能讓使用者以為授權流程已接近可用。
+- 產品修補：
+  - `/channels/connect` 的 Telegram / TikTok / WhatsApp 文案改為後續受控通路，不再暗示會立即驗證 token 或啟動授權。
+  - `/channels` 設定頁同步更新相同語意。
+- 測試：
+  - `tests/channels-connect-visibility.test.ts` 補受控 provider wording guard。
+- 安全：
+  - 純 UI 文案與 source guard 修補，未改 OAuth provider registry、Webhook、token 儲存、付款、資料模型或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Official v2 launch channel scope polish
+
+- 目標：接續公開頁 audit，修正舊版 `/official/v2` 仍把 Messenger 當成 launch-scope 通路展示的問題。
+- 產品修補：
+  - `OfficialV2LandingPage` 移除 Messenger channel badge 與 integration card。
+  - v2 integration copy 改為 IG comments / Meta OAuth / Webhooks，不再宣稱 Messenger permissions。
+- 測試：
+  - `tests/official-v3-footer-links.test.ts` 補 v2 channel scope guard。
+- 安全：
+  - 純公開頁文案 / icon scope 修補，未改 OAuth、Webhook、付款、資料模型或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Public marketing launch-scope copy polish
+
+- 目標：接續公開頁 audit，修正仍會讓訪客誤以為非 Instagram 通路已正式可用的文案。
+- 產品修補：
+  - `Templates` 移除 `LINE OA 導流`，改成 Instagram 私訊導流。
+  - `About` 與 `Status` 統一 `PayUNI` 命名。
+  - `Official v3` integrations 移除 Messenger 權限作為 launch-scope 的描述與 Facebook icon。
+- 測試：
+  - `tests/marketing-info-page-polish.test.ts` 補 public marketing launch-scope guard。
+- 安全：
+  - 純公開文案 / icon scope 修補，未改 OAuth、Webhook、付款、資料模型或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Contact support copy redaction polish
+
+- 目標：接續公開支援頁 audit，修正聯絡頁對 Meta / PayUNI 支援資訊的安全提示與用語一致性。
+- 產品修補：
+  - `PayUni` 統一為 `PayUNI`。
+  - 聯絡頁不再要求使用者直接提供完整 Meta App ID 或 PayUNI 商店代號。
+  - 支援說明改為要求錯誤畫面、錯誤碼、發生時間、操作步驟與遮蔽後查詢資訊。
+  - 明確提醒不要寄完整密鑰、token、cookie、卡號或正式金鑰。
+- 測試：
+  - `tests/marketing-info-page-polish.test.ts` 補 Contact support redaction guard。
+- 安全：
+  - 純公開支援文案修補，未改 Meta、PayUNI、OAuth、Webhook、付款、資料模型或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Public API docs launch-safe scope
+
+- 目標：接續公開頁與 developer-facing surface audit，避免 `/api-docs` 對外宣傳尚未正式交付或僅供內部測試的通路。
+- 產品修補：
+  - `/api-docs` 改為只列出 launch-safe API：Instagram OAuth、Meta Webhook、PayUNI Sandbox 與核心 app APIs。
+  - 移除公開文件中的 Meta Facebook OAuth、Telegram、Mock、WhatsApp webhook 路由清單。
+  - 明確說明其他通路、本機測試 provider 與內部驗證路由保留在受控測試流程，不在正式產品文件中宣傳。
+- 測試：
+  - `tests/marketing-info-page-polish.test.ts` 補 API docs launch-safe scope guard。
+- 安全：
+  - 純公開文件頁文案修補，未改 API route、OAuth、Webhook、PayUNI、資料模型或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Profile page controlled account settings polish
+
+- 目標：接續 Profile / Settings IA audit，收斂個人檔案頁內容易讓使用者誤會的登入方式與通知設定提示。
+- 產品修補：
+  - `登入與安全` 不再用「Apple、Telegram 登入方式先保留入口」暗示不存在的操作。
+  - 新增清楚 disabled UX：`新增登入方式受控開通`，並用可見說明與 `aria-describedby` 解釋安全審查前不開放。
+  - `通知` 區補上實際可點的 `前往通知設定` 連結到 `/channels#notifications`，避免只寫「集中在通知設定」卻沒有下一步。
+- 測試：
+  - `tests/profile-menu-ia.test.ts` 補 Profile 頁登入方式 disabled UX 與通知設定連結 guard。
+- 安全：
+  - 純 Profile 頁 UX 修補，未改 auth provider、OAuth、session、通知 API、資料模型或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Official landing channel scope alignment
+
+- 目標：接續 simple/full release 與新使用者付費前體驗 audit，修正公開首頁對未交付通路的過度承諾。
+- 產品修補：
+  - `/official` 目前使用的 `OfficialLandingPage` 不再展示 WhatsApp、Messenger、TikTok、YouTube 圖示。
+  - 首頁整合區文案收斂為「目前聚焦支援 Instagram 與 Meta 授權」，英文版同步改為 focused channel scope。
+  - Footer social icons 同步只保留 Instagram / Meta，避免使用者誤以為多通路都已正式可用。
+- 測試：
+  - 新增 `tests/official-landing-channel-scope.test.ts`，鎖住首頁不得再宣傳尚未正式交付的通路。
+- 安全：
+  - 純公開頁文案 / UI 修正，未改 OAuth、Webhook、Billing、PayUNI、資料模型或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - OAuth fallback control focus polish
+
+- 目標：接續 Channels / Connect 補救路徑 audit，補強 Telegram token fallback 與已連接帳號重新同步按鈕的正式產品可操作性。
+- 產品修補：
+  - `TokenProviderForm` inputs 補 focus ring，錯誤訊息改為 inline status alert。
+  - `TokenProviderForm` submit button 補 keyboard-visible focus treatment。
+  - `ResyncConnectedAccountButton` 補 focus ring，refresh icon 補 `aria-hidden`。
+- 測試：
+  - `tests/channel-client-feedback.test.ts` 補 OAuth fallback / resync controls accessibility guard。
+- 安全：
+  - 未改 OAuth API、token 儲存、workspace scope、Webhook、付款或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Admin payout batch create confirmation
+
+- 目標：接續 Billing / Referrals / Admin financial surfaces audit，收斂「建立分潤對帳批次」這類內部高風險 CTA 的誤操作風險。
+- 產品修補：
+  - 新增 `AdminPayoutBatchCreateForm`，將「產生對帳批次」改為先開啟 in-app confirmation dialog。
+  - Dialog 明確說明只建立內部對帳 CSV / 批次，不會觸發銀行匯款、PayUNI 付款或現金提領。
+  - 確認與取消按鈕補 mobile-friendly layout 與 keyboard-visible focus treatment。
+- 測試：
+  - `tests/referral-affiliate-mvp-ui.test.ts` 補 admin payout batch create dialog / non-payment guard。
+- 安全：
+  - 未改 payout batch API、付款流程、PayUNI、資料模型或 migration
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Dashboard referral credit label alignment
+
+- 目標：接續新使用者啟用路徑與推薦折抵制度 v1 audit，修正 Dashboard gated feature notice 的 affiliate 文案。
+- 產品修補：
+  - Dashboard feature gate 中的 `affiliate` 顯示從「聯盟行銷」改為「推薦折抵」，避免使用者誤以為公開主線是現金分潤。
+- 測試：
+  - `tests/dashboard-empty-state.test.ts` 補 gated affiliate label guard。
+- 安全：
+  - 純文案 / UX 修正，未改 billing、affiliate、payout、payment、OAuth、Webhook 或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Contact tag create dialog accessibility polish
+
+- 目標：回到 Contacts 標籤 `+` 的實際互動品質，補齊新增標籤彈窗的鍵盤與錯誤提示細節。
+- 產品修補：
+  - 色彩選擇器與預設色票補 keyboard-visible focus treatment。
+  - 錯誤訊息補 `role="alert"`，讓空名稱 / API 失敗不只是靜態文字。
+  - 取消與建立標籤按鈕補 focus ring，避免彈窗在鍵盤操作時像半成品。
+- 測試：
+  - `tests/contacts-empty-state.test.ts` 補 ContactTagCreateButton dialog / alert / focus guard。
+- 安全：
+  - 未改 tags API、workspace scope、資料模型、OAuth、Webhook 或付款
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Inbox assignee icon accessibility polish
+
+- 目標：接續 Inbox contact side panel audit，修補指派對象控制旁裝飾 icon 的輔助朗讀細節。
+- 產品修補：
+  - `InboxClient` 的 assignee select 旁 `ChevronDown` 補 `aria-hidden`，避免裝飾 icon 被輔助工具重複朗讀。
+- 測試：
+  - `tests/inbox-focus-affordances.test.ts` 補 assignee decorative icon guard。
+- 安全：
+  - 純 UI accessibility 修補，未改 Inbox API、message、assignment、tag、workspace scope 或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Meta App Review evidence package alignment
+
+- 目標：收斂 Meta App Review 送審前文件，讓 reviewer-safe evidence、目前 OAuth callback path、webhook configured 狀態與人工阻塞點一致。
+- 文件修補：
+  - Meta App Review checklist / submission package / operator workbook 補上正確 App ID、目前 callback path、permission testable 狀態與 reviewer-safe evidence matrix。
+  - Recording shot list / screenshot redaction / handoff checklist 補上 staging rehearsal SOP 與 demo data runbook 連結。
+  - 明確標示 live webhook-backed message/comment proof 仍不可過度宣稱，直到 reviewer-safe remote evidence 完成。
+- 安全：
+  - 純文件修補，未按 Submit、未改 Meta Dashboard、未改 OAuth/Webhook code、未碰 DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Referrals empty state CTA polish
+
+- 目標：接續 Billing / Referrals / Wallet 推薦折抵路徑 audit，讓推薦紀錄空狀態直接提供下一步，而不是只靠文字提醒使用者自己找入口。
+- 產品修補：
+  - `Referrals` 空狀態新增「查看方案與用量」CTA。
+  - Full release 下額外顯示「查看折抵金錢包」CTA；simple release 維持錢包受控分流。
+  - CTA 補 mobile-friendly wrapping 與 keyboard-visible focus treatment。
+- 測試：
+  - `tests/referral-affiliate-mvp-ui.test.ts` 補 referrals empty state CTA guard。
+- 安全：
+  - 純 UI / 文案修補，未改 referral attribution、wallet ledger、payment、PayUNI、payout 或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Inbox and Contacts selection control accessibility polish
+
+- 目標：接續 Inbox / Contacts 批次操作 audit，補齊選取 checkbox 的鍵盤焦點與停用說明，避免批次操作入口在空狀態或篩選後看起來像壞掉。
+- 產品修補：
+  - Inbox 全選 checkbox 補 focus ring、disabled cursor/opacity 與 `aria-describedby` 停用原因。
+  - Contacts 表格全選與列選取 checkbox 補一致的 keyboard-visible focus treatment。
+- 測試：
+  - `tests/inbox-focus-affordances.test.ts` 補 Inbox select-all disabled reason guard。
+  - `tests/contacts-empty-state.test.ts` 補 Contacts checkbox focus guard。
+- 安全：
+  - 純 UI accessibility 修補，未改 Inbox / Contacts API、批次操作邏輯、workspace scope 或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Automation editor action polish
+
+- 目標：接續 Automations / Sequences / Segments audit，補齊自動化編輯器高頻按鈕與破壞性 Dialog 的鍵盤 / mobile 操作細節。
+- 產品修補：
+  - Automation editor 的「預覽」與「儲存」按鈕補 keyboard-visible focus treatment。
+  - Automation list 刪除 icon 補 focus ring，避免只對滑鼠 hover 清楚。
+  - 刪除節點與刪除自動化 Dialog footer 改為 mobile-friendly `flex-col-reverse` 排版。
+- 測試：
+  - `tests/automation-disabled-ux.test.ts` 補 editor action / destructive dialog guard。
+- 安全：
+  - 純 UI accessibility / mobile polish，未改 automation API、runner、trigger、workspace scope 或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Analytics decorative icon accessibility polish
+
+- 目標：接續 Dashboard / Analytics 視覺化與 disabled UX audit，清理分析頁裝飾 icon 的輔助朗讀細節。
+- 產品修補：
+  - Simple release 的「廣播活動受控開通」icon 補 `aria-hidden`。
+  - 分析資料載入失敗 banner 的警示 icon 補 `aria-hidden`。
+- 測試：
+  - `tests/analytics-empty-state.test.ts` 補 decorative icon guard。
+- 安全：
+  - 純 UI accessibility 修補，未改 analytics query、broadcast gate、workspace scope 或資料模型
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Admin payout CSV export confirmation
+
+- 目標：接續 Billing / Referrals / Wallet / Admin financial surfaces audit，補齊內部對帳 CSV 匯出前的受控確認。
+- 產品修補：
+  - `/admin/payouts/batches` 的「下載對帳 CSV」不再是直接下載連結，改為確認 Dialog 後才下載。
+  - Dialog 顯示批次 ID、筆數、總金額，並明確說明 CSV 只供內部對帳，不會執行銀行匯款、PayUNI 付款或現金提領。
+  - 匯出警示補上敏感資料保存提醒，降低營運誤傳公開管道的風險。
+- 測試：
+  - `tests/admin-affiliate-payout-light-theme.test.ts` 補對帳 CSV 受控匯出 Dialog、`aria-modal`、`data-testid` 與 no native confirm guard。
+- 安全：
+  - 純 UI / 內部營運確認流程修補，未改 payout export API、金流、資料模型或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Billing referral credit CTA focus polish
+
+- 目標：接續 Billing / Wallet / Referrals mobile 與 CTA audit，補齊方案頁推薦折抵區的鍵盤可見焦點。
+- 產品修補：
+  - Billing 頁「查看推薦活動」與「查看折抵明細」CTA 補 `focus-visible` ring。
+  - 維持既有 PayUNI Sandbox、推薦折抵、checkout gate 與發票邏輯不變。
+- 測試：
+  - `tests/billing-page-status-copy.test.ts` 補 CTA focus guard。
+- 安全：
+  - 純 UI accessibility 修補，未改 checkout、wallet ledger、invoice、subscription 或 PayUNI callback
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Inbox filter panel focus polish
+
+- 目標：接續 Inbox / Contacts 高頻使用路徑 audit，補齊收件匣篩選面板內控制項的鍵盤可見焦點。
+- 產品修補：
+  - Inbox filter panel 的關閉、狀態、未讀、排序、標籤、指派對象、重設與完成控制補 `focus-visible` ring。
+  - 維持既有篩選、搜尋、標籤、指派與 workspace / channel scope 邏輯不變。
+- 測試：
+  - `tests/inbox-focus-affordances.test.ts` 補 filter panel controls guard。
+- 安全：
+  - 純 UI accessibility 修補，未改 conversations API、messages API、assignment、tagging 或 tenant scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Contacts create-segment dialog polish
+
+- 目標：接續 Contacts 篩選 / 批次操作 / 分眾建立 audit，補齊建立分眾 Dialog 的 mobile 與鍵盤操作細節。
+- 產品修補：
+  - 建立分眾 Dialog 關閉按鈕補 keyboard-visible focus treatment。
+  - Dialog footer 改為 mobile-friendly `flex-col-reverse` 排版，降低手機誤觸風險。
+  - 關閉 icon 補 `aria-hidden`，避免輔助工具重複朗讀。
+- 測試：
+  - `tests/contacts-empty-state.test.ts` 補 create-segment Dialog mobile / keyboard guard。
+- 安全：
+  - 純 UI accessibility / mobile polish，未改 contacts segment API、filter query、batch tags 或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Contact detail toast alert semantics
+
+- 目標：接續 Contact detail / Inbox side panel audit，補齊聯絡人詳情頁錯誤 toast 的輔助語意。
+- 產品修補：
+  - 聯絡人詳情頁 toast 在錯誤狀態改用 `role="alert"`，成功狀態維持 `role="status"`。
+  - 未改聯絡人更新 API、標籤管理 API、欄位資料或 workspace scope。
+- 測試：
+  - `tests/contact-detail-editor-ux.test.ts` 補 toast role guard。
+- 安全：
+  - 純 accessibility 修補，未碰 production DB、未部署 Production、未送 Meta App Review、未切 PayUNI production、未輸出 secret
+
+## 2026-07-03 - Automations empty-state header CTA regression fix
+
+- 目標：修正 authenticated route smoke 發現的 Automations 空狀態建立入口 regression。
+- 產品修補：
+  - Automations overview 在真正空 workspace / 無符合篩選結果時，header 仍保留「新增自動化」主要 CTA。
+  - 空狀態內 CTA 維持作為輔助引導，避免新使用者只在卡片下方才找到建立入口。
+  - header CTA 補 keyboard-visible focus treatment，icon 補 `aria-hidden`。
+- 測試：
+  - `tests/e2e/public-and-auth.spec.ts` 的 `shows Automations scope clarity and disabled controls` focused smoke 已通過 desktop / mobile。
+- 安全：
+  - 純 UI / onboarding CTA 修補，未改 automation API、資料模型、workspace scope 或 release gating
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Profile menu logout error alert semantics
+
+- 目標：接續 Profile menu / Settings IA audit，補齊登出失敗提示的錯誤語意。
+- 產品修補：
+  - 我的個人檔案展開選單中，登出 API 失敗或網路失敗時的錯誤訊息改用 `role="alert"`。
+  - 維持既有登出流程、方案摘要、設定入口與支援入口不變。
+- 測試：
+  - `tests/profile-menu-ia.test.ts` 補 logout error alert semantics guard。
+- 安全：
+  - 純 UI accessibility 修補，未改 auth/logout API、session、cookie 或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Instagram account switch error alert semantics
+
+- 目標：接續 Channels / Sidebar 多帳號切換 audit，補齊 IG 帳號切換失敗的錯誤語意。
+- 產品修補：
+  - 側邊欄 `InboxPilotAccountDropdown` 的切換失敗訊息改用 `role="alert"`。
+  - 舊版 `IgAccountSwitcher` 的切換失敗訊息也同步改用 `role="alert"`。
+  - 維持既有 scope update API、dropdown 顯示、metadata fallback 與 workspace scope 邏輯不變。
+- 測試：
+  - `tests/account-channel-list.test.ts` 補兩個切換錯誤 alert semantics guard。
+- 安全：
+  - 純 UI accessibility 修補，未改 account scope API、channel metadata、token 或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - OAuth connect error alert semantics
+
+- 目標：接續 Channels / Social connect reviewer-safe UX audit，補齊 OAuth popup 與 token fallback 的錯誤語意。
+- 產品修補：
+  - `OAuthPopupConnectButton` 的連接失敗訊息改用 `role="alert"`。
+  - `TokenProviderForm` 的 token 連接失敗訊息改用 `role="alert"`。
+  - 維持既有 popup / redirect transport、token provider submit 與 provider API 不變。
+- 測試：
+  - `tests/channel-client-feedback.test.ts` 改為檢查 OAuth recoverable errors 使用 alert semantics。
+- 安全：
+  - 純 UI accessibility 修補，未改 OAuth callback、token storage、provider API 或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Segments and JSON CRUD error alert semantics
+
+- 目標：接續 Automations / Segments / shared CRUD audit，補齊設定型操作失敗的錯誤語意。
+- 產品修補：
+  - `SegmentsClient` 的重新載入 / 儲存 / 刪除失敗提示改用 `role="alert"`。
+  - `JsonCrudClient` 的建立 / 預覽 / 排程 / 刪除失敗提示改用 `role="alert"`，成功回饋維持 `role="status"`。
+  - 維持既有 API、刪除確認 Dialog、廣播預覽與分群篩選邏輯不變。
+- 測試：
+  - `tests/segments-light-theme.test.ts` 與 `tests/channel-client-feedback.test.ts` 補錯誤 alert semantics guard。
+- 安全：
+  - 純 UI accessibility 修補，未改 CRUD endpoint、segment query、broadcast queue 或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Channel danger toast alert semantics
+
+- 目標：接續 Channels / Social connect 錯誤語意 audit，補齊高感知 channel 操作失敗提示。
+- 產品修補：
+  - `DismissibleNoticeToast` 在 `tone="danger"` 時改用 `role="alert"`，其他 tone 維持 `role="status"`。
+  - 解除綁定 channel 失敗提示改用 `role="alert"`。
+  - 維持既有 channel delete API、resync API、PayUNI / dashboard notice 文字與 toast stack 行為不變。
+- 測試：
+  - `tests/channel-client-feedback.test.ts` 補 danger toast 與 disconnect error alert semantics guard。
+- 安全：
+  - 純 UI accessibility 修補，未改 OAuth、channel disconnect、resync、billing 或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Automations duplicate create CTA smoke fix
+
+- 目標：接續本機產品驗證，修正 Automations editor Playwright smoke 因兩個同名「新增自動化」CTA 造成的 strict locator failure。
+- 產品修補：
+  - Automations 空狀態的新增 CTA 補 `aria-label="從空狀態新增自動化"`，讓 header CTA 與 empty-state CTA 的用途更清楚。
+  - Automations editor smoke 改以 `automation-header-create-cta` 進入模板 Dialog，避免空狀態 CTA 存在時誤判。
+  - 維持既有建立自動化、模板選擇、React Flow editor、mobile notice 與 destructive dialog 邏輯不變。
+- 驗證：
+  - `npm run e2e:admin:ensure`
+  - `npx playwright test tests/e2e/automations-editor.spec.ts --workers=1`：8 passed
+  - `npm run lint`
+  - `npm run build`
+  - `npm test`：通過；Windows Vitest batch access violation 仍由既有 runner 逐檔重跑確認。
+  - `npm run payuni:smoke`：通過，維持 PayUNI Sandbox。
+- 安全：
+  - 純 UI accessibility / smoke stability 修補，未改 automation API、schema、tenant scope 或 payment / OAuth 邏輯
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Channel and referral client error alert semantics
+
+- 目標：接續 visible-but-unusable / 錯誤語意 audit，補齊使用者會直接點擊的 Channels 與 Referrals client-side 錯誤回饋。
+- 產品修補：
+  - `InstagramChannelActions` 在 Instagram action 失敗時改用 `role="alert"`，成功 / 處理中 / neutral guidance 維持 `role="status"`。
+  - `ReferralLinkCopyButton` 的 clipboard 失敗提示改用 `role="alert"`，成功複製仍維持 `role="status"`。
+  - 維持既有 Instagram media / comments / token API、推薦連結、折抵制度與 PayUNI Sandbox 邏輯不變。
+- 測試：
+  - `tests/channel-client-feedback.test.ts` 補 Instagram action error alert semantics guard。
+  - `tests/referral-affiliate-mvp-ui.test.ts` 補 referral copy error alert guard。
+- 安全：
+  - 純 client UI accessibility 修補，未改 OAuth、token、referral attribution、billing 或 tenant scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Reviewer rehearsal action error alert semantics
+
+- 目標：接續 reviewer-safe / local rehearsal UX audit，補齊 profile refresh、mock tester 與 Instagram 預設回覆的錯誤回饋語意。
+- 產品修補：
+  - `RefreshInstagramProfileButton` 增加 message tone，重新讀取帳號名稱失敗時改用 `role="alert"`，成功 / 讀取中維持 `role="status"`。
+  - `MockTesterClient` 的模擬 webhook 送出失敗改用 `role="alert"`，成功送出維持 `role="status"`。
+  - `InstagramDefaultReplyClient` 的儲存失敗提示改用 `role="alert"`，成功儲存維持 `role="status"`。
+  - 維持既有 profile refresh API、mock webhook、automation save payload 與 reviewer-safe fixture 流程不變。
+- 測試：
+  - `tests/channel-client-feedback.test.ts`、`tests/mock-tester-light-theme.test.ts`、`tests/instagram-default-reply-light-theme.test.ts` 補 source guard。
+- 安全：
+  - 純 client UI accessibility 修補，未改 OAuth、webhook ingestion、automation API、schema 或 workspace scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - AI settings toast tone clarity
+
+- 目標：接續產品功能完整性 audit，修正 AI 設定頁所有回饋都顯示成 info toast 的體感問題。
+- 產品修補：
+  - `AiSettingsClient` 增加 `messageTone` 與 `showMessage` helper。
+  - 模型測試、API Key 儲存、設定儲存、模型清單更新成功時使用 success tone。
+  - CLI / API Key 前置條件不足時使用 warning tone。
+  - 讀取 / 儲存 / 測試失敗時使用 danger tone，透過既有 `DismissibleNoticeToast` 轉成 alert semantics。
+  - 維持既有 AI provider API、credential encryption、local CLI gating 與模型選擇邏輯不變。
+- 測試：
+  - `tests/ai-settings-disabled-ux.test.ts` 補 success / warning / danger tone guard。
+- 安全：
+  - 純 client UI feedback 修補，未改 API Key 儲存格式、server route、secret handling 或 provider execution
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Sequences feedback tone clarity
+
+- 目標：接續 Automations / Sequences 產品收尾，修正 Sequences 操作回饋成功、受控限制與錯誤都使用同一種中性狀態樣式的體感問題。
+- 產品修補：
+  - `SequencesClient` 增加 `messageTone` 與 `showMessage` helper。
+  - 建立 / 更新 / 加入序列成功維持 success tone。
+  - 表單未完成、目前無法訂閱聯絡人等可恢復限制改用 warning tone。
+  - 重新載入、建立、刪除、訂閱失敗改用 danger tone 與 `role="alert"`，成功 / warning 維持 `role="status"`。
+  - 維持既有 Sequences API、folder / segment / subscription 流程、worker 與 tenant scope 不變。
+- 測試：
+  - `tests/sequences-form-state.test.ts` 補 message tone 與 alert/status semantics source guard。
+- 安全：
+  - 純 client UI feedback 修補，未改 sequence API、schema、worker、payment 或 OAuth 邏輯
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Inbox notice alert semantics
+
+- 目標：接續 Inbox 完整性 audit，修正 Inbox client-side notice 可能包含 danger 錯誤但仍固定使用 `role="status"` 的輔助語意缺口。
+- 產品修補：
+  - `InboxClient` 的 notice 區塊改成 danger tone 使用 `role="alert"`，success / info tone 維持 `role="status"`。
+  - 保留既有 Inbox search / filter / reply / note / tag / assignment / IG scope 流程不變。
+- 測試：
+  - `tests/inbox-focus-affordances.test.ts` 補 danger notice alert semantics guard。
+- 安全：
+  - 純 client UI accessibility 修補，未改 Inbox API、message sending、note、tag、assignment、tenant scope 或 Meta OAuth 邏輯
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Broadcasts feedback tone clarity
+
+- 目標：接續產品完整性 audit，修正 Broadcasts 建立、預覽、排程與刪除操作成功 / 失敗共用同一種中性 feedback 的體感問題。
+- 產品修補：
+  - `BroadcastsClient` 增加 `Feedback` tone 與 `showFeedback` helper。
+  - 建立草稿、排程成功、刪除草稿成功維持 success status。
+  - 建立、預覽、排程、刪除失敗改用 danger tone 與 `role="alert"`。
+  - 保留既有受眾 preview、queue、delete dialog、disabled reason、broadcast API 與 plan gating 邏輯不變。
+- 測試：
+  - `tests/broadcasts-client-disabled-ux.test.ts` 補 Broadcasts action failure alert semantics guard。
+- 安全：
+  - 純 client UI feedback 修補，未改 broadcast API、queue worker、schema、billing entitlement 或 tenant scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Affiliate controlled-apply disabled UX
+
+- 目標：接續 Billing / Referrals / Affiliate 產品收尾，讓受控聯盟申請按鈕的 disabled reason 不只靠旁邊文字呈現。
+- 產品修補：
+  - `AffiliatePage` 的受控聯盟申請按鈕補 `aria-describedby` 與 `title`，明確連到「正式主線目前以推薦折抵為主、現金型合作後續受控開放」說明。
+  - 維持推薦折抵制度 v1、不提現、受控聯盟暫不開放與既有 affiliate service / payout service 邏輯不變。
+- 測試：
+  - `tests/referral-affiliate-mvp-ui.test.ts` 補 disabled reason linkage guard。
+- 安全：
+  - 純 UI accessibility / wording linkage 修補，未改 affiliate API、commission、payout、billing、PayUNI 或 schema
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Automations media fetch error semantics
+
+- 目標：接續 Automations editor QA，修正 Instagram 貼文抓取失敗時只顯示 amber 區塊、未以 alert 語意公告的缺口。
+- 產品修補：
+  - `AutomationBuilderClient` 的「抓取貼文」按鈕在 loading / idle 時補明確 `title`。
+  - media fetch error 區塊補 `role="alert"` 與 `aria-live="polite"`，保留「重新連接 Instagram」修復入口。
+  - 維持既有 media API、trigger draft、automation save、React Flow editor 與 simple/full release gate 不變。
+- 測試：
+  - `tests/automation-disabled-ux.test.ts` 補 media fetch failure alert semantics guard。
+- 安全：
+  - 純 editor UI accessibility 修補，未改 Instagram API、OAuth、automation API、schema 或 tenant scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Analytics error alert semantics
+
+- 目標：接續 Dashboard / Analytics 產品完整性 audit，修正分析資料載入失敗時紅色錯誤區塊未以 alert 語意公告的缺口。
+- 產品修補：
+  - `AnalyticsPage` 的分析資料讀取失敗提示補 `role="alert"` 與 `data-testid="analytics-error-alert"`。
+  - 保留既有 analytics summary、Recharts 近 7 天訊息圖、simple release 廣播 gate、空狀態 CTA 與 IG scope 顯示邏輯不變。
+- 測試：
+  - `tests/analytics-empty-state.test.ts` 補 Analytics loading failure alert semantics guard。
+- 安全：
+  - 純 UI accessibility 修補，未改 analytics query、workspace scope、broadcast gate、schema、payment 或 OAuth 邏輯
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Instagram media permission error clarity
+
+- 目標：接續 Automations / Instagram media picker audit，修正抓取 IG 貼文遇到 unsupported / permission error 時只回泛用失敗訊息的缺口。
+- 產品修補：
+  - 新增 `src/lib/instagram/media-errors.ts`，將 media fetch 的 token 失效、授權不足、unsupported request 轉成安全中文訊息。
+  - `/api/instagram/media` 改用抽出的 helper，避免 unit test 直接 import route module。
+  - permission / unsupported request 會提示確認 App Review 權限、測試帳號與 IG 專業帳號設定，並提供重新連接入口。
+- 測試：
+  - 新增 `tests/instagram-media-errors.test.ts` 鎖住 unsupported request / token expired redaction 行為。
+- 安全：
+  - 純錯誤訊息分類與 helper extraction，未改 media API query、token storage、OAuth、schema 或 tenant scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Instagram token cron summary safe error
+
+- 目標：接續 token refresh error audit，修正受保護 cron token refresh summary 可能把 provider raw error 放入 `failures.reason` 的缺口。
+- 產品修補：
+  - `refreshDueInstagramTokens` 的失敗 reason 改用 `getSafeChannelActionMessage("token", error)`。
+  - 保留既有 cron auth guard、channel scan、token refresh、config update 與 failed count 行為不變。
+- 測試：
+  - `tests/instagram-token-refresh-route.test.ts` 補 cron refresh failure summary guard。
+- 安全：
+  - 純受保護 operator/cron summary wording 修補，未改 token storage、OAuth、schema、tenant scope 或 production cron 設定
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Instagram token refresh safe error
+
+- 目標：接續 Channels / Instagram action feedback audit，修正 `/api/instagram/token/refresh` 失敗時可能把 provider raw error 直接拼回 API response 的缺口。
+- 產品修補：
+  - token refresh route 改用既有 `getSafeChannelActionMessage("token", error)`。
+  - 失效 token / raw provider error 會轉成「請重新登入 Instagram」的中文操作建議，不再回傳 raw `error.message`。
+  - 保留既有 selected channel scope、token refresh service、channel config update 與 Facebook Page Login gate 不變。
+- 測試：
+  - 新增 `tests/instagram-token-refresh-route.test.ts` 鎖住 route 不再 echo raw provider error。
+- 安全：
+  - 純 API response wording 修補，未改 token storage、OAuth、schema、tenant scope 或 cron refresh 行為
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Instagram comment sync safe error
+
+- 目標：接續 Automations / Channels reviewer-safe UX audit，修正留言同步 API 失敗時可能把 Meta Graph raw error / `fbtrace_id` 回傳到前端的缺口。
+- 產品修補：
+  - `getSafeInstagramCommentSyncError` 將留言同步的 token 失效、權限不足、unsupported request 等錯誤轉成中文可讀訊息。
+  - `/api/instagram/comments/sync` catch 改用安全錯誤訊息，不再直接回傳 provider raw message。
+  - 保留既有留言同步、automation matching、comment inbound processing、worker interval 與 token refresh 行為不變。
+- 測試：
+  - 新增 `tests/instagram-comment-sync-errors.test.ts` 鎖住 `Unsupported request ... fbtrace_id=...` 與 token expired 的 redaction 行為。
+- 安全：
+  - 純錯誤訊息安全化，未改 Meta Dashboard、OAuth scope、webhook、automation schema 或 tenant scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Login submit gate clarity
+
+- 目標：接續新使用者首次啟用路徑 audit，修正 Login 表單在 Email / 密碼空白時仍可送出、登入服務無法連線時缺少清楚回饋的體感問題。
+- 產品修補：
+  - `LoginForm` 補 Email / 密碼前端 submit gate，空欄位時顯示具體原因，不再直接打 `/api/auth/login`。
+  - 登入按鈕補 `aria-describedby`、`title` 與 disabled helper text；登入中顯示「登入中…」。
+  - 登入失敗提示改為 `role="alert"` / `aria-live="polite"`，網路錯誤顯示「無法連線到登入服務，請稍後再試。」。
+  - 送出時 trim email，保留既有 Google login、auth API、cookie、rate limit 與 redirect 行為不變。
+- 測試：
+  - 新增 `tests/login-form-feedback.test.ts` 鎖住 Login submit gate、accessible failure feedback 與 current-password autocomplete。
+- 安全：
+  - 純 client onboarding UX 修補，未改 login API、auth cookie、workspace scope、schema 或 OAuth 流程
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Contact detail action disabled UX
+
+- 目標：接續 Contacts 詳情頁完整性 audit，修正尚未修改欄位時「取消 / 儲存變更」只灰掉、缺少原因說明的體感問題。
+- 產品修補：
+  - `ContactDetailEditor` 新增 action disabled reason，說明目前沒有未儲存變更，修改使用者名稱、Email 或電話後即可操作。
+  - 取消 / 儲存變更按鈕補 `aria-describedby` 與 `title`，儲存中 / 重新整理中也會顯示請稍候說明。
+  - 保留既有聯絡人 PATCH、標籤新增 / 移除、toast alert semantics 與 workspace scope 不變。
+- 測試：
+  - `tests/contact-detail-editor-ux.test.ts` 補 save / cancel disabled reason linkage guard。
+- 安全：
+  - 純 client UI / accessibility 修補，未改 contacts API、tags API、schema 或 tenant scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - OAuth popup bridge error alert semantics
+
+- 目標：接續 Channels / Social connect / reviewer-safe UX audit，修正 OAuth popup callback bridge 成功與失敗都用 `role="status"` 的語意缺口。
+- 產品修補：
+  - `OAuthPopupBridge` 改成失敗狀態使用 `role="alert"`，成功狀態維持 `role="status"`。
+  - popup 內失敗狀態補紅色邊框與文字，避免 callback 失敗時看起來只是一般等待訊息。
+  - 保留既有 `window.opener.postMessage`、自動關閉 popup 與 callback payload 流程不變。
+- 測試：
+  - 新增 `tests/oauth-popup-bridge.test.ts` 鎖住 popup callback success / error semantics。
+- 安全：
+  - 純 client UI semantics 修補，未改 OAuth token exchange、Meta / Instagram callback、webhook、schema 或 tenant scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Token provider fallback gate clarity
+
+- 目標：接續 Channels / OAuth fallback audit，修正 Telegram token provider 表單空 token 仍可送出、網路錯誤可能不回到 UI 的半實作體感。
+- 產品修補：
+  - `TokenProviderForm` 會先 trim token，空 token 時不送 API，並顯示「請先貼上 Telegram Bot Token」。
+  - 送出按鈕補 `aria-describedby`、`title` 與 disabled helper text，驗證中也會提示請稍候。
+  - fetch/network 失敗會顯示「無法連線到 Token 驗證服務，請稍後再試。」而不是讓 Promise 失敗沉默。
+  - 保留既有 `/api/oauth/telegram-bot/token` API、popup postMessage 與 token 儲存流程不變。
+- 測試：
+  - `tests/channel-client-feedback.test.ts` 補 token provider disabled reason 與 network error guard。
+- 安全：
+  - 純 client form UX / error handling 修補，未改 token API、storage、OAuth registry、schema 或 tenant scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Signup submit gate clarity
+
+- 目標：接續新使用者首次啟用路徑 audit，修正 Signup 表單在名稱、Email 或密碼未達基本條件時仍可送 API 後才回錯的粗糙體感。
+- 產品修補：
+  - `SignupForm` 依照後端 `signupSchema` 的核心條件，補名稱必填、Email 必填、密碼至少 8 字元的前端 submit gate。
+  - 建立帳號按鈕補 `aria-describedby`、`title` 與 disabled helper text，讓使用者知道下一步缺什麼。
+  - 送出時 trim name/email，保留 referral code、pricing plan context、Google signup 與後端 validation / rate limit 不變。
+- 測試：
+  - `tests/signup-light-theme.test.ts` 補 signup submit disabled reason guard。
+- 安全：
+  - 純 client onboarding UX 修補，未改 signup API、auth cookie、workspace/subscription 建立、rate limit、schema 或 referral attribution 邏輯
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - JSON CRUD editor validation clarity
+
+- 目標：接續設定型頁面 visible-but-unusable audit，修正知識庫 / 標籤管理共用 JSON 編輯器在格式錯誤時仍可送出、只能等 API 回錯的粗糙體感。
+- 產品修補：
+  - `JsonCrudClient` 新增送出前 JSON 物件驗證，空白、陣列或格式錯誤都會顯示可讀中文原因。
+  - 新增 / 編輯 textarea 補 `aria-invalid`、`aria-describedby`、`spellCheck={false}` 與 helper text。
+  - 新增 / 儲存按鈕在 JSON 無效時 disabled，並用 `title` 說明原因，避免使用者誤以為按鈕壞掉。
+  - 保留既有 knowledge-base / tags API、workspace scope、delete dialog 與 broadcast preview/queue 行為不變。
+- 測試：
+  - `tests/channel-client-feedback.test.ts` 補 JSON validation、helper linkage 與 disabled guard。
+- 安全：
+  - 純 client UI / validation 修補，未改 API、schema、tenant scope、OAuth、payment 或 webhook
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Login focus affordance polish
+
+- 目標：接續新使用者登入路徑 audit，修正 Login 首屏主要登入入口缺少鍵盤可見焦點的可用性缺口。
+- 產品修補：
+  - Email 登入送出按鈕補 `focus-visible` ring 與 offset。
+  - Google login link 補一致的 `focus-visible` ring，鍵盤操作時可清楚看到目前焦點位置。
+  - 保留既有 login API、Google OAuth start route、submit disabled reason、error alert 與 redirect 行為不變。
+- 測試：
+  - `tests/login-form-feedback.test.ts` 補登入表單 focus affordance guard。
+- 安全：
+  - 純 client UI / accessibility 修補，未改 auth API、OAuth、cookie、rate limit、schema 或 tenant scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Signup fallback and link focus polish
+
+- 目標：接續 Signup onboarding audit，修正註冊網路失敗可能顯示 raw browser error，以及底部導覽連結缺少明確 keyboard focus 的缺口。
+- 產品修補：
+  - Signup fetch/network 失敗時改顯示「無法連線到註冊服務，請稍後再試。」。
+  - 「回到登入」與「回看方案與價格」連結補 `focus-visible` ring，鍵盤操作時可清楚辨識焦點。
+  - 保留既有 signup API、Google signup、referral code、pricing plan context、後端 validation 與 rate limit 不變。
+- 測試：
+  - `tests/signup-light-theme.test.ts` 補 network fallback 與 link focus guard。
+- 安全：
+  - 純 client onboarding UX 修補，未改 auth API、workspace/subscription 建立、referral attribution、schema 或 tenant scope
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Dashboard recent automation focus polish
+
+- 目標：接續 Dashboard activation path audit，修正最近自動化列表項目是可點擊連結但缺少 keyboard-visible focus 的缺口。
+- 產品修補：
+  - 最近自動化項目補 `focus-visible` ring 與 inset ring，鍵盤操作時不只依賴 hover。
+  - 保留既有 dashboard summary、channel scope、recent automations query 與空狀態 CTA 不變。
+- 測試：
+  - `tests/dashboard-empty-state.test.ts` 補 recent automation link focus guard。
+- 安全：
+  - 純 UI / accessibility 修補，未改 dashboard API、workspace scope、schema 或 auth
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Public status PayUNI Sandbox clarity
+
+- 目標：接續 public support / status page audit，修正系統狀態頁仍把 PayUNI 描述成「保留串接位置」的過期體感。
+- 產品修補：
+  - `status` 頁付款與方案區改為說明 PayUNI 目前維持 Sandbox 測試站驗證。
+  - 明確寫出 Return URL、Notify URL、簽章與 idempotency 會在正式切換前受控檢查，正式金流不會在未確認前啟用。
+  - 保留 PayUNI checkout / return / notify 實作與 Sandbox 設定不變。
+- 測試：
+  - `tests/marketing-info-page-polish.test.ts` 補 status page PayUNI Sandbox wording guard。
+- 安全：
+  - 純公開頁文案修補，未改 payment API、PayUNI env、schema 或 webhook
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Local product smoke convergence sweep
+
+- 目標：接續本機開發驗證模式，確認核心產品主線在不推 Vercel Preview、不碰 production DB 的前提下是否仍有明顯 visible-but-unusable 缺口。
+- 驗證結果：
+  - `npm run test:e2e:empty` 通過，真正空 workspace 的 Dashboard / Channels connect / Inbox empty / Contacts empty / Automations empty / Sequences / Segments 啟用路徑仍可讀且無 mobile overflow。
+  - `npm run test:e2e:inbox` 通過，收件匣 desktop / mobile 可載入、可切 IG scope、可篩選、可選 conversation，且送出限制會顯示清楚回饋。
+  - `npm run test:e2e:contacts` 通過，Contacts desktop / mobile 的篩選、批次加標籤、建立分眾、詳情頁編輯與標籤管理仍正常。
+  - `npx playwright test tests/e2e/automations-editor.spec.ts --workers=1` 通過，Automations editor desktop / mobile 的 React Flow 樣式、刪除確認、mobile canvas notice 與 dialog scroll safety 仍正常。
+  - `npm run test:e2e:auth` 通過，受保護主要路由、Automations clarity、Analytics data-state、Sequences / Segments explicit actions、Channels planned settings、Billing Sandbox gate、Referrals / Affiliate / Wallet 都維持可讀。
+  - `npm run test:e2e:simple` 通過，simple release 的 Instagram-only connect、Billing gate、Analytics broadcast gate、Automations sequence gate 與 Inbox sequence gate 仍穩定。
+- 產品判斷：
+  - 這一輪未發現需要立刻修補的假按鈕、原生 confirm / alert 或 raw provider error 外溢。
+  - Inbox / Contacts / Automations / Billing / Referrals 的本機 smoke 已覆蓋主要 sellable path；下一步應往 staging reviewer-safe evidence lane 或較低頻 admin / settings QA 收斂。
+- 安全：
+  - 未改產品 source code
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Public, legal, and reviewer-safe local smoke sweep
+
+- 目標：接續可販售前信任面 audit，確認公開頁、法務頁與 reviewer-safe rehearsal 在本機 desktop / mobile 下沒有基本渲染、console 或 RWD 破口。
+- 驗證結果：
+  - Playwright quick smoke 覆蓋 `/official`、`/official/v2`、`/official/v3`、`/pricing`、`/help-center`、`/status`，desktop / mobile 均無 console warning / error，且無水平 overflow。
+  - Playwright quick smoke 覆蓋 `/contact`、`/privacy-policy`、`/terms-of-service`、`/data-deletion`、`/api-docs`，desktop / mobile 均有可讀 H1、無 console warning / error，且無水平 overflow。
+  - `npm run test:e2e:reviewer` 通過，reviewer-safe local demo data 可走 Dashboard、Channels、Inbox、Contacts 與 Automations flows。
+- 產品判斷：
+  - 公開頁與法務頁目前沒有需要立刻修補的 mobile overflow 或空白頁問題。
+  - Meta App Review 的 local rehearsal lane 已可重複驗證；staging / real Instagram reviewer asset lane 仍不等於本機驗證通過。
+- 安全：
+  - 未改產品 source code
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Instagram API error surface source-level audit
+
+- 目標：接續本機產品驗證模式，掃描 Instagram / Meta 相關 API 與 provider helper 是否仍可能把 raw provider error、`fbtrace_id`、token 類訊息直接回傳到使用者介面。
+- Audit 結果：
+  - `/api/instagram/media` 已使用 `normalizeInstagramMediaError` 將 unsupported request、permission 與 token 類錯誤轉成 reviewer-safe 中文訊息。
+  - `/api/instagram/comments/sync` 已使用 `getSafeInstagramCommentSyncError`，同步留言觸發失敗不會回傳 raw Meta Graph 訊息。
+  - `/api/instagram/token/refresh` 已使用 `getSafeChannelActionMessage("token", error)`，token refresh 失敗不會顯示 provider 原文。
+  - 既有 focused tests 已覆蓋 media、comments、token、channel action feedback 的 raw error redaction。
+- 驗證：
+  - `npx vitest run tests/instagram-media-errors.test.ts tests/instagram-comment-sync-errors.test.ts tests/instagram-token-refresh-route.test.ts tests/channel-action-feedback.test.ts --reporter=dot` 通過，4 files / 11 tests passed。
+- 安全：
+  - 未改產品 source code
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Low-frequency settings and admin surface local smoke sweep
+
+- 目標：接續本機可販售前 QA，檢查低頻但正式營運會碰到的設定、錢包、推薦折抵與內部管理頁，在 desktop / mobile 下是否有空白頁、console error 或水平 overflow。
+- 驗證範圍：
+  - `/profile`、`/ai-settings`、`/billing`、`/wallet`、`/referrals`、`/affiliate`
+  - `/channels`、`/channels/connect`、`/tags`、`/knowledge-base`
+  - `/sequences`、`/segments`
+  - `/admin/audit`、`/admin/invoices`、`/admin/payouts`、`/admin/payouts/batches`、`/admin/affiliates`
+- 驗證結果：
+  - 使用本機 dev server 與 `ADMIN_EMAIL` / `ADMIN_PASSWORD` 登入後逐頁讀取。
+  - desktop 1366x768 與 mobile 390x844 均有可讀 H1。
+  - 所有頁面 `documentElement.scrollWidth - clientWidth <= 2`，未發現水平 overflow。
+  - 未捕捉到 console warning / error。
+- 產品判斷：
+  - 低頻 settings / admin / financial surfaces 目前沒有明顯空白頁、RWD 破口或死路體感。
+  - Admin financial surfaces 仍屬內部受控流程；正式對外仍以「推薦折抵，不提現」為主。
+- 安全：
+  - 未改產品 source code
+  - 未碰 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-03 - Final local readiness gate sweep
+
+- 目標：在暫停 push / PR / Vercel Preview 的本機開發驗證模式下，重新跑標準 gates，並整理目前剩餘缺口是否仍屬本機可安全修補。
+- 驗證結果：
+  - `npm run lint` 通過。
+  - `npm run build` 通過；Prisma generate 一開始因本機 Node process 鎖住 query engine 而 fallback 使用既有 generated client，Next build 後續成功完成。
+  - `npm test` 通過，16 batches 全部 completed；既有 `meta-webhook` audit mock stderr 仍出現但測試為 pass。
+- 產品判斷：
+  - 本機已覆蓋核心啟用路徑、Inbox、Contacts、Automations、Billing / Referrals、public/legal/reviewer rehearsal、低頻 settings / admin surfaces 與 Instagram error redaction。
+  - 目前沒有新發現可安全自動修補的 P0/P1 visible-but-unusable 缺口。
+  - 主要剩餘 gate 是 staging / real asset / production / Meta / PayUNI 人工流程，不應在本機模式下猜值或硬做。
+- 安全：
+  - 未改 production DB
+  - 未部署 Production
+  - 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未輸出任何 secret
+
+## 2026-07-04 - Meta Dashboard direct preflight update
+
+- 目標：在已登入 Meta Developers 的狀態下，直接確認 `InboxPilot` (`App ID: 924285843989683`) 的 App Review 前置設定，不送審、不改 production DB、不部署 Production。
+- Meta Dashboard 檢查結果：
+  - Basic Settings 已有 production domains、contact email、privacy policy URL、terms URL、data deletion callback URL、website URL。
+  - Basic Settings 的 App icon 區塊仍顯示為上傳 / drop target；送審前建議補 reviewer-safe InboxPilot icon。
+  - Webhooks callback 已確認保存為 `https://inboxpilot.carry-digital-nomad.in.net/api/webhooks/meta`，不再是暫時 ngrok URL。
+  - Verify token 在 Meta Developers 仍為遮蔽狀態；本輪未輸出或記錄實際 token。
+  - Instagram Webhook object 可選，且 `comments`、`message_reactions`、`messages`、`messaging_postbacks`、`messaging_seen`、`standby` 顯示為已訂閱。
+  - 必要 Instagram Business permissions 仍顯示為 `可供測試`：`instagram_business_basic`、`instagram_business_manage_comments`、`instagram_business_manage_messages`。
+- 文件更新：
+  - `docs/meta-app-review-checklist.md`
+  - `docs/meta-app-review-submission-package.md`
+  - `docs/meta-app-review-operator-submission-workbook.md`
+  - `docs/fix-roadmap.md`
+- 安全：
+  - 未按 Submit / 未送 Meta App Review
+  - 未切 PayUNI production，PayUNI 仍維持 Sandbox 方向
+  - 未碰 production DB
+  - 未部署 Production
+  - 未輸出任何 secret / token / app secret / verify token
+
+## 2026-07-04 - Meta App Review final recording preflight checklist
+
+- 目標：把 Meta App Review 最終錄影前的 Go / Hold 條件集中成一份可執行檢查表，不送審、不改 DB、不部署。
+- 產出：
+  - 新增 `docs/meta-app-review-final-recording-preflight.md`。
+  - 將 App icon、Production webhook callback、Instagram webhook subscriptions、permission approval、reviewer-safe staging asset lane、redaction hard stops、final manual submit steps 集中整理。
+  - 串接 `docs/meta-app-review-checklist.md`、`docs/meta-app-review-operator-submission-workbook.md`、`docs/meta-reviewer-recording-shot-list.md`。
+- 目前判斷：
+  - Recording package preparation：Conditional Go。
+  - Meta App Review submission：Hold。
+  - Production webhook callback：Pass。
+  - Instagram webhook subscriptions：Pass for core comments/messages fields。
+  - Required permissions / Advanced Access：Hold。
+  - PayUNI：維持 Sandbox。
+- 安全：
+  - 未按 Submit / 未送 Meta App Review
+  - 未切 PayUNI production
+  - 未碰 production DB
+  - 未部署 Production
+  - 未輸出任何 secret / token / app secret / verify token
+
+## 2026-07-04 05:31 +08:00 - AI model cache refresh automation
+
+- 目標：執行每日 `npm run ai-models:refresh`，刷新 ChatGPT、Gemini、DeepSeek、XAI 與本機 CLI provider 的模型快取狀態。
+- 結果：指令成功完成，輸出 2 個 workspace：`failed-workspace`、`available-refund-workspace`。
+- Provider counts：
+  - `chatgpt=10`
+  - `gemini=7`
+  - `deepseek=2`
+  - `xai=2`
+- 失敗供應商：無。
+- 備註：`codex_cli` / `antigravity_cli` 未出現在本次 refresh payload，延續 `AI_ENABLE_LOCAL_CLI` 未啟用時的 local CLI opt-in gating。
+- 安全：未改產品 source code、未碰 production DB、未部署 Production、未送 Meta App Review、未切 PayUNI production、未輸出任何 secret。
+
+## 2026-07-04 - AI docs minimization and release autopilot consolidation
+
+- 目標：依 `CODEX_DESKTOP_AI_DOCS_AND_RELEASE_AUTOPILOT_V2_MINIMAL.md` Phase 0 到 Phase 8，盤點舊 AI 文件、舊 handoff、舊 report、舊 task、舊 prompt 與舊 autopilot，整併成最小 canonical docs 與單一 Python autopilot 入口。
+- Discovery：
+  - 建立 `reports/ai-team/00_REPO_DISCOVERY.md`。
+  - 建立 `reports/ai-team/01_AI_ARTIFACT_DISCOVERY.md` 與 `.ai-team/ai_artifacts.detected.json`。
+  - 共偵測 387 個 AI / release / QA / autopilot artifacts。
+- 整併：
+  - `AGENTS.md` 縮成短入口。
+  - 新增 `docs/AI_SOURCE_OF_TRUTH.md`、`docs/AI_RELEASE_CONTROL.md`、`docs/AI_TEAM_AUTOPILOT.md`。
+  - 舊 `AI_TEAM` docs / tasks / reports / roles 移到 `docs/archive/ai-legacy-2026-07-04/`。
+  - 舊 `AI_TEAM/scripts/*` runner 移到 `.ai-team/archive/automation-legacy-2026-07-04/scripts/`。
+  - 保留 `AI_TEAM/skills/*` 作為可選 local skills，不當作 canonical source of truth。
+- Autopilot：
+  - 新增唯一入口 `scripts/ai_release_autopilot.py`。
+  - 新增 CLI probe `scripts/ai_cli_probe.py`。
+  - 新增 `.ai-team/prompts/*` prompt contracts、`.ai-team/state.example.json`、`scripts/ai_release_autopilot_config.example.json`。
+- 驗證：
+  - `python -m py_compile scripts/ai_cli_probe.py scripts/ai_release_autopilot.py` 通過。
+  - `python scripts/ai_cli_probe.py` 通過，偵測到 `codex`、`codex exec`、`agy`、`gemini`、`node`、`npm`、`python`、`git`。
+  - `python scripts/ai_release_autopilot.py --mode status` 通過。
+  - `python scripts/ai_release_autopilot.py --mode inventory` 通過。
+  - `python scripts/ai_release_autopilot.py --mode docs-check` 回傳 `DOCS_CHECK_STATUS=PASS`。
+  - `python scripts/ai_release_autopilot.py --mode run-once --profile dry-run` 通過。
+  - `python scripts/ai_release_autopilot.py --mode run-once --profile local-aggressive` 通過，完成 `npm run lint`、`npm run build`、`npm test`。
+- 修正：
+  - Windows `.CMD` CLI probe 改用 shell-friendly 呼叫。
+  - Autopilot subprocess 改用 UTF-8 + `errors="replace"`，避免 CP950 亂碼造成 runner crash。
+- 安全：
+  - 未碰 production DB。
+  - 未部署 Production。
+  - 未送 Meta App Review。
+  - 未切 PayUNI production。
+  - 未輸出任何 secret。
+
+## 2026-07-04 - AI_TEAM verification fix mode
+
+- 目標：只修復 Antigravity 驗收報告列出的 AI_TEAM verification FAIL 項目，不進產品 bug、不啟動長時間 YOLO、不新增第二套 autopilot。
+- 修復：
+  - `scripts/ai_release_autopilot.py` 新增 `--doctor` shortcut，不再要求 `--mode`。
+  - `scripts/ai_release_autopilot.py` 新增 standalone `--dry-run` shortcut。
+  - 保留 `--profile dry-run` 相容路徑，等同 dry-run。
+  - 無 `--mode` / shortcut 時改成顯示 help，不再 traceback 崩潰。
+  - doctor 檢查接受 `antigravity` 或 `agy` 任一 CLI 入口。
+  - `videos/` 目錄內殘留的 `AGENTS.md` / `CLAUDE.md` 已移出 active tree，封存到 `docs/archive/ai-legacy-2026-07-04/videos/` 並標記 deprecated。
+- 驗證：
+  - `python -m py_compile scripts/ai_release_autopilot.py` 通過。
+  - `python scripts/ai_cli_probe.py` 通過，exit code 0。
+  - `python scripts/ai_release_autopilot.py --doctor` 通過，exit code 0，產出 `reports/ai-team/doctor-report.md`。
+  - `python scripts/ai_release_autopilot.py --dry-run --target sale-ready --max-rounds 1` 通過，exit code 0，產出 `reports/ai-team/dry-run/dry-run-report.md`。
+  - `python scripts/ai_release_autopilot.py --profile dry-run --target sale-ready --max-rounds 1` 通過，保留舊用法相容性。
+- 報告：新增 `reports/ai-team/AI_TEAM_VERIFICATION_FIX_REPORT.md`。
+- 安全：未修產品功能、未碰 production DB、未部署 Production、未送 Meta App Review、未切 PayUNI production、未輸出 secret。
+- 狀態：`AI_TEAM_FIX_STATUS=PASS`、`DOCTOR_READY=PASS`、`DRY_RUN_READY=PASS`、`READY_FOR_ANTIGRAVITY_RECHECK=PASS`、`YOLO_RELEASE_READY=FAIL`。
+
+## 2026-07-04 - Consolidate AI_TEAM branch with latest master
+
+- 目標：將主資料夾 `ig-auto-reply-manychat` 更新成單一最新整合狀態，讓後續 AI_TEAM / YOLO verification 不再落在舊 master 之前的分支。
+- 整合：
+  - 以 `ai-team-yolo-release` 為工作分支。
+  - 合併 `origin/master`，納入 reviewer-safe staging scope / all-channel scope 相關 master 修正。
+  - 程式衝突中保留 AI_TEAM 分支的 reviewer-safe selected Instagram channel mock webhook 行為，並納入 master 的 account scope 相關修正。
+- 安全：未碰 production DB、未部署 Production、未送 Meta App Review、未切 PayUNI production、未輸出 secret。
+
+## 2026-07-04 - YOLO status machine evidence classification fix
+
+- 目標：修正 YOLO runner 將 evidence gap / external QA limitation 誤判成產品 P0 的問題。
+- 修復：
+  - YOLO 流程改成先跑 local validation，再把 validation summary 餵給 Codex Lead / Antigravity prompt。
+  - prompt 明確要求先讀 `reports/ai-team/yolo-validation.md`、`YOLO_RUN_SUMMARY.md`、`FINAL_SALE_READY_REPORT.md`、`docs/AI_RELEASE_CONTROL.md`、`docs/AI_SOURCE_OF_TRUTH.md`。
+  - 新增 `PRODUCT_FIX_REQUIRED`、`STAGING_EVIDENCE_REQUIRED`、`HUMAN_ACCEPTANCE_REQUIRED`、`HUMAN_BLOCKED`、`SALE_READY_CANDIDATE`、`CONTINUE`、`FAIL` 狀態。
+  - Antigravity sandbox / subprocess 權限受限時歸類為 `EXTERNAL_QA_LIMITED`，local validation 已通過時不阻塞整個 autopilot。
+  - report-only commit 在 `--write-final-report` 開啟時改用 `release: collect ai team yolo evidence`。
+- 驗證：
+  - `python -m py_compile scripts/ai_release_autopilot.py` 通過。
+  - `python scripts/ai_release_autopilot.py --doctor` 通過。
+  - `python scripts/ai_release_autopilot.py --dry-run --target sale-ready --max-rounds 1` 通過。
+- 報告：新增 `reports/ai-team/YOLO_STATUS_MACHINE_FIX_REPORT.md`。
+- 安全：未修產品功能、未啟動長時間 YOLO、未碰 production DB、未部署 Production、未送 Meta App Review、未切 PayUNI production。
+
+## 2026-07-06 06:20 - Meta 924 Instagram platform setup audit
+
+- Goal: inspect the correct Meta Developers app `InboxPilot / 924285843989683` to understand why staging Instagram OAuth returns `Invalid platform app` when using 924 as `META_INSTAGRAM_APP_ID`.
+- Browser evidence:
+  - Opened Meta Developers app `924285843989683`.
+  - Captured dashboard, basic settings, Instagram use case, permissions, webhooks, roles, and App Review screenshots under `reports/ai-team/meta-924-platform-audit/`.
+  - Confirmed the parent Meta app is `InboxPilot` and the dashboard shows the Instagram business use case.
+  - Instagram API Setup / Permissions / Webhooks panels did not fully render in the in-app browser; console showed Meta-side `Failed to fetch` / MutationObserver errors.
+- Code evidence:
+  - `src/app/api/meta/oauth/start/route.ts` sends `META_INSTAGRAM_APP_ID || META_APP_ID` directly as `client_id` to `https://api.instagram.com/oauth/authorize`.
+  - Therefore, `924285843989683` must be accepted as an Instagram OAuth platform app id before staging can use it.
+- Result:
+  - No Meta Dashboard setting was changed.
+  - No App Review was submitted.
+  - Added `reports/ai-team/META_924_INSTAGRAM_PLATFORM_SETUP_AUDIT.md`.
+  - Updated Meta evidence reports to mark `META_924_PLATFORM_AUDIT=HUMAN_ACTION_REQUIRED` and `INSTAGRAM_PLATFORM_SETUP_CONFIRMED=NO`.
+- Safety: did not deploy Production, did not touch production DB, did not switch PayUNI production, did not output Meta secrets.
+
+## 2026-07-06 07:35 - Meta 924 full unification feasibility
+
+- Goal: determine whether InboxPilot can use `924285843989683` as the single Meta / Instagram OAuth client id.
+- Meta Developers evidence:
+  - Correct parent app remains `InboxPilot / 924285843989683`.
+  - The 924 Instagram API setup rendered and showed Instagram app name `manychat-auto-reply-IG` with Instagram app id `1530009762118735`.
+- OAuth smoke evidence:
+  - `client_id=924285843989683` at `https://api.instagram.com/oauth/authorize` returned `Invalid platform app`.
+  - `client_id=1530009762118735` opened the Instagram consent flow.
+- Decision:
+  - Full runtime unification by setting `META_INSTAGRAM_APP_ID=924285843989683` is not feasible for the current Instagram Platform OAuth flow.
+  - Keep `META_APP_ID=924285843989683` for the parent Meta app / review lane.
+  - Use `META_INSTAGRAM_APP_ID=1530009762118735` for Instagram Platform OAuth with its matching secret.
+- Reports:
+  - Added `reports/ai-team/META_924_FULL_UNIFICATION_FEASIBILITY_REPORT.md`.
+  - Updated Meta App Review / name consistency / release decision reports.
+- Safety: did not deploy Production, did not touch production DB, did not submit Meta App Review, did not switch PayUNI production, and did not output Meta secrets.
+
+## 2026-07-06 07:50 - Meta OAuth client id / app name decision accepted
+
+- Decision:
+  - Continue using `1530009762118735` as `META_INSTAGRAM_APP_ID`.
+  - Keep `924285843989683` as the parent Meta app under review.
+  - Document in App Review package that the Instagram OAuth client id is the Instagram app id shown inside InboxPilot's Instagram API setup.
+  - If Meta later exposes a safe rename / recreate path for the Instagram app display name, handle it later.
+  - Do not block final recording on the consent name `manychat-auto-reply-IG`; use an explicit reviewer note.
+- Updated reports:
+  - `reports/ai-team/META_APP_REVIEW_EVIDENCE_CHECKLIST.md`
+  - `reports/ai-team/META_APP_NAME_CONSISTENCY_CHECK.md`
+  - `reports/ai-team/META_FINAL_PACKAGE_STATUS.md`
+  - `reports/ai-team/RELEASE_DECISION_AFTER_HUMAN_GATES.md`
+- Status:
+  - `CLIENT_ID_REVIEW_REQUIRED=NO`
+  - `APP_NAME_CONSISTENCY=WARNING_ACCEPTED`
+  - `READY_TO_CONTINUE_FINAL_RECORDING=YES`
+- Safety: no product code changed, no Production deploy, no production DB, no Meta App Review submission, no PayUNI production switch, no secrets printed.
+
+## 2026-07-06 - Meta new clean InboxPilot app lane setup attempt
+
+- Goal: create a new clean Meta App / Instagram OAuth lane named `InboxPilot` so future OAuth consent can avoid the legacy `manychat-auto-reply-IG` display name.
+- Browser actions:
+  - Opened Meta Developers app list.
+  - Started `建立應用程式`.
+  - Filled app name `InboxPilot`.
+  - Selected use case `管理 Instagram 的訊息和內容` / Instagram API.
+  - Selected business portfolio `零元兄弟`.
+  - Reached final overview and clicked `建立應用程式`.
+- Blocker:
+  - Meta required password re-authentication.
+  - Codex did not enter or request the password in chat.
+- Report:
+  - Added `reports/ai-team/META_NEW_INBOXPILOT_APP_LANE_REPORT.md`.
+- Status:
+  - `META_NEW_APP_LANE_CREATED=NO`
+  - `HUMAN_PASSWORD_REAUTH_REQUIRED=YES`
+  - `READY_TO_UPDATE_STAGING_ENV=NO`
+- Safety: no Production deploy, no production DB, no Meta App Review submission, no PayUNI production switch, no product code change, no secret output.
+
+## 2026-07-06 - Meta new clean InboxPilot app lane created
+
+- Goal: continue the new clean Meta / Instagram OAuth lane after the owner completed Meta password re-authentication in the browser.
+- Result:
+  - Created new parent Meta app `InboxPilot / 1383365527078199`.
+  - Confirmed new Instagram API setup app display name `InboxPilot-IG`.
+  - Confirmed new Instagram OAuth client id / platform app id `2542520412924029`.
+  - Saved Privacy Policy, Terms, and Data Deletion URLs to the new app basic settings.
+  - Saved staging Instagram Business Login redirect URI `https://staging.carry-digital-nomad.in.net/api/instagram/oauth/callback`.
+- OAuth smoke:
+  - `client_id=2542520412924029` no longer returns `Invalid platform app`.
+  - Instagram returned `開發人員角色不足`, so the new lane is recognized but needs reviewer-safe tester / app role setup.
+- Evidence:
+  - `reports/ai-team/meta-new-inboxpilot-app-lane/01-new-app-instagram-api-setup.png`
+  - `reports/ai-team/meta-new-inboxpilot-app-lane/02-basic-settings-policy-urls-saved.png`
+  - `reports/ai-team/meta-new-inboxpilot-app-lane/03-instagram-redirect-uri-saved.png`
+  - `reports/ai-team/meta-new-inboxpilot-app-lane/04-oauth-smoke-developer-role-insufficient.png`
+- Updated:
+  - `reports/ai-team/META_NEW_INBOXPILOT_APP_LANE_REPORT.md`
+  - `reports/ai-team/META_APP_NAME_CONSISTENCY_CHECK.md`
+  - `reports/ai-team/META_APP_REVIEW_EVIDENCE_CHECKLIST.md`
+  - `reports/ai-team/RELEASE_DECISION_AFTER_HUMAN_GATES.md`
+- Remaining gates:
+  - Owner must copy the new Instagram app secret into staging / Preview env without committing it.
+  - Owner must also copy the new parent Meta app secret into staging / Preview env without committing it.
+  - Reviewer-safe Meta / IG account must be added as app role / tester.
+  - Webhook verify token remains a secret gate.
+  - Production env remains unchanged.
+- Safety: no App Review submission, no Production deploy, no production DB, no PayUNI production switch, no real customer asset connection, no secret output.
+
+## 2026-07-06 - Meta new lane staging env setup checklist
+
+- Goal: identify the exact staging / Preview env keys required to switch from the legacy Meta / Instagram OAuth lane to the new clean InboxPilot lane.
+- Findings from source:
+  - Instagram authorize route uses `META_INSTAGRAM_APP_ID`, then falls back to `META_APP_ID`.
+  - Instagram code exchange requires `META_INSTAGRAM_APP_SECRET`; if Instagram app id differs from `META_APP_ID`, the Instagram-specific secret is mandatory.
+  - Meta callback / webhook subscription paths still use `META_APP_ID`, `META_APP_SECRET`, and `META_VERIFY_TOKEN`.
+- Conclusion:
+  - Staging / Preview cannot safely run a mixed lane.
+  - The new lane must update both parent-app and Instagram-app env keys together.
+- Added:
+  - `reports/ai-team/META_NEW_APP_STAGING_ENV_SETUP_CHECKLIST.md`
+- Additional Meta evidence:
+  - New app roles page shows `測試人員 0 / 50`.
+  - Current visible admin row is `林元 / 管理員`.
+  - Saved `reports/ai-team/meta-new-inboxpilot-app-lane/05-app-roles-testers-empty.png`.
+- New-lane staging / Preview key set:
+  - `META_APP_ID=1383365527078199`
+  - `META_APP_SECRET=<manual secret input>`
+  - `META_INSTAGRAM_APP_ID=2542520412924029`
+  - `META_INSTAGRAM_APP_SECRET=<manual secret input>`
+  - `META_INSTAGRAM_REDIRECT_URI=https://staging.carry-digital-nomad.in.net/api/instagram/oauth/callback`
+  - `META_FACEBOOK_REDIRECT_URI=https://staging.carry-digital-nomad.in.net/api/meta/oauth/callback`
+  - `APP_URL=https://staging.carry-digital-nomad.in.net`
+  - `APP_DOMAIN=staging.carry-digital-nomad.in.net`
+  - `META_GRAPH_API_VERSION=v25.0`
+  - `META_VERIFY_TOKEN=<existing or coordinated token>`
+- Validation status:
+  - Did not rerun connected-channel evidence on the new lane because the required staging / Preview secrets and tester role access are not completed yet.
+- Root blocker now confirmed more precisely:
+  - `INVALID_PLATFORM_APP_RESOLVED=YES`
+  - `HUMAN_SECRET_INPUT_REQUIRED=YES`
+  - `HUMAN_TESTER_ROLE_REQUIRED=YES`
+  - `OAUTH_BLOCKER=DEVELOPER_ROLE_INSUFFICIENT`
+- Safety: no secret output, no Production deploy, no production DB, no Meta App Review submission.
+
+## 2026-07-04 - Local admin login sync
+
+- 目標：確認本機 `http://localhost:3041/login` 是否可用 `.env.local` 的 admin 帳密登入。
+- 結果：`.env.local` 已有 `ADMIN_EMAIL=admin@example.com` 與 `ADMIN_PASSWORD` 值，未在回報中輸出密碼。
+- 執行：`npm run admin:ensure` 成功，回報 `admin@example.com is ready in Default Workspace`。
+- 驗證：使用 `.env.local` 的 admin 帳密呼叫 `POST /api/auth/login`，回傳 HTTP 200。
+- 安全：未改產品 source code、未改 schema、未碰 production DB、未部署 Production、未輸出密碼或 secret。
+
+## 2026-07-06 06:05 - Meta OAuth app id switch attempt
+
+- Selected option 2: tried to align staging Instagram OAuth with InboxPilot app id 924285843989683.
+- Updated local .env.local and Vercel Preview env scoped to branch staging so META_INSTAGRAM_APP_ID points to 924285843989683; secret value was not printed.
+- Redeployed Preview inboxpilot-9a38rglfa-a25814740s-projects.vercel.app and verified Instagram OAuth returned Invalid platform app.
+- Rolled staging.carry-digital-nomad.in.net back to the previous working Preview inboxpilot-8p7i2pdcf-a25814740s-projects.vercel.app; staging health returned status=ok.
+- Added `reports/ai-team/META_OAUTH_APP_ID_SWITCH_ATTEMPT_REPORT.md` and marked `STAGING_PREVIEW_ENV_NEEDS_REPAIR=YES` for future staging deployments.
+
+## 2026-07-06 - Meta new lane staging activation
+
+- Goal: verify the new clean Meta / Instagram lane after the owner said the new secrets and reviewer-safe tester were already set.
+- Initial live finding:
+  - `https://staging.carry-digital-nomad.in.net/channels/connect/social` still redirected OAuth with `client_id=1530009762118735`.
+  - This proved staging was still serving the old lane.
+- Root cause:
+  - The new secrets alone were not enough; the staging branch Preview env still needed the non-sensitive new app-id / redirect values.
+  - The custom staging domain was still pointing to the old deployment `inboxpilot-8p7i2pdcf-a25814740s-projects.vercel.app`.
+- Actions completed:
+  - Overrode branch-scoped Preview env for `staging`:
+    - `META_APP_ID=1383365527078199`
+    - `META_INSTAGRAM_APP_ID=2542520412924029`
+    - `META_INSTAGRAM_REDIRECT_URI=https://staging.carry-digital-nomad.in.net/api/instagram/oauth/callback`
+    - `META_FACEBOOK_REDIRECT_URI=https://staging.carry-digital-nomad.in.net/api/meta/oauth/callback`
+    - `APP_URL=https://staging.carry-digital-nomad.in.net`
+    - `APP_DOMAIN=staging.carry-digital-nomad.in.net`
+  - Redeployed the latest staging Preview, creating `https://inboxpilot-n6db8wzwx-a25814740s-projects.vercel.app`.
+  - Reassigned `staging.carry-digital-nomad.in.net` to that fresh deployment.
+- Verified result:
+  - Staging OAuth now redirects with `client_id=2542520412924029`.
+- `Invalid platform app` is resolved on live staging.
+- `開發人員角色不足` did not appear on this run.
+
+## 2026-07-07 03:20 - Meta new lane callback failure narrowed to post-consent token exchange
+
+- Scope: keep using the new clean Meta lane on staging without touching production or submitting Meta App Review.
+- Product-side fix completed:
+  - Updated `src/app/api/meta/oauth/callback/route.ts` so Instagram token exchange errors coming from `api.instagram.com/oauth/access_token` no longer collapse into the generic `Instagram OAuth request failed.`
+  - Added focused regression coverage in `tests/meta-business-login-sandbox-sbl12-callback-route.test.ts`.
+- Local validation:
+  - `npx vitest run tests/meta-business-login-sandbox-sbl12-callback-route.test.ts tests/meta-oauth.test.ts` -> PASS
+  - `npm run build` -> PASS
+  - `npm run lint -- src/app/api/meta/oauth/callback/route.ts tests/meta-business-login-sandbox-sbl12-callback-route.test.ts` -> PASS
+- Deployment-side fix completed:
+  - Added `.vercelignore` so local CLI Preview deploys stop uploading `.next`, `node_modules`, reports, and videos.
+  - First local deploy failed because a CLI Preview deploy without git metadata did not receive branch-scoped Preview env; runtime logs showed `DATABASE_URL` resolved to an empty string.
+  - Re-deployed with Vercel metadata `githubDeployment=1` and `githubCommitRef=staging`, then re-pointed `staging.carry-digital-nomad.in.net` to the new Preview.
+  - Verified `POST /api/auth/login` on staging returns HTTP 200 again, proving branch-scoped staging DB env is active.
+- Live OAuth findings on the new lane:
+  - Staging `Channels / Connect / Social` launches Instagram OAuth with `client_id=2542520412924029`.
+  - Reviewer-safe Instagram login succeeds.
+  - Consent page succeeds and shows `InboxPilot-IG`.
+  - After clicking `允許`, the callback now returns a precise error instead of a generic one:
+    - `Error validating verification code. Please make sure your redirect_uri is identical to the one you used in the OAuth dialog request`
+- Current blocker:
+  - No longer `Invalid platform app`
+  - No longer `開發人員角色不足`
+  - Now narrowed to exact callback token exchange mismatch, most likely:
+    1. `META_INSTAGRAM_APP_SECRET` for client id `2542520412924029` is not the matching Instagram app secret, or
+    2. the new app lane is missing the exact staging / production Instagram redirect URIs in the Instagram login setup
+- Safety:
+  - no production deploy
+  - no production DB change
+  - no Meta App Review submission
+  - no secret written into repo or surfaced in logs
+  - The current blocker is now the human Instagram / Meta login step itself.
+- Evidence:
+  - `reports/ai-team/meta-new-inboxpilot-app-lane/06-staging-new-lane-instagram-login.png`
+- Updated:
+  - `reports/ai-team/META_NEW_INBOXPILOT_APP_LANE_REPORT.md`
+  - `reports/ai-team/META_NEW_APP_STAGING_ENV_SETUP_CHECKLIST.md`
+  - `reports/ai-team/META_APP_NAME_CONSISTENCY_CHECK.md`
+  - `reports/ai-team/META_APP_REVIEW_EVIDENCE_CHECKLIST.md`
+  - `reports/ai-team/META_FINAL_PACKAGE_STATUS.md`
+  - `reports/ai-team/RELEASE_DECISION_AFTER_HUMAN_GATES.md`
+- Safety:
+  - no Production deploy
+  - no production DB mutation
+  - no Meta App Review submission
+  - no secret output
+
+## 2026-07-07 - Meta new lane real reviewer-safe login
+
+- Goal: use the reviewer-safe Instagram credentials stored in `.env.local` to continue the new staging Meta / Instagram OAuth lane.
+- Result:
+  - Username from `.env.local` was filled successfully.
+  - After submitting the reviewer-safe Instagram credentials, Instagram redirected to:
+    - `/oauth/authorize/third_party/error/?message=開發人員角色不足`
+  - Therefore the blocker is confirmed as a real Meta tester / role / permission gate for the reviewer-safe account.
+  - Direct Meta Developers follow-up confirmed:
+    - `A Facebook Developer Account is required to be added to an app. Test users can't be added.`
+  - So the current reviewer-safe Meta identity is treated as a test user, not a real Facebook Developer account.
+- Evidence:
+  - `reports/ai-team/meta-new-inboxpilot-app-lane/07-staging-new-lane-developer-role-insufficient-after-login.png`
+  - `reports/ai-team/meta-new-inboxpilot-app-lane/08-meta-role-add-blocked-test-user.png`
+- Updated:
+  - `reports/ai-team/META_NEW_INBOXPILOT_APP_LANE_REPORT.md`
+  - `reports/ai-team/META_NEW_APP_STAGING_ENV_SETUP_CHECKLIST.md`
+  - `reports/ai-team/META_APP_NAME_CONSISTENCY_CHECK.md`
+  - `reports/ai-team/META_APP_REVIEW_EVIDENCE_CHECKLIST.md`
+  - `reports/ai-team/META_FINAL_PACKAGE_STATUS.md`
+  - `reports/ai-team/RELEASE_DECISION_AFTER_HUMAN_GATES.md`
+- Safety:
+  - no Production deploy
+  - no production DB mutation
+  - no Meta App Review submission
+  - no secret output
+
+## 2026-07-07 - New Meta lane re-smoke after redirect URI update
+
+- Scope: re-run staging Instagram OAuth smoke on the new Meta lane after updating the Instagram Business Login redirect URIs in Meta Developers.
+- Meta setup change confirmed in browser:
+  - Opened app `1383365527078199` → Instagram API setup → `商家登入設定`
+  - Confirmed `OAuth 重新導向 URI` now includes:
+    - `https://staging.carry-digital-nomad.in.net/api/instagram/oauth/callback`
+    - `https://carry-digital-nomad.in.net/api/instagram/oauth/callback`
+- Staging smoke (reviewer-safe account):
+  - reviewer-safe staging login: PASS
+  - OAuth popup launch with `client_id=2542520412924029`: PASS
+  - Instagram login page reached: PASS
+  - Previous callback error `Error validating verification code. Please make sure your redirect_uri is identical...`: NOT reproduced
+  - New blocker after login: Instagram `auth_platform/recaptcha`
+- Evidence refreshed:
+  - `reports/ai-team/meta-review-evidence/oauth-preflight-social-page.png`
+  - `reports/ai-team/meta-review-evidence/oauth-popup-initial.png`
+  - `reports/ai-team/meta-review-evidence/oauth-instagram-login-filled.png`
+  - `reports/ai-team/meta-review-evidence/07-staging-channel-connected.png`
+  - `reports/ai-team/meta-review-evidence/08-sidebar-connected-channel.png`
+  - `reports/ai-team/meta-review-evidence/09-inbox-connected-channel-scope.png`
+  - `reports/ai-team/meta-review-evidence/10-contacts-connected-channel-scope.png`
+  - `reports/ai-team/meta-review-evidence/11-automations-connected-channel-scope.png`
+- Interpretation:
+  - `redirect_uri` mismatch is effectively fixed on the new lane.
+  - Current blocker is no longer app id validity, tester-role rejection, or callback mismatch.
+  - Current blocker is external Instagram human verification.
+- Updated:
+  - `reports/ai-team/META_REVIEWER_SAFE_ASSET_LANE_REPORT.md`
+  - `reports/ai-team/META_APP_REVIEW_EVIDENCE_CHECKLIST.md`
+  - `reports/ai-team/META_FINAL_PACKAGE_STATUS.md`
+  - `reports/ai-team/RELEASE_DECISION_AFTER_HUMAN_GATES.md`
+- Safety:
+  - no product code change
+  - no production DB change
+  - no Production deploy
+  - no Meta App Review submission
+  - no secret output
+## 2026-07-07 - New lane recaptcha continue recheck
+
+- Re-ran the new Meta lane (`1383365527078199` / Instagram OAuth client `2542520412924029`) against staging after redirect URI repair.
+- Confirmed the old `redirect_uri mismatch` error is gone.
+- Confirmed the old `Invalid platform app` error is gone.
+- Fresh automation run still stops at Instagram `auth_platform/recaptcha` after reviewer-safe login.
+- Marked this as an external human gate instead of a product callback defect.
+- Updated Meta final package / evidence / release decision reports to keep `CONNECTED_CHANNEL_EVIDENCE=PASS` while leaving `FRESH_NEW_LANE_CALLBACK_SUCCESS=HUMAN_INPUT_REQUIRED`.
+## 2026-07-07 - Meta popup OAuth redirect_uri mismatch fix
+
+- Confirmed the Social Connect page still launches Instagram OAuth through the legacy popup provider route: `/api/oauth/meta-instagram/authorize`.
+- Found the mismatch root cause: the legacy popup authorize flow built `redirect_uri` from `getAppUrl(request)`, while the shared callback token-exchange flow already preferred `META_INSTAGRAM_REDIRECT_URI`.
+- This allowed staging OAuth to open with one callback URL and exchange the verification code with another, producing `Error validating verification code. Please make sure your redirect_uri is identical...`.
+- Fixed `src/lib/oauth/utils.ts` so `getLegacyMetaCallbackUrl()` now prefers `META_INSTAGRAM_REDIRECT_URI` / `META_FACEBOOK_REDIRECT_URI` before falling back to `getAppUrl(request)`.
+- Added a focused unit test to lock the configured redirect-URI behavior for the legacy popup Meta flow.
+
+## 2026-07-07 - Meta new lane fresh callback success on staging
+
+- Added safe staging-only callback diagnostics in `src/app/api/meta/oauth/callback/route.ts` to print non-secret app / redirect context when Instagram token exchange fails.
+- Verified from staging logs that the fresh failure was still using:
+  - `client_id=2542520412924029`
+  - `redirect_uri=https://staging.carry-digital-nomad.in.net/api/instagram/oauth/callback`
+  - but the runtime secret fingerprint did not match the new Instagram OAuth lane secret.
+- Narrowed the real blocker to the staging branch Preview `META_INSTAGRAM_APP_SECRET` override path, not the redirect fix itself.
+- Repaired the staging branch Preview secret override for the new lane and redeployed / re-aliased staging.
+- Final live staging result:
+  - reviewer-safe Instagram login: PASS
+  - `InboxPilot-IG` consent: PASS
+  - popup callback: `status=success`
+  - connected account display name: `Instagram @carry.digital.nomad`
+- Re-verified fresh connected scope in the UI:
+  - Channels / Settings
+  - sidebar account dropdown
+  - Inbox
+  - Contacts
+  - Automations
+- Updated Meta evidence / release decision reports so the remaining blocker is now only:
+  - final MP4 recording
+  - Meta Developers screenshots
+  - redaction review
+  - Business Verification / Advanced Access confirmation
+## 2026-07-07 - Meta final MP4 draft package
+
+- 使用既有 reviewer-safe staging 證據與新補的 Dashboard / Privacy / Terms / Data Deletion 截圖，產出 `reports/ai-team/meta-review-evidence/12-meta-reviewer-recording.mp4`。
+- 這份 MP4 為 reviewer-safe evidence reel，目的在於 final package 審閱與送審素材整理；尚未將其標示為最終可直接提交版本。
+- Meta final package 狀態改為：MP4 草稿已存在，但 `REDACTION_REVIEW` 仍需人工完成。
+- 未修改 production DB、未部署 Production、未送出 Meta App Review。
+
+## 2026-07-07 - Meta final package redaction recheck
+
+- 重新審核 `reports/ai-team/meta-review-evidence/` 與 `reports/ai-team/meta-review-evidence/meta-developers/` 後，確認目前 final package 仍不能判定為 submit-ready。
+- 發現 `oauth-instagram-login-filled.png` 含 reviewer-safe login identifier，不可納入送審素材。
+- 發現 `md-05-roles-testers.png`、`md-10-business-verification.png` 為未遮蔽版本；正式 package 只能使用 redacted 版本。
+- 發現 `02-meta-oauth-login-or-consent.png` 仍是 legacy `manychat-auto-reply-IG` consent 畫面，`07-staging-channel-connected.png` 與 `08-sidebar-connected-channel.png` 仍是未連接狀態，導致目前 `12-meta-reviewer-recording.mp4` 仍屬 stale evidence。
+- 最新結論：`REDACTION_REVIEW=REDACTION_REQUIRED`，release 仍維持 `HUMAN_ACCEPTANCE_REQUIRED`，尚未進入 `SALE_READY_CANDIDATE`。
+## 2026-07-07 Meta final package evidence replacement closeout
+
+- Replaced the stale Meta package with fresh new-lane assets for consent, connected channel, and sidebar connected account.
+- Regenerated `reports/ai-team/meta-review-evidence/12-meta-reviewer-recording.mp4` after the evidence replacements.
+- Moved unsafe originals out of the active package:
+  - `reports/ai-team/meta-review-evidence/excluded/oauth-instagram-login-filled.png`
+  - `reports/ai-team/meta-review-evidence/meta-developers/excluded/md-05-roles-testers.png`
+  - `reports/ai-team/meta-review-evidence/meta-developers/excluded/md-10-business-verification.png`
+- Re-ran the active-package redaction review and updated the Meta final package / release-gate docs.
+- Current decision: package freshness and redaction are no longer the blocker; release still stays at `HUMAN_ACCEPTANCE_REQUIRED` because Business Verification / Advanced Access / final submit authorization remain human gates.
+
+## 2026-07-07 Meta personal-operator compliance alignment
+
+- Kept the product brand as `InboxPilot` but aligned the legal/operator wording to `Luo Shih Lin / 羅仕林` across user-facing legal pages and official-site footers.
+- Updated Privacy Policy, Terms of Service, and Data Deletion to explicitly state that InboxPilot is a software product operated by Luo Shih Lin.
+- Clarified reviewer-safe wording for:
+  - what Meta / Instagram data is accessed
+  - why the data is needed
+  - how the data is used
+  - how deletion requests are submitted
+  - what service / platform guarantees are not promised
+- Added canonical docs:
+  - `docs/meta-verification-status.md`
+  - `docs/meta-app-review-package.md`
+- Explicitly marked Business Verification as blocked by missing formal registration documents, and recommended preparing the App Review package first instead of submitting mismatched business documents.
+
+## 2026-07-07 Settings footer owner block
+
+- Added a reviewer-facing `關於 InboxPilot` block to the bottom of the Settings page.
+- The block now keeps product ownership and review contact details visible in one stable place:
+  - `2026 Luo Shih Lin All rights reserved.`
+  - `Copyright© Luo Shih Lin`
+  - `InboxPilot is operated by Luo Shih Lin.`
+  - `Contact: zeroyuanbrothers@gmail.com`
+  - `Website: https://inboxpilot.carry-digital-nomad.in.net/`
+- Added a focused IA/source test to prevent this review-facing owner/contact section from disappearing during future settings-page cleanup.
+
+## 2026-07-07 Contact and website consistency audit
+
+- Audited the active public/legal surfaces and canonical Meta docs for brand / owner / contact / website consistency:
+  - official footers
+  - Contact
+  - Privacy Policy
+  - Terms
+  - Data Deletion
+  - Settings bottom `關於 InboxPilot`
+  - `docs/meta-verification-status.md`
+  - `docs/meta-app-review-package.md`
+- Found two practical inconsistencies:
+  - Contact copy still referred to an `InboxPilot 團隊` instead of the personal operator.
+  - Website references were split between the broader domain and the `inboxpilot.carry-digital-nomad.in.net` public site.
+- Normalized the active surfaces to the same visible contact set:
+  - owner/operator: `Luo Shih Lin / 羅仕林`
+  - contact email: `zeroyuanbrothers@gmail.com`
+  - website: `https://inboxpilot.carry-digital-nomad.in.net/`
+- Added a focused source-level consistency test so future copy cleanup does not silently reintroduce mixed contact data.
+
+## 2026-07-07 Settings IA simplification and split scrolling
+
+- Simplified the Settings left navigation down to four top-level entries only:
+  - `一般設定`
+  - `方案與用量`
+  - `社群平台`
+  - `關於 InboxPilot`
+- Removed the extra left-rail heading chrome (`設定` / `工作區設定`) to reduce visual noise.
+- Kept the top app header as the only fixed page title anchor.
+- Updated the Settings layout so desktop now behaves like a real two-pane app surface:
+  - left rail scrolls independently
+  - content pane scrolls independently
+  - both panes stay within the viewport under the fixed header
+- Added focused source-level assertions so the simplified nav shape does not regress back into grouped subsection clutter.
+
+## 2026-07-07 Settings mobile quick-nav polish
+
+- Added a mobile-only quick-nav row for the four Settings top-level sections so long Settings content does not feel anchorless on phones.
+- Shortened the header CTA on small screens from `+ 新增平台帳號` to `新增帳號`, while keeping the full label on wider screens.
+- Limited the content-pane independent scroll to desktop (`lg:overflow-y-auto`) so mobile keeps the natural document scroll behavior.
+
+## 2026-07-07 Local admin login recovery and Settings / Channels density polish
+
+- Re-checked the local login chain for `admin@example.com` against `localhost:3041`.
+- Confirmed the login API itself was healthy; the recurring local failure mode was the dev DB drifting away from the seeded admin state instead of a front-end auth regression.
+- Re-ran `npm run admin:ensure` against the current local dev DB and verified `POST /api/auth/login` returned `200`.
+- Updated `npm run dev` so local development now runs `admin:ensure` before starting Next.js on port `3041`, reducing the chance of the default admin disappearing between DB resets or local Supabase changes.
+- Used Playwright against `localhost:3041/channels` in desktop and mobile viewports to inspect the current Settings / Channels surface.
+- Polished the Settings / Channels layout in two low-risk places:
+  - tightened the desktop split-pane proportions so the Settings left rail does not over-consume width;
+  - improved mobile quick-nav anchoring and platform-card hierarchy so status badges, actions, and descriptions read more clearly.
+- Expanded focused source-level assertions to cover the updated quick-nav snapping and platform-card readability structure.
+
+## 2026-07-07 Settings topic pages and billing comparison polish
+
+- Reworked Settings from a dense one-page workspace settings dump into focused topic entry points:
+  - `方案與用量` links directly to `/billing`.
+  - `AI 設定` links directly to `/ai-settings`.
+  - `社群平台` stays on `/channels`.
+  - `關於 InboxPilot` remains as the reviewer-facing owner/contact block.
+- Hid the previous `一般設定` group for now because it only contained status cards and disabled controls, which made the page feel unfinished instead of useful.
+- Reduced `/channels` to the social-platform topic only:
+  - Instagram remains the only connectable production-facing platform.
+  - TikTok and WhatsApp remain visible as `未開放` so users understand the roadmap without seeing a broken OAuth flow.
+  - Mock OAuth Provider and `規劃中` provider cards no longer appear on the authenticated settings surface.
+- Improved `/billing` plan cards with comparison rows for contact limits, message events, automations, seats, and retention so plan differences are understandable without reading long paragraphs.
+- Marked add-ons as visible pricing references only; online add-on purchase remains disabled with explicit `尚未開放購買` UX.
+- Moved the current AI model information block to the top of `/ai-settings`, before the editable provider form.
+- Updated profile-menu and e2e expectations so links no longer point to stale `/channels#...` anchors.
+- Verified locally with:
+  - `npm run build`
+  - `npm run lint`
+  - `npm test`
+  - focused Vitest coverage for Settings IA, billing copy, channel visibility, and AI settings
+  - focused Playwright smoke for Settings IA and mobile admin menu
+  - in-app browser QA on `localhost:3041` desktop/mobile for `/channels`, `/billing`, and `/ai-settings`
+
+## 2026-07-07 Billing add-on completeness audit and purchase guard
+
+- Audited the current add-on lane end to end:
+  - `billingAddons` already exists in `src/lib/billing/plans.ts`
+  - invoice creation already accepts `addonKeys`
+  - entitlement reading already supports `SubscriptionAddon`
+  - but public checkout UI does not provide add-on selection
+  - and payment completion does not yet materialize paid add-ons into `SubscriptionAddon`
+- Treated this as a real billing integrity gap rather than a cosmetic TODO: a forged or future accidental request with `addonKeys` could otherwise create invoice value without opening matching entitlement.
+- Added a hard guard in `/api/billing/payuni/checkout`:
+  - if `addonKeys` is non-empty, the route now returns `409`
+  - public online add-on checkout is blocked until checkout, entitlement fulfillment, and refund/clawback behavior are implemented together
+- Tightened user-facing copy on:
+  - authenticated `/billing`
+  - public `/pricing`
+  - `docs/billing/PLANS.md`
+- The product now states clearly that add-ons are:
+  - visible for pricing / capacity planning
+  - not yet available for online purchase
+  - still missing three coordinated pieces before launch:
+    - checkout order flow
+    - paid add-on -> entitlement writeback
+    - refund / void -> entitlement rollback
+- Validation this round:
+  - `npm run lint`
+  - `npm run build`
+  - `npm test`
+  - focused Vitest coverage for billing checkout guard, billing copy, and pricing copy
+  - in-app browser smoke confirmed the public pricing page now states add-on online purchase is not yet open; authenticated billing browser smoke could not be completed in the fresh in-app tab because the local browser session fell back to `/login`, while code/test validation and local app health remained green
+
+## 2026-07-07 Billing IA and visual-density polish
+
+- Audited `/billing` and `/pricing` in local desktop/mobile viewports with Playwright screenshots before editing.
+- Confirmed two concrete density problems:
+  - `/billing` repeated the same PayUNI Sandbox message in a floating toast, a top status strip, and per-card helper copy, which made the first viewport feel noisy.
+  - the authenticated plan comparison put `Agency` inside the same five-column grid as self-serve plans, which made the plan rail cramped and pushed the CTA hierarchy too hard.
+- Reworked `/billing` so PayUNI guidance is now an inline page section:
+  - removed the floating manual-action toast from this surface;
+  - kept the gateway status visible but folded the payment explanation into a single `PayUNI Sandbox 付款說明` block;
+  - shortened per-plan sandbox helper copy to a single supporting line.
+- Split `Agency` out of the self-serve comparison grid:
+  - Starter / Creator / Pro / Business now stay in the main comparison band;
+  - Agency is rendered as a separate `客製合作` card with its own contact-style explanation, so the self-serve choices read faster.
+- Reworked the public `/pricing` bottom notice from one long mixed paragraph into two clearer columns:
+  - `加量包`
+  - `推薦折抵`
+- Validation this round:
+  - `npx vitest run tests/billing-page-status-copy.test.ts tests/pricing-page-polish.test.ts`
+  - `npm run lint`
+  - `npm run build`
+  - `npm test`
+  - local Playwright screenshots on `http://127.0.0.1:3041/billing` and `/pricing` in desktop/mobile after the patch
+
+## 2026-07-07 Billing / Referrals / Wallet path polish
+
+- Audited the full authenticated path between:
+  - `/billing`
+  - `/referrals`
+  - `/wallet`
+- Checked the three surfaces in local desktop/mobile viewports and focused on:
+  - duplicated recommendation-credit rule text
+  - weak CTA hierarchy between pages
+  - empty-state copy that repeated navigation instructions instead of guiding the next action
+- Tightened `Wallet` first:
+  - added a dedicated `折抵使用提醒` section for the shared rules and next-step actions;
+  - moved `下一筆可用時間` / `下一筆到期時間` into their own summary tiles;
+  - removed duplicate rule text and duplicate CTA references from the ledger header / empty state.
+- Tightened `Referrals` next:
+  - upgraded the right-side `前往折抵金錢包` / `查看方案與用量` links from low-emphasis text links to proper secondary buttons;
+  - aligned their visual hierarchy with the existing Wallet / Billing action style.
+- Result:
+  - Wallet now reads as summary -> action -> ledger instead of one long mixed instruction block.
+  - Referrals now points to Wallet / Billing with the same CTA weight users already see elsewhere.
+- Validation this round:
+  - `npx vitest run tests/wallet-light-theme.test.ts tests/referral-affiliate-mvp-ui.test.ts`
+  - `npm run lint`
+  - `npm run build`
+  - `npm test`
+  - local Playwright screenshots on `http://127.0.0.1:3041/referrals` and `/wallet` in desktop/mobile after the patch
+
+## 2026-07-07 Billing / Referrals / Wallet mobile detail closeout
+
+- Re-audited the authenticated mobile path for:
+  - `/billing`
+  - `/referrals`
+  - `/wallet`
+- Used fresh local iPhone-sized Playwright screenshots after login to verify narrow-screen spacing, CTA alignment, and card density instead of only checking source.
+- Confirmed two concrete mobile polish issues:
+  - CTA rows on Billing / Referrals / Wallet still used uneven inline button widths, which made the narrow-screen actions feel visually noisy.
+  - Referrals stacked four metric cards into a very tall single-column rail, which made the first interaction path longer than necessary on mobile.
+- Applied the smallest safe fixes:
+  - changed Billing / Referrals / Wallet quick-action rows to stack into full-width single-column buttons on narrow screens, while keeping the desktop inline layout;
+  - changed Referrals metrics to a two-column mobile grid and slightly tightened metric typography rhythm.
+- Result:
+  - mobile CTA groups now read as one clear action block instead of mixed-width pills;
+  - the Referrals first viewport is shorter and easier to scan without changing any product logic or release gating.
+- Validation this round:
+  - `npx vitest run tests/billing-page-status-copy.test.ts tests/referral-affiliate-mvp-ui.test.ts tests/wallet-light-theme.test.ts`
+  - `npm run lint`
+  - `npm run build`
+  - `npm test`
+  - fresh local Playwright screenshots on `http://127.0.0.1:3041/billing`, `/referrals`, and `/wallet` in iPhone-sized viewport after the patch
+
+## 2026-07-07 Billing / Referrals / Wallet desktop detail closeout
+
+- Re-audited the same authenticated path in a wide desktop viewport after the mobile cleanup:
+  - `/billing`
+  - `/referrals`
+  - `/wallet`
+- Used fresh local Playwright screenshots after a direct local login API seed to avoid relying on a stale browser session.
+- Confirmed two clear desktop polish issues:
+  - `Referrals` kept the left rules card and right boundary card at equal grid height, which left a large dead area under the right-side CTA block.
+  - `Billing` add-on cards still used only three desktop columns on a wide viewport, which made the add-on section taller and airier than the surrounding plan comparison.
+- Applied the smallest safe fixes:
+  - changed the `Referrals` desktop two-column section to `items-start` with a slightly asymmetric track ratio so the right-side card no longer stretches to the left card's full height;
+  - changed the `Billing` add-on grid to use four columns at `xl`, which reduces unnecessary vertical length and keeps pricing density closer to the main plan grid.
+- Result:
+  - the `Referrals` desktop mid-section now reads tighter and more intentional;
+  - the `Billing` add-on block uses wide-screen space better without changing any launch gating or purchase logic.
+- Validation this round:
+  - `npx vitest run tests/billing-page-status-copy.test.ts tests/referral-affiliate-mvp-ui.test.ts`
+  - `npm run lint`
+  - `npm run build`
+  - `npm test`
+  - fresh local Playwright screenshots on `http://127.0.0.1:3041/billing`, `/referrals`, and `/wallet` in desktop viewport after the patch
+- Note:
+  - `npm test` again hit the known Windows Vitest batch crash (`3221225477`) in the `segments / sequences` batch.
+  - the runner's existing diagnostic fallback re-ran each file individually and every file passed, so the command still completed green and this remains runner-level instability rather than a new product regression from this UI change.
+
+## 2026-07-07 Billing / Referrals / Wallet empty-state alignment
+
+- Audited the empty vs non-empty presentation for:
+  - Billing invoices
+  - Billing recent PayUNI orders
+  - Wallet ledger
+  - Referrals records
+- Focused on whether empty sections still looked like placeholder whitespace instead of product-ready states, especially compared to the stronger non-empty table/list structure.
+- Confirmed two concrete issues worth fixing:
+  - Billing `發票紀錄` and `最近 PayUNI 訂單` had very thin headers and one-line empty states, which made those blocks feel unfinished compared to the rest of the page.
+  - Wallet `折抵金流水` had a lighter empty state than its non-empty counterpart, so switching between no-data and real-data views would feel like two different surfaces.
+- Applied the smallest safe fixes:
+  - upgraded both Billing sections to structured headers with title + helper copy;
+  - replaced the one-line empty messages with short product-style empty states that explain what will appear after the first successful action;
+  - promoted the Wallet empty ledger message to the same heading rhythm as the non-empty ledger section and clarified what kinds of records will show up there.
+- Result:
+  - empty Billing and Wallet sections now read as intentional states instead of blank leftovers;
+  - the no-data path is closer to the density and information hierarchy already used by the non-empty path.
+- Validation this round:
+  - `npx vitest run tests/billing-page-status-copy.test.ts tests/wallet-light-theme.test.ts`
+  - `npm run lint`
+  - `npm run build`
+  - `npm test`
+- Note:
+  - the local browser-based empty-state screenshot attempt hit the same dev-session drift that sometimes drops back to `/login`, so code/test validation remained the source of record for this pass.
+
+## 2026-07-07 Billing / Referrals / Wallet populated-record alignment
+
+- Re-audited the authenticated `Billing -> Referrals -> Wallet` path, but this time only for the non-empty record/list state.
+- Focused on whether users can still understand each row quickly on desktop and mobile once the sections actually contain data.
+- Confirmed two concrete product-surface issues:
+  - `Billing` invoices and recent PayUNI orders showed raw values in a grid without strong column labels, so the mobile view especially depended on guesswork.
+  - `Referrals` records still behaved more like a temporary list than a proper product record surface, with weaker heading structure and no compact status badge treatment.
+- Applied the smallest safe fixes:
+  - added explicit desktop column headers for Billing invoice rows and recent PayUNI order rows;
+  - added mobile-only field labels for each Billing row so invoice number, amount, credit, and status remain readable in stacked layouts;
+  - upgraded `Referrals` records with a stronger section intro, desktop column headers, mobile field labels, and a clearer status badge treatment.
+- Left `Wallet` ledger unchanged this round because it already had the strongest non-empty table structure of the three surfaces.
+- Validation this round:
+  - `npx vitest run tests/billing-page-status-copy.test.ts tests/referral-affiliate-mvp-ui.test.ts tests/wallet-light-theme.test.ts`
+  - `npm run lint`
+  - `npm run build`
+  - `npm test`
+
+## 2026-07-07 Billing / Referrals / Wallet summary-to-record hierarchy polish
+
+- Re-audited the transition between the upper summary surfaces and the lower record sections on:
+  - `/billing`
+  - `/referrals`
+  - `/wallet`
+- Focused on whether the user can tell where "summary / decision" UI ends and where "actual records / history" UI begins, especially after the recent empty-state and populated-row cleanup.
+- Confirmed two small but high-signal issues:
+  - `Billing` jumped straight from the current-plan summary into the plan grid without a section bridge, so the upgrade/comparison area and the later records area felt flatter than they should.
+  - `Referrals` metrics and `Wallet` summary cards still appeared as floating card groups without a clear section title, which weakened the hierarchy before users reached the rules and record tables.
+- Applied the smallest safe fixes:
+  - added a compact `方案升級選項` section intro above the Billing plan comparison area;
+  - added a `推薦成效概況` section intro above the Referrals metrics;
+  - added a `折抵概況` section intro above the Wallet summary cards;
+  - stabilized the existing `tests/ai-providers.test.ts` hook timeout so the full batch runner does not randomly fail on DB cleanup timing while validating unrelated UI changes.
+- Result:
+  - the Billing / Referrals / Wallet pages now read more like intentional multi-section product surfaces instead of one long card stack;
+  - the transition from "overview" into "rules / records" is clearer on both desktop and mobile without changing any product logic.
+- Validation this round:
+  - `npx vitest run tests/billing-page-status-copy.test.ts tests/referral-affiliate-mvp-ui.test.ts tests/wallet-light-theme.test.ts`
+  - `npm run lint`
+  - `npm run build`
+  - `npm test`
+
+## 2026-07-07 Billing / Referrals / Wallet CTA-to-record balance polish
+
+- Re-audited whether helper copy and quick-action CTAs above the financial record sections were visually louder than the records themselves.
+- Focused on the three authenticated surfaces where users first read rules or summaries and then need to inspect actual data:
+  - `/billing`
+  - `/referrals`
+  - `/wallet`
+- Confirmed two concrete hierarchy issues:
+  - the `Billing`, `Referrals`, and `Wallet` quick-action buttons still carried almost the same visual weight as the surrounding primary sections, which made the records feel secondary instead of being the destination;
+  - `Billing` in particular still moved from plan / add-on decision UI into historical records without a strong enough transition cue.
+- Applied the smallest safe fixes:
+  - downgraded the quick-action rows to compact `快速前往` groups with shorter buttons and smaller type so they read as utility navigation, not as competing primary actions;
+  - added a dedicated `帳單與付款紀錄` bridge above the Billing history area so invoice and PayUNI records now clearly start a different section of the page.
+- Also updated the focused UI tests and kept the previously-added `ai-providers` timeout stabilization in place so the full validation pass remains reliable.
+- Result:
+  - the records area now reads as the primary destination after summary/helper content;
+  - CTA rows still exist and remain keyboard-accessible, but no longer steal attention from the actual financial tables.
+- Validation this round:
+  - `npx vitest run tests/billing-page-status-copy.test.ts tests/referral-affiliate-mvp-ui.test.ts tests/wallet-light-theme.test.ts`
+  - `npm run lint`
+  - `npm run build`
+  - `npm test`
+
+## 2026-07-07 Sale-ready UI polish pass
+
+- Completed a focused sale-ready polish pass across release gating, Contacts, Billing, Channels, Profile menu, and PayUNI return handling.
+- Updated simple-release feature gating so protected paid / AI areas redirect to `/dashboard?toast=feature_gated` with a softer dashboard toast instead of a hard 307-style dead end.
+- Added a safe Contacts demo-data bootstrap endpoint and an empty-state `載入示範聯絡人` action so reviewers and new users can enter a contact detail flow without hand-seeding data.
+- Preserved the Contacts filter because it is a real working filter panel, not a fake button; added coverage around the new mobile table scroll wrapper instead.
+- Confirmed Automations / Segments destructive actions no longer rely on `window.confirm`; added a regression guard so native confirm does not quietly return.
+- Added pending spinner feedback to the profile-menu logout action to prevent repeated clicks.
+- Added a branded PayUNI return loading screen for GET transitions while keeping POST callback processing unchanged.
+- Added current-plan protection on Billing cards with a `使用中` badge and disabled duplicate checkout for the active plan.
+- Softened disabled Channels cards with lower opacity, `aria-disabled`, and `cursor-not-allowed` so unavailable providers no longer look clickable.
+- Validation this round:
+  - `npx vitest run tests/sale-ready-polish.test.ts tests/contacts-empty-state.test.ts tests/billing-page-status-copy.test.ts tests/channels-connect-visibility.test.ts tests/release-proxy.test.ts`
+  - `npm run lint`
+  - `npm run build`
+  - `npm test`
+
+## 2026-07-08 ai-team-yolo-release delivery cleanup
+
+- Audited the dirty `ai-team-yolo-release` worktree before delivery instead of blindly committing every generated artifact.
+- Added ignore coverage for raw Meta / PayUNI evidence screenshots, MP4 recordings, tmp outputs, and the local reels/video child project so those files do not enter Git accidentally.
+- Hardened Vercel build-context excludes for `.env*`, reports, tmp files, videos, and local child-project outputs while keeping `.env.example` eligible for documentation.
+- Redacted Meta OAuth callback diagnostics so logs keep route/query-key evidence without storing raw callback URLs, OAuth codes, or app-secret fingerprints.
+- Added focused coverage to ensure Meta OAuth callback debug output does not regress to full callback URL or app-secret fingerprint logging.
+- Validation this round:
+  - `npm run lint`
+  - `npm run build`
+  - `npx vitest run tests/sale-ready-polish.test.ts tests/contacts-empty-state.test.ts tests/billing-page-status-copy.test.ts tests/billing-checkout-route.test.ts tests/channels-connect-visibility.test.ts tests/profile-menu-ia.test.ts tests/legal-contact-consistency.test.ts tests/unit/oauth-popup.test.ts tests/meta-business-login-sandbox-sbl12-callback-route.test.ts`
+  - `npm test`
+- Remaining delivery note:
+  - `localhost:3041` was not running during the final health probe, so browser QA should be run from a fresh dev server before any production-release decision.
+
+## 2026-07-08 Sale-ready polish QA leak cleanup
+
+- Completed the QA-driven polish pass for visible developer wording and unfinished-looking controls without touching production DB, Meta review, deployment, or schema.
+- Confirmed `npm run dev` already runs `npm run admin:ensure` first; `admin@example.com` is seeded from `.env.local` and the earlier login failure was caused by port `3041` already being occupied, not by a missing admin seed.
+- Rebuilt `/tags` from the generic JSON CRUD surface into a normal SaaS tag manager with create/edit/delete controls, color picker, empty state, and scoped API calls.
+- Cleaned external-facing Billing, Pricing, Signup, Referrals, Contacts, Profile menu, PayUNI return, and PayUNI gateway-status copy so internal wording such as Sandbox / test station / production gate / full release is no longer presented on the targeted product surfaces.
+- Tightened Automations disabled copy to `功能即將推出` and removed the editor-side list search/filter block that belonged to the overview list, not the node editor.
+- Moved Signup referral helper copy directly under the referral-code field.
+- Deduplicated Inbox tag data before passing it to `InboxClient` and removed the duplicate `社群平台` profile-menu shortcut.
+- Validation this round:
+  - `npx vitest run tests/tags-manager-ui.test.ts tests/billing-page-status-copy.test.ts tests/contacts-empty-state.test.ts tests/profile-menu-ia.test.ts tests/referral-affiliate-mvp-ui.test.ts tests/automation-disabled-ux.test.ts tests/signup-light-theme.test.ts tests/sale-ready-polish.test.ts tests/pricing-page-polish.test.ts tests/payuni-billing.test.ts`
+  - `npm run lint`
+  - `npm test`

@@ -16,7 +16,7 @@ const authenticatedRouteSmokes: AuthenticatedRouteSmoke[] = [
   { path: "/dashboard", heading: /首頁|儀表板/, bodyText: /營運總覽|查看收件匣|快速建立自動化/ },
   { path: "/inbox", heading: /收件匣/, bodyText: /收件匣|對話|訊息/ },
   { path: "/contacts", heading: /聯絡人/, bodyText: /全部聯絡人|目前沒有符合條件的聯絡人|搜尋姓名/ },
-  { path: "/channels", heading: /工作區、Instagram 與自動化設定|設定/, bodyText: /新增平台帳號|Instagram|工作區、Instagram 與自動化設定/ },
+  { path: "/channels", heading: /社群平台/, bodyText: /新增平台帳號|Instagram|TikTok|WhatsApp|未開放/ },
   {
     path: "/channels/connect/instagram",
     finalUrl: /\/channels\/connect\/social(?:[?#].*)?$/,
@@ -27,7 +27,7 @@ const authenticatedRouteSmokes: AuthenticatedRouteSmoke[] = [
   { path: "/automations", heading: /自動化/, bodyText: /自動化|流程|資料夾|新增/ },
   { path: "/sequences", heading: /序列/, bodyText: /序列列表|建立序列|訂閱聯絡人/ },
   { path: "/referrals", heading: /推薦活動/, bodyText: /你的推薦碼|推薦紀錄|推薦/ },
-  { path: "/billing", heading: /方案與用量/, bodyText: /目前方案|PayUNI|發票紀錄|受控開通|測試站/ },
+  { path: "/billing", heading: /方案與用量/, bodyText: /目前方案|安全付款說明|帳單與付款紀錄|尚未開放購買/ },
 ];
 
 function routeUrlPattern(path: string) {
@@ -92,6 +92,28 @@ test.describe("public and protected navigation", () => {
     await expect(page.getByLabel(/Password|密碼/)).toBeVisible();
   });
 
+  test("renders help center with an actionable Instagram connection path", async ({ page }) => {
+    await page.goto("/help-center", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "從連接 IG 到建立自動化，一步一步完成。" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "開始連接 Instagram" })).toHaveAttribute("href", "/channels/connect");
+    await expect(page.locator("body")).toContainText("確認左側帳號切換器");
+    await expect(page.locator("body")).not.toContainText("這裡放");
+  });
+
+  test("preserves selected plan context from pricing into signup", async ({ page }) => {
+    await page.goto("/pricing", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("body")).toContainText("方案與價格");
+    await expect(page.getByRole("heading", { name: /依照 IG 訊息營運規模選擇方案/ })).toBeVisible();
+    await expect(page.getByTestId("pricing-referral-credit-rules")).toBeVisible();
+
+    await page.locator('a[href="/signup?plan=pro"]').click();
+    await expect(page).toHaveURL(/\/signup\?plan=pro(?:[&#].*)?$/);
+    await expect(page.getByTestId("signup-selected-plan")).toContainText("Pro");
+    await expect(page.getByTestId("signup-selected-plan")).toContainText("方案與用量");
+    await expect(page.getByTestId("signup-selected-plan")).toContainText("推薦折抵");
+    await expect(page.getByTestId("signup-back-to-pricing")).toHaveAttribute("href", "/pricing");
+  });
+
   test("keeps protected dashboard behind authentication", async ({ page }) => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login/);
@@ -120,7 +142,7 @@ test.describe("authenticated route smoke", () => {
 
   test.beforeEach(async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await loginForAuthenticatedSmoke(page, testInfo, adminEmail, adminPassword);
+    await loginForAuthenticatedSmoke(page, testInfo, adminEmail!, adminPassword!);
     await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/dashboard/);
   });
@@ -154,30 +176,38 @@ test.describe("authenticated route smoke", () => {
     }
     await page.getByTestId("automation-trigger-filter").selectOption("all");
     await expect(page.getByRole("button", { name: "回收桶" })).toBeDisabled();
-    await expect(page.getByTestId("automation-trash-disabled")).toHaveAttribute("title", /受控開通/);
+    await expect(page.getByTestId("automation-trash-disabled")).toHaveAttribute("aria-describedby", "automation-trash-disabled-reason");
+    await expect(page.getByTestId("automation-trash-disabled")).toHaveAttribute("title", /功能即將推出/);
     await expect(page.getByTestId("automation-trash-disabled")).not.toHaveAttribute("title", /沒接好/);
+    await expect(page.locator("#automation-trash-disabled-reason")).toContainText("功能即將推出");
     await page.getByTestId("automation-tab-basic").click();
     await expect(page.getByTestId("automation-basic-disabled-new-follower")).toBeDisabled();
     await expect(page.getByTestId("automation-basic-disabled-opening-prompts")).toBeDisabled();
     await expect(page.getByTestId("automation-basic-disabled-story-mentions")).toBeDisabled();
     await expect(page.getByTestId("automation-basic-disabled-main-menu")).toBeDisabled();
-    await expect(page.getByTestId("automation-basic-disabled-opening-prompts")).toContainText("受控開通");
-    await expect(page.getByTestId("automation-basic-disabled-story-mentions")).toContainText("受控開通");
-    await expect(page.getByTestId("automation-basic-disabled-main-menu")).toContainText("受控開通");
+    await expect(page.getByTestId("automation-basic-disabled-opening-prompts")).toHaveAttribute("aria-describedby", "automation-basic-disabled-opening-prompts-reason");
+    await expect(page.getByTestId("automation-basic-disabled-story-mentions")).toHaveAttribute("aria-describedby", "automation-basic-disabled-story-mentions-reason");
+    await expect(page.getByTestId("automation-basic-disabled-main-menu")).toHaveAttribute("aria-describedby", "automation-basic-disabled-main-menu-reason");
+    await expect(page.getByTestId("automation-basic-disabled-opening-prompts")).toContainText("即將推出");
+    await expect(page.getByTestId("automation-basic-disabled-story-mentions")).toContainText("即將推出");
+    await expect(page.getByTestId("automation-basic-disabled-main-menu")).toContainText("即將推出");
 
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto("/automations", { waitUntil: "domcontentloaded" });
     await page.getByTestId("automation-header-create-cta").click();
-    await page.getByRole("button", { name: "從空白開始" }).click();
+    await expect(page.getByTestId("automation-template-dialog")).toBeVisible();
+    await page.getByTestId("automation-template-blank-start").click();
     await expect(page.getByTestId("automation-canvas-editor-hint")).toBeVisible();
     await expect(page.getByTestId("automation-canvas-editor-hint")).toContainText("點選節點即可編輯");
     await expect(page.getByLabel("返回自動化列表")).toBeVisible();
     await expect(page.getByLabel("展開節點編輯面板")).toHaveCount(0);
     await expect(page.getByTestId("automation-editor-more-disabled")).toBeDisabled();
-    await expect(page.getByTestId("automation-editor-more-disabled")).toHaveAttribute("aria-label", "更多操作受控開通");
-    await expect(page.getByTestId("automation-editor-more-disabled")).toHaveAttribute("title", /受控開通/);
+    await expect(page.getByTestId("automation-editor-more-disabled")).toHaveAttribute("aria-label", "更多操作即將推出");
+    await expect(page.getByTestId("automation-editor-more-disabled")).toHaveAttribute("aria-describedby", "automation-editor-more-disabled-reason");
+    await expect(page.getByTestId("automation-editor-more-disabled")).toHaveAttribute("title", /功能即將推出/);
     await expect(page.getByTestId("automation-editor-more-disabled")).not.toHaveAttribute("title", /沒有接好/);
-    await expect(page.getByPlaceholder("搜尋其他自動化…")).toBeVisible();
+    await expect(page.locator("#automation-editor-more-disabled-reason")).toContainText("功能即將推出");
+    await expect(page.getByPlaceholder("搜尋所有自動化…")).toHaveCount(0);
   });
 
   test("shows analytics scope and data-state guidance", async ({ page }) => {
@@ -260,27 +290,28 @@ test.describe("authenticated route smoke", () => {
     await expect(segmentCard).toHaveCount(0);
   });
 
-  test("shows Channels planned settings as explicit disabled controls", async ({ page }) => {
+  test("shows Settings IA with focused social platform controls", async ({ page }) => {
     await page.goto("/channels", { waitUntil: "domcontentloaded" });
-    await expect(page.getByTestId("channels-notifications-disabled")).toBeDisabled();
-    await expect(page.getByTestId("channels-notifications-disabled")).toContainText("Email 通知受控開通");
-    await expect(page.getByTestId("channels-display-disabled")).toBeDisabled();
-    await expect(page.getByTestId("channels-display-disabled")).toContainText("主題與語言受控開通");
-    await expect(page.getByTestId("channels-logs-disabled")).toBeDisabled();
-    await expect(page.getByTestId("channels-logs-disabled")).toContainText("稽核紀錄受控開通");
-    await expect(page.locator("body")).toContainText("AI 設定");
-    await expect(page.locator("body")).toContainText(/前往 AI 設定|完整版測試站可設定/);
-    await expect(page.getByTestId("channels-sequence-settings-disabled")).toBeDisabled();
-    await expect(page.getByTestId("channels-sequence-settings-disabled")).toContainText("序列設定受控開通");
-    await expect(page.getByTestId("channels-conversion-events-disabled")).toBeDisabled();
-    await expect(page.getByTestId("channels-conversion-events-disabled")).toContainText("轉換事件受控開通");
+    await expect(page.locator("h1").filter({ hasText: "社群平台" })).toBeVisible();
+    expect(await page.locator('a[href="/billing"]').count()).toBeGreaterThan(0);
+    expect(await page.locator('a[href="/ai-settings"]').count()).toBeGreaterThan(0);
+    expect(await page.locator('a[href="/channels"]').count()).toBeGreaterThan(0);
+    await expect(page.locator("body")).toContainText("TikTok");
+    await expect(page.locator("body")).toContainText("WhatsApp");
+    await expect(page.locator("body")).toContainText("未開放");
+    await expect(page.locator("body")).toContainText("目前未開放線上連線");
+    await expect(page.locator("body")).not.toContainText("Mock OAuth Provider");
+    await expect(page.locator("body")).not.toContainText("規劃中");
+    await expect(page.locator("body")).not.toContainText("通知設定");
+    await expect(page.locator("body")).not.toContainText("操作紀錄");
   });
 
   test("shows billing sandbox gate guidance", async ({ page }) => {
     await page.goto("/billing", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: /方案與用量/ })).toBeVisible();
-    await expect(page.locator("body")).toContainText(/PayUNI 測試站|PayUNI 正式站/);
-    await expect(page.locator("body")).toContainText(/受控開通|正式站尚未開通自動扣款|目前付款會先走 sandbox/);
+    await expect(page.locator("body")).toContainText("安全付款說明");
+    await expect(page.locator("body")).toContainText(/付款資料不由 InboxPilot 保存|付款會在 PayUNI 安全頁面完成/);
+    await expect(page.locator("body")).toContainText(/線上付款可用|付款服務準備中/);
   });
 
   test("shows Referrals in the shared light dashboard style", async ({ page }) => {
@@ -297,11 +328,14 @@ test.describe("authenticated route smoke", () => {
 
   test("keeps Affiliate cash payout behind a controlled opening", async ({ page }) => {
     await page.goto("/affiliate", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "聯盟分潤" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "推薦折抵與受控聯盟" })).toBeVisible();
     await expect(page.locator("body")).toContainText("正式產品主線目前以推薦折抵為主");
-    await expect(page.locator("body")).toContainText("目前不開放現金提領");
-    await expect(page.getByRole("button", { name: "現金提領後續開放" })).toBeDisabled();
-    await expect(page.locator("body")).toContainText("分潤安全規則");
+    await expect(page.locator("body")).toContainText("目前不開放受控付款");
+    await expect(page.getByRole("button", { name: "受控付款後續開放" })).toBeDisabled();
+    await expect(page.locator("body")).toContainText("受控聯盟付款狀態");
+    await expect(page.getByTestId("affiliate-open-referrals")).toHaveAttribute("href", "/referrals");
+    await expect(page.getByTestId("affiliate-open-wallet")).toHaveAttribute("href", "/wallet");
+    await expect(page.getByTestId("affiliate-open-billing")).toHaveAttribute("href", "/billing");
   });
 
   test("shows wallet lifecycle guidance for pending and expiring referral credits", async ({ page }) => {
@@ -310,6 +344,8 @@ test.describe("authenticated route smoke", () => {
     await expect(page.locator("body")).toContainText("待確認折抵金");
     await expect(page.locator("body")).toContainText("7 天");
     await expect(page.locator("body")).toContainText("30 天內未使用會自動失效");
+    await expect(page.getByTestId("wallet-open-referrals")).toHaveAttribute("href", "/referrals");
+    await expect(page.getByTestId("wallet-open-billing")).toHaveAttribute("href", "/billing");
   });
 
   test("opens and closes the mobile admin menu", async ({ page }, testInfo) => {
@@ -327,10 +363,9 @@ test.describe("authenticated route smoke", () => {
     await expect(page.locator("body")).toContainText("目前方案");
     await expect(page.locator("body")).toContainText("方案與用量");
     await expect(page.locator("body")).toContainText("說明中心");
-    await expect(page.getByRole("link", { name: "AI 設定" })).toHaveAttribute("href", "/channels#ai-settings");
+    await expect(page.getByRole("link", { name: "AI 設定" })).toHaveAttribute("href", "/ai-settings");
     await expect(page.getByLabel("選擇介面語言")).toHaveValue("zh-TW");
-    await expect(page.getByLabel("選擇介面語言")).toContainText("English（受控開通）");
-    await expect(page.getByTestId("profile-language-help")).toContainText("英文介面會在翻譯、客服與審核文案整理完成後受控開通");
+    await expect(page.getByLabel("選擇介面語言")).toContainText("English（即將推出）");
     await expect(page.locator("body")).not.toContainText("進階功能");
     await expect(page.locator("body")).not.toContainText("排隊中");
     await page.getByRole("button", { name: "關閉選單", exact: true }).click();

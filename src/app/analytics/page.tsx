@@ -40,6 +40,8 @@ export default async function AnalyticsPage() {
   }
 
   const analyticsState = buildAnalyticsState(analytics, analyticsError);
+  const broadcastGateReason =
+    "廣播活動在正式營運版中受控開通；目前 simple release 先保留分析讀取，不開放廣播管理。";
 
   return (
     <AdminShell title="分析">
@@ -61,20 +63,30 @@ export default async function AnalyticsPage() {
             </div>
           </div>
           {simpleRelease ? (
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              title="廣播活動在正式營運版中受控開通；目前 simple release 先保留分析讀取，不開放廣播管理。"
-              data-testid="analytics-broadcast-gated"
-              className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-md border border-[var(--border-soft)] bg-[var(--ip-surface-muted)] px-3 text-sm font-semibold text-[var(--text-muted)]"
-            >
-              <Megaphone className="h-4 w-4" />
-              廣播活動受控開通
-            </button>
+            <div className="max-w-sm text-left sm:text-right">
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                aria-describedby="analytics-broadcast-gate-reason"
+                title={broadcastGateReason}
+                data-testid="analytics-broadcast-gated"
+                className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-md border border-[var(--border-soft)] bg-[var(--ip-surface-muted)] px-3 text-sm font-semibold text-[var(--text-muted)]"
+              >
+                <Megaphone className="h-4 w-4" aria-hidden="true" />
+                廣播活動受控開通
+              </button>
+              <p id="analytics-broadcast-gate-reason" className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
+                {broadcastGateReason}
+              </p>
+            </div>
           ) : (
-            <Link href="/broadcasts" className="inline-flex h-10 items-center gap-2 rounded-md bg-[var(--primary)] px-3 text-sm font-semibold text-[#063a3d]">
-              <Megaphone className="h-4 w-4" />
+            <Link
+              href="/broadcasts"
+              data-testid="analytics-broadcast-open"
+              className="inline-flex h-10 items-center gap-2 rounded-md bg-[var(--primary)] px-3 text-sm font-semibold text-[#063a3d] hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+            >
+              <Megaphone className="h-4 w-4" aria-hidden="true" />
               管理廣播活動
             </Link>
           )}
@@ -118,16 +130,21 @@ export default async function AnalyticsPage() {
             {analyticsState.bannerActionLabel && analyticsState.bannerActionHref ? (
               <Link
                 href={analyticsState.bannerActionHref}
-                className="inline-flex h-10 items-center gap-2 rounded-md bg-white px-3 text-sm font-semibold text-[var(--teal-dark)] shadow-sm transition hover:bg-[var(--ip-surface-muted)]"
+                data-testid="analytics-state-banner-action"
+                className="inline-flex h-10 items-center gap-2 rounded-md bg-white px-3 text-sm font-semibold text-[var(--teal-dark)] shadow-sm transition hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
               >
-                <Compass className="h-4 w-4" />
+                <Compass className="h-4 w-4" aria-hidden="true" />
                 {analyticsState.bannerActionLabel}
               </Link>
             ) : null}
           </div>
           {analyticsError ? (
-            <div className="mt-3 inline-flex items-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-900">
-              <AlertTriangle className="h-4 w-4" />
+            <div
+              role="alert"
+              data-testid="analytics-error-alert"
+              className="mt-3 inline-flex items-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-900"
+            >
+              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
               {analyticsError}
             </div>
           ) : null}
@@ -261,10 +278,10 @@ function EmptyState({
         <Link
           href={actionHref}
           data-testid={testId}
-          className="mt-4 inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--teal-dark)] hover:bg-[var(--primary-soft)]"
+          className="mt-4 inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--teal-dark)] hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
         >
           {actionLabel}
-          <Compass className="h-4 w-4" />
+          <Compass className="h-4 w-4" aria-hidden="true" />
         </Link>
       ) : null}
     </div>

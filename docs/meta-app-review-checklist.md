@@ -1,5 +1,75 @@
 # Meta App Review Checklist
 
+## 2026-07-04 - Meta Dashboard direct preflight update
+
+- Verified the correct Meta app is `InboxPilot` (`App ID: 924285843989683`) in the logged-in Meta Developers dashboard.
+- Basic Settings contain production app domains, contact email, privacy policy URL, terms URL, data deletion callback URL, and website URL.
+- Basic Settings still show the App icon upload/drop area; add a reviewer-safe InboxPilot icon before final submission if Meta requires branded app presentation.
+- Webhooks callback is now persisted in Meta Developers as `https://inboxpilot.carry-digital-nomad.in.net/api/webhooks/meta`; the verify token remained masked and was not recorded.
+- Instagram Webhook object is available and currently shows `comments`, `message_reactions`, `messages`, `messaging_postbacks`, `messaging_seen`, and `standby` as subscribed.
+- Required Instagram Business permissions still show `可供測試`, not approved Advanced Access / App Review status:
+  - `instagram_business_basic`
+  - `instagram_business_manage_comments`
+  - `instagram_business_manage_messages`
+
+App Review implication:
+
+- Dashboard preflight is stronger than the previous document-only state: the production webhook callback is no longer a transient ngrok URL.
+- Final App Review remains Hold until reviewer-safe recording/assets, final redaction, Business Verification / Advanced Access approval, and the final Meta submit action are complete.
+- No App Review submission was performed.
+
+Final recording preflight:
+
+- Use `docs/meta-app-review-final-recording-preflight.md` before capturing the final reviewer video or screenshots.
+- Treat recording as `Conditional Go` only after reviewer-safe staging credentials, workspace isolation, Instagram asset safety, and redaction gates are complete.
+
+## 2026-07-03 - Instagram media picker reviewer-safe error wording
+
+- `/api/instagram/media` now maps token and permission failures into reviewer-safe Chinese guidance.
+- Unsupported request / permission failures tell the operator to check App Review permissions, test account, and IG professional account setup.
+- Raw provider errors and `fbtrace_id` details remain outside the user-facing media picker response.
+
+App Review implication:
+
+- Reviewer rehearsal can explain why media/comment proof is blocked when permissions or assets are incomplete.
+- This does not prove approved Advanced Access or live comment/media delivery.
+
+## 2026-07-03 - Instagram token refresh reviewer-safe error wording
+
+- `/api/instagram/token/refresh` now uses the shared channel-action safe error mapper.
+- Raw provider messages, access-token wording, and `fbtrace_id` details are not echoed to the operator-facing token refresh response.
+
+App Review implication:
+
+- Reviewer-facing Channels action feedback is safer when a token cannot be refreshed.
+- This does not change token refresh permissions, grant Advanced Access, submit App Review, or change Meta Dashboard settings.
+
+## 2026-07-03 - Instagram comment sync reviewer-safe error wording
+
+- `/api/instagram/comments/sync` now maps Meta Graph provider failures into reviewer-safe Chinese guidance.
+- Unsupported request / `fbtrace_id` details are not echoed to the UI or API response for comment sync failures.
+- Token-expired failures instruct the operator to reconnect Instagram instead of exposing raw access-token wording.
+
+App Review implication:
+
+- Reviewer-facing comment-trigger rehearsal has safer failure copy if permissions or test assets are incomplete.
+- This does not grant Advanced Access, submit App Review, change Meta Dashboard settings, or prove real webhook-backed comment delivery.
+
+## 2026-07-03 - Meta App Review preflight gap audit
+
+- Verified the correct Meta app is `InboxPilot` (`App ID: 924285843989683`) in Meta Developers.
+- Dashboard status is published and currently shows no required actions.
+- Basic Settings already contain the production domain, contact email, privacy policy URL, terms URL, data deletion callback URL, and website URL.
+- Instagram Business use case still shows the required messaging/comment permissions as `可供測試`, not confirmed Advanced Access / approved review state.
+- Instagram API setup Webhooks step is now configured against the production callback URL and verifies successfully in Meta Developers.
+- The generated Instagram login setup in Meta currently points to the legacy production callback path `/api/instagram/oauth/callback`.
+- Repo submission docs previously treated `/api/oauth/meta-instagram/callback` as the main callback; this must stay aligned with the real product flow before submission.
+
+App Review implication:
+
+- Documentation-only preparation can continue.
+- Final submission remains Hold until reviewer-safe assets, final permission evidence, and callback-path alignment are confirmed.
+
 ## 2026-07-02 - Channels Instagram action disabled-reason clarity
 
 - Channels Instagram action controls now show per-action disabled reasons for media, comments, and token refresh prerequisites.
@@ -44,6 +114,14 @@ Current decision:
 
 - App Review submission preparation is improved.
 - Actual submission remains Hold until reviewer test assets, recording/screenshots, permission matrix, redaction review, Business Verification / Advanced Access status, and product/security sign-off are complete.
+
+Reviewer-safe evidence status:
+
+- Can already be recorded from the current product: connect entry CTA, public Privacy Policy, public Terms, public Data Deletion.
+- Can now also be recorded from the current reviewer-safe staging lane: successful Instagram OAuth completion, connected channel proof, reviewer-safe Inbox proof, reviewer-safe Contacts workspace-scope proof, and the saved Automations draft proof.
+- Still needs reviewer-safe manual assets: secure staging credential handoff, final screenshot/video redaction pass, and any reviewer-safe Facebook/Page linkage that may be required by the final Meta flow.
+- Still not safe to claim as live proof: webhook-backed message/comment event delivery before reviewer-safe remote assets and end-to-end rehearsal are ready.
+- Reviewer-safe asset rehearsal and synthetic demo-data planning now has a dedicated runbook: `docs/meta-reviewer-demo-data-prep-runbook.md`.
 
 ## 2026-06-26 - PR #2 production deployment delta
 
@@ -878,3 +956,14 @@ App Review implication:
 
 - This improves reviewer/operator diagnostics only.
 - It does not submit Meta App Review, grant Advanced Access, change requested permissions, or bypass Meta platform requirements.
+
+## 2026-07-03 - OAuth popup bridge error semantics
+
+- OAuth popup callback bridge now announces failed callback payloads with `role="alert"` while successful callbacks remain `role="status"`.
+- The popup failure state uses a red visual treatment and stable test id so reviewer rehearsal can distinguish a real connection error from a normal redirect/status message.
+- The change does not alter token exchange, callback payload handling, popup postMessage, Meta Dashboard configuration, or requested permissions.
+
+App Review implication:
+
+- This improves reviewer-safe error evidence and operator diagnosis during Instagram connection rehearsal.
+- It does not submit Meta App Review, grant Advanced Access, change permissions, or complete the reviewer asset lane.

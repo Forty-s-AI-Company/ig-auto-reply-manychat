@@ -123,7 +123,7 @@ function buildReplySuggestion(conversation: Conversation) {
 
   if (/怎麼|如何|教學|設定|連接|登入|login|connect|setup/i.test(inboundText)) {
     return {
-      text: `${firstName} 您好，我可以協助您設定。請先確認目前使用的 Instagram 是商業或創作者帳號，並已連到對應的 Meta / Facebook 資產；如果畫面有錯誤訊息，也可以截圖給我，我會依照狀況協助排查。`,
+      text: `${firstName} 您好，我可以協助您設定。請先確認目前使用的 Instagram 是商業或創作者帳號，並已連到對應的 Meta 商業資產；如果畫面有錯誤訊息，也可以截圖給我，我會依照狀況協助排查。`,
       reason: "已依最新訊息產生設定協助回覆草稿，送出前請再確認內容。",
     };
   }
@@ -346,6 +346,8 @@ export function InboxClient({
     }
     return descriptions;
   }, [category, channelFilter, query, selectedTagId, selectedTeamMemberId, sortNewest, statusFilter, tags, teamMembers, unreadOnly]);
+  const composerDisabledReason =
+    activeTab === "note" ? "請先輸入內部備註內容。" : "請先輸入要送出的回覆內容。";
 
   function showNotice(tone: InboxNotice["tone"], message: string) {
     setNotice({ tone, message });
@@ -635,10 +637,22 @@ export function InboxClient({
           <MobilePaneButton active={mobilePane === "list"} onClick={() => setMobilePane("list")} testId="inbox-pane-list">
             對話清單
           </MobilePaneButton>
-          <MobilePaneButton active={mobilePane === "detail"} onClick={() => setMobilePane("detail")} disabled={!selected} testId="inbox-pane-detail">
+          <MobilePaneButton
+            active={mobilePane === "detail"}
+            onClick={() => setMobilePane("detail")}
+            disabled={!selected}
+            disabledReason={!selected ? "請先從對話清單選一則對話，才能查看訊息內容。" : undefined}
+            testId="inbox-pane-detail"
+          >
             訊息內容
           </MobilePaneButton>
-          <MobilePaneButton active={mobilePane === "contact"} onClick={() => setMobilePane("contact")} disabled={!selected} testId="inbox-pane-contact">
+          <MobilePaneButton
+            active={mobilePane === "contact"}
+            onClick={() => setMobilePane("contact")}
+            disabled={!selected}
+            disabledReason={!selected ? "請先從對話清單選一則對話，才能查看聯絡人摘要。" : undefined}
+            testId="inbox-pane-contact"
+          >
             聯絡人
           </MobilePaneButton>
         </div>
@@ -722,13 +736,19 @@ export function InboxClient({
           <header className="relative flex shrink-0 flex-wrap items-center gap-2 border-b border-[#d7dbe0] bg-white px-3 py-3 lg:h-14 lg:flex-nowrap lg:px-5 lg:py-0">
             <input
               type="checkbox"
-              className="mr-1 h-4 w-4 rounded border-[#d7dbe0]"
+              className="mr-1 h-4 w-4 rounded border-[#d7dbe0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               aria-label="選取全部對話"
+              aria-describedby={selectedVisibleIds.length === 0 ? "inbox-select-all-disabled-reason" : undefined}
               checked={allVisibleSelected}
               disabled={selectedVisibleIds.length === 0}
               onChange={toggleSelectAllVisible}
               data-testid="inbox-select-all"
             />
+            {selectedVisibleIds.length === 0 ? (
+              <span id="inbox-select-all-disabled-reason" data-testid="inbox-select-all-disabled-reason" className="sr-only">
+                目前沒有可選取的對話，請先清除篩選或等待新訊息進入收件匣。
+              </span>
+            ) : null}
             {selectedCount > 0 ? (
               <ToolbarButton onClick={markSelectedRead}>標記已讀 {selectedCount}</ToolbarButton>
             ) : null}
@@ -765,7 +785,7 @@ export function InboxClient({
                   <button
                     type="button"
                     onClick={() => setShowFilterHint(false)}
-                    className="rounded-md px-2 py-1 text-[#667085] hover:bg-[#f8fafc]"
+                    className="rounded-md px-2 py-1 text-[#667085] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                     aria-label="關閉收件匣篩選"
                   >
                     ×
@@ -782,7 +802,7 @@ export function InboxClient({
                   <select
                     value={statusFilter}
                     onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
-                    className="h-8 w-full rounded-md border border-[#d7dbe0] bg-white px-2"
+                    className="h-8 w-full rounded-md border border-[#d7dbe0] bg-white px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                     data-testid="inbox-filter-status"
                   >
                     <option value="open">只看開啟對話</option>
@@ -794,6 +814,7 @@ export function InboxClient({
                     type="checkbox"
                     checked={unreadOnly}
                     onChange={(event) => setUnreadOnly(event.target.checked)}
+                    className="h-4 w-4 rounded border-[#d7dbe0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                     data-testid="inbox-filter-unread"
                   />
                   只看未讀
@@ -803,7 +824,7 @@ export function InboxClient({
                   <select
                     value={sortNewest ? "newest" : "oldest"}
                     onChange={(event) => setSortNewest(event.target.value === "newest")}
-                    className="h-8 w-full rounded-md border border-[#d7dbe0] bg-white px-2"
+                    className="h-8 w-full rounded-md border border-[#d7dbe0] bg-white px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                     data-testid="inbox-filter-sort"
                   >
                     <option value="newest">最新優先</option>
@@ -815,7 +836,7 @@ export function InboxClient({
                   <select
                     value={selectedTagId}
                     onChange={(event) => selectTag(event.target.value)}
-                    className="h-8 w-full rounded-md border border-[#d7dbe0] bg-white px-2"
+                    className="h-8 w-full rounded-md border border-[#d7dbe0] bg-white px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                     data-testid="inbox-filter-tag"
                   >
                     <option value="all">全部標籤</option>
@@ -831,7 +852,7 @@ export function InboxClient({
                   <select
                     value={selectedTeamMemberId}
                     onChange={(event) => selectTeamMember(event.target.value)}
-                    className="h-8 w-full rounded-md border border-[#d7dbe0] bg-white px-2"
+                    className="h-8 w-full rounded-md border border-[#d7dbe0] bg-white px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                     data-testid="inbox-filter-team"
                   >
                     <option value="all">所有人</option>
@@ -847,7 +868,7 @@ export function InboxClient({
                   onClick={() => {
                     resetFilters();
                   }}
-                  className="h-8 w-full rounded-md border border-[#d7dbe0] text-[#344054] hover:bg-[#f8fafc]"
+                  className="h-8 w-full rounded-md border border-[#d7dbe0] text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                   data-testid="inbox-reset-filters"
                 >
                   重設篩選
@@ -855,7 +876,7 @@ export function InboxClient({
                 <button
                   type="button"
                   onClick={() => setShowFilterHint(false)}
-                  className="mt-2 h-8 w-full rounded-md bg-[#006fe6] text-white hover:bg-[#005bbf]"
+                  className="mt-2 h-8 w-full rounded-md bg-[#006fe6] text-white hover:bg-[#005bbf] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                   data-testid="inbox-close-filter-panel"
                 >
                   完成
@@ -865,7 +886,7 @@ export function InboxClient({
           </header>
           {notice ? (
             <div
-              role="status"
+              role={notice.tone === "danger" ? "alert" : "status"}
               data-testid="inbox-notice"
               className={`mx-5 mt-3 rounded-md border px-3 py-2 text-sm ${NOTICE_STYLES[notice.tone]}`}
             >
@@ -995,7 +1016,7 @@ export function InboxClient({
                       <button
                         type="button"
                         onClick={() => setMobilePane("list")}
-                        className="rounded-md border border-[#d7dbe0] px-2 py-1 text-xs text-[#344054] lg:hidden"
+                        className="rounded-md border border-[#d7dbe0] px-2 py-1 text-xs text-[#344054] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 lg:hidden"
                         data-testid="inbox-back-to-list"
                       >
                         返回清單
@@ -1009,7 +1030,7 @@ export function InboxClient({
                             event.target.value ? "已更新對話指派對象。" : "已清除對話指派。",
                           )
                         }
-                        className="rounded-md border-0 bg-transparent px-1 py-1 text-sm text-[#667085] outline-none"
+                        className="rounded-md border-0 bg-transparent px-1 py-1 text-sm text-[#667085] outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                         aria-label="指派對象"
                         data-testid="inbox-assignee-select"
                       >
@@ -1020,7 +1041,7 @@ export function InboxClient({
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="h-4 w-4 text-[#98a2b3]" />
+                      <ChevronDown className="h-4 w-4 text-[#98a2b3]" aria-hidden="true" />
                     </div>
 
                     <div className="flex flex-col items-end gap-1 text-[#667085]">
@@ -1029,38 +1050,59 @@ export function InboxClient({
                           type="button"
                           disabled
                           aria-disabled="true"
+                          aria-describedby="inbox-header-disabled-hint"
                           className="inline-flex cursor-not-allowed items-center justify-center rounded-md border border-dashed border-[#d7dbe0] bg-[#f8fafc] p-1 text-[#98a2b3]"
                           title="視訊通話目前暫時停用，因為即時通話服務、權限控管與客服排班流程尚未完成。"
                           aria-label="視訊通話目前暫時停用，因為即時通話服務、權限控管與客服排班流程尚未完成。"
                           data-testid="inbox-video-call-button"
                         >
-                          <Video className="h-5 w-5" />
+                          <Video className="h-5 w-5" aria-hidden="true" />
                         </button>
-                        <button type="button" onClick={() => updateConversation({ isFavorite: !selected.isFavorite })} className="p-1" title="收藏">
-                          <Heart className={`h-5 w-5 ${selected.isFavorite ? "fill-red-500 text-red-500" : ""}`} />
+                        <button
+                          type="button"
+                          onClick={() => updateConversation({ isFavorite: !selected.isFavorite })}
+                          className="rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+                          title={selected.isFavorite ? "取消收藏" : "收藏"}
+                          aria-label={selected.isFavorite ? "取消收藏對話" : "收藏對話"}
+                          data-testid="inbox-favorite-toggle"
+                        >
+                          <Heart className={`h-5 w-5 ${selected.isFavorite ? "fill-red-500 text-red-500" : ""}`} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => setReminderOpen((current) => !current)}
-                          className={reminderOpen ? "rounded border border-red-500 p-1 text-[#111827]" : "p-1"}
+                          className={
+                            reminderOpen
+                              ? "rounded-md border border-red-500 p-1 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+                              : "rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+                          }
                           title="提醒"
+                          aria-label={reminderOpen ? "關閉提醒選單" : "開啟提醒選單"}
                           data-testid="inbox-reminder-toggle"
                         >
-                          <CalendarClock className="h-5 w-5" />
+                          <CalendarClock className="h-5 w-5" aria-hidden="true" />
                         </button>
-                        <button type="button" onClick={markRead} className="p-1" title="標記已讀">
-                          <CheckCheck className="h-5 w-5" />
+                        <button
+                          type="button"
+                          onClick={markRead}
+                          className="rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+                          title="標記已讀"
+                          aria-label="標記這則對話為已讀"
+                          data-testid="inbox-mark-read-button"
+                        >
+                          <CheckCheck className="h-5 w-5" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           disabled
                           aria-disabled="true"
+                          aria-describedby="inbox-header-disabled-hint"
                           className="inline-flex cursor-not-allowed items-center justify-center rounded-md border border-dashed border-[#d7dbe0] bg-[#f8fafc] p-1 text-[#98a2b3]"
                           title="更多對話操作目前暫時停用，因為批次封存、匯出、轉交與封鎖等操作仍需要完成權限與稽核紀錄。"
                           aria-label="更多對話操作目前暫時停用，因為批次封存、匯出、轉交與封鎖等操作仍需要完成權限與稽核紀錄。"
                           data-testid="inbox-more-actions-button"
                         >
-                          <MoreVertical className="h-5 w-5" />
+                          <MoreVertical className="h-5 w-5" aria-hidden="true" />
                         </button>
                       </div>
                       <p
@@ -1077,7 +1119,7 @@ export function InboxClient({
                             <button
                               key={item.label}
                               type="button"
-                              className="block w-full px-3 py-2 text-left hover:bg-[#f2f4f7]"
+                              className="block w-full rounded-md px-3 py-2 text-left hover:bg-[#f2f4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-1"
                               onClick={() => addReminder(item.minutes)}
                               data-testid={`inbox-reminder-option-${item.minutes}`}
                             >
@@ -1086,8 +1128,9 @@ export function InboxClient({
                           ))}
                           <button
                             type="button"
-                            className="flex w-full items-center gap-2 px-3 py-2 text-left text-[#98a2b3] hover:bg-[#f8fafc]"
+                            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-[#98a2b3] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-1"
                             onClick={explainUnavailableCustomReminder}
+                            aria-describedby="inbox-reminder-custom-disabled-reason"
                             title="自訂日期與時間提醒屬於受控開通功能，請先使用固定提醒時段。"
                             aria-label="自訂日期與時間提醒屬於受控開通功能，請先使用固定提醒時段。"
                             data-testid="inbox-reminder-custom-disabled"
@@ -1095,10 +1138,13 @@ export function InboxClient({
                             <CalendarClock className="h-4 w-4" />
                             自訂日期與時間（受控開通）
                           </button>
+                          <p id="inbox-reminder-custom-disabled-reason" className="px-3 pb-2 text-[11px] leading-5 text-[#98a2b3]">
+                            自訂提醒需完成時區、排程與通知稽核；目前請先使用固定提醒時段。
+                          </p>
                           {selected.reminderAt ? (
-                            <button
-                              type="button"
-                              className="block w-full px-3 py-2 text-left text-red-600 hover:bg-[#fff1f2]"
+                          <button
+                            type="button"
+                              className="block w-full rounded-md px-3 py-2 text-left text-red-600 hover:bg-[#fff1f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
                               onClick={clearReminder}
                               data-testid="inbox-reminder-clear"
                             >
@@ -1160,14 +1206,16 @@ export function InboxClient({
                       <button
                         type="button"
                         onClick={() => setActiveTab("reply")}
-                        className={`px-3 py-3 text-sm ${activeTab === "reply" ? "border-b-2 border-[#006fe6] text-[#111827]" : "text-[#667085]"}`}
+                        className={`px-3 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 ${activeTab === "reply" ? "border-b-2 border-[#006fe6] text-[#111827]" : "text-[#667085]"}`}
+                        aria-pressed={activeTab === "reply"}
                       >
                         回覆
                       </button>
                       <button
                         type="button"
                         onClick={() => setActiveTab("note")}
-                        className={`px-3 py-3 text-sm ${activeTab === "note" ? "border-b-2 border-[#006fe6] text-[#111827]" : "text-[#667085]"}`}
+                        className={`px-3 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 ${activeTab === "note" ? "border-b-2 border-[#006fe6] text-[#111827]" : "text-[#667085]"}`}
+                        aria-pressed={activeTab === "note"}
                       >
                         備註
                       </button>
@@ -1176,7 +1224,7 @@ export function InboxClient({
                       <textarea
                         value={text}
                         onChange={(event) => setText(event.target.value)}
-                        className="h-20 w-full resize-none border-0 bg-white text-sm outline-none"
+                        className="h-20 w-full resize-none rounded-md border border-transparent bg-white px-2 py-2 text-sm outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]"
                         placeholder={activeTab === "reply" ? "在這裡回覆" : "輸入內部備註"}
                         data-testid="inbox-composer-textarea"
                       />
@@ -1201,13 +1249,20 @@ export function InboxClient({
                           type="button"
                           onClick={sendMessage}
                           disabled={!text.trim()}
-                          className="inline-flex items-center gap-2 rounded-md bg-[#006fe6] px-4 py-2 text-sm font-medium text-white disabled:bg-[#cfe2ff] disabled:text-white"
+                          title={!text.trim() ? composerDisabledReason : undefined}
+                          aria-describedby={!text.trim() ? "inbox-composer-disabled-reason" : undefined}
+                          className="inline-flex items-center gap-2 rounded-md bg-[#006fe6] px-4 py-2 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#cfe2ff] disabled:text-white"
                           data-testid="inbox-send-message"
                         >
                           {activeTab === "note" ? "儲存內部備註" : "傳送到 Instagram"}
-                          <Send className="h-4 w-4" />
+                          <Send aria-hidden="true" className="h-4 w-4" />
                         </button>
                       </div>
+                      {!text.trim() ? (
+                        <p id="inbox-composer-disabled-reason" className="mt-2 text-xs leading-5 text-[#667085]" data-testid="inbox-composer-disabled-reason">
+                          {composerDisabledReason}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                 </>
@@ -1265,7 +1320,7 @@ function InboxNavItem({
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left ${
+      className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 ${
         active ? "bg-[#d7d7d7] font-semibold text-[#111827]" : "text-[#4b5563] hover:bg-[#eceff3]"
       }`}
     >
@@ -1292,7 +1347,7 @@ function ToolbarButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs ${
+      className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 ${
         active
           ? "border-[#0057b8] bg-[#eef6ff] text-[#0057b8]"
           : "border-[#d7dbe0] bg-white text-[#344054] hover:bg-[#f8fafc]"
@@ -1319,7 +1374,7 @@ function ComposerIconButton({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-md p-1 hover:bg-[#f2f4f7] ${
+      className={`rounded-md p-1 hover:bg-[#f2f4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 ${
         unavailable ? "cursor-not-allowed border border-dashed border-[#d7dbe0] bg-[#f8fafc] text-[#98a2b3]" : ""
       }`}
       aria-label={unavailable ? `${label}，暫時停用` : label}
@@ -1367,7 +1422,7 @@ function MobileChip({
     <button
       type="button"
       onClick={onClick}
-      className={`shrink-0 rounded-full border px-3 py-1.5 text-xs ${
+      className={`shrink-0 rounded-full border px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 ${
         active ? "border-[#0057b8] bg-[#eef6ff] text-[#0057b8]" : "border-[#d7dbe0] bg-white text-[#344054]"
       }`}
     >
@@ -1380,29 +1435,42 @@ function MobilePaneButton({
   children,
   active = false,
   disabled = false,
+  disabledReason,
   testId,
   onClick,
 }: {
   children: ReactNode;
   active?: boolean;
   disabled?: boolean;
+  disabledReason?: string;
   testId?: string;
   onClick?: () => void;
 }) {
+  const disabledReasonId = disabled && disabledReason && testId ? `${testId}-disabled-reason` : undefined;
+
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      data-testid={testId}
-      className={`rounded-md border px-3 py-2 text-xs ${
-        active
-          ? "border-[#0057b8] bg-[#eef6ff] text-[#0057b8]"
-          : "border-[#d7dbe0] bg-white text-[#344054]"
-      } disabled:cursor-not-allowed disabled:border-[#e4e7ec] disabled:bg-[#f8fafc] disabled:text-[#98a2b3]`}
-    >
-      {children}
-    </button>
+    <span className="min-w-0">
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        aria-describedby={disabledReasonId}
+        title={disabledReason}
+        data-testid={testId}
+        className={`w-full rounded-md border px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 ${
+          active
+            ? "border-[#0057b8] bg-[#eef6ff] text-[#0057b8]"
+            : "border-[#d7dbe0] bg-white text-[#344054]"
+        } disabled:cursor-not-allowed disabled:border-[#e4e7ec] disabled:bg-[#f8fafc] disabled:text-[#98a2b3]`}
+      >
+        {children}
+      </button>
+      {disabledReasonId ? (
+        <span id={disabledReasonId} data-testid={disabledReasonId} className="sr-only">
+          {disabledReason}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
@@ -1497,12 +1565,12 @@ function ContactPanel({
         <button
           type="button"
           onClick={() => setContactActionsOpen((current) => !current)}
-          className="ml-auto flex rounded-md border border-transparent p-1 text-[#667085] hover:border-[#d7dbe0] hover:bg-[#f2f4f7]"
+          className="ml-auto flex rounded-md border border-transparent p-1 text-[#667085] hover:border-[#d7dbe0] hover:bg-[#f2f4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
           aria-expanded={contactActionsOpen}
           aria-label="更多聯絡人操作"
           data-testid="inbox-contact-actions-button"
         >
-          <MoreVertical className="h-5 w-5" />
+          <MoreVertical className="h-5 w-5" aria-hidden="true" />
         </button>
         {contactActionsOpen ? (
           <div
@@ -1511,7 +1579,7 @@ function ContactPanel({
           >
             <Link
               href={`/contacts/${selected.contact.id}`}
-              className="block rounded-md px-3 py-2 text-[#006fe6] hover:bg-[#f8fafc]"
+              className="block rounded-md px-3 py-2 text-[#006fe6] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-1"
             >
               開啟聯絡人詳情
             </Link>
@@ -1519,26 +1587,28 @@ function ContactPanel({
               type="button"
               disabled
               aria-disabled="true"
+              aria-describedby="inbox-contact-export-disabled-reason"
               title="匯出聯絡人資料目前已暫時停用，需完成匯出權限、資料遮罩與稽核紀錄後再開放。"
               data-testid="inbox-contact-export-disabled"
               className="mt-1 block w-full cursor-not-allowed rounded-md px-3 py-2 text-left text-[#98a2b3] disabled:hover:bg-transparent"
             >
               匯出聯絡人資料
             </button>
-            <p className="px-3 pb-2 text-[11px] leading-5 text-[#98a2b3]">
+            <p id="inbox-contact-export-disabled-reason" className="px-3 pb-2 text-[11px] leading-5 text-[#98a2b3]">
               匯出目前先停用，等匯出權限、資料遮罩與稽核紀錄完成後再開放。
             </p>
             <button
               type="button"
               disabled
               aria-disabled="true"
+              aria-describedby="inbox-contact-block-disabled-reason"
               title="封鎖或解除訂閱操作目前已暫時停用，需確認 Instagram 同步規則與客服審核流程後再開放。"
               data-testid="inbox-contact-block-disabled"
               className="block w-full cursor-not-allowed rounded-md px-3 py-2 text-left text-[#98a2b3] disabled:hover:bg-transparent"
             >
               封鎖 / 解除訂閱
             </button>
-            <p className="px-3 pb-1 pt-1 text-[11px] leading-5 text-[#98a2b3]">
+            <p id="inbox-contact-block-disabled-reason" className="px-3 pb-1 pt-1 text-[11px] leading-5 text-[#98a2b3]">
               封鎖 / 解除訂閱目前先停用，等 Instagram 同步規則與客服審核流程完成後再開放。
             </p>
           </div>
@@ -1557,7 +1627,10 @@ function ContactPanel({
         <p className="mt-1 text-sm font-medium text-[#006fe6]">
           {selected.contact.username ? `@${selected.contact.username}` : selected.contact.displayName}
         </p>
-        <Link href={`/contacts/${selected.contact.id}`} className="mt-4 inline-flex rounded-md border border-[#d7dbe0] px-3 py-2 text-xs text-[#006fe6] hover:bg-[#f8fafc]">
+        <Link
+          href={`/contacts/${selected.contact.id}`}
+          className="mt-4 inline-flex rounded-md border border-[#d7dbe0] px-3 py-2 text-xs text-[#006fe6] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+        >
           所有渠道紀錄
         </Link>
       </div>
@@ -1567,13 +1640,14 @@ function ContactPanel({
           type="button"
           disabled
           aria-disabled="true"
+          aria-describedby="inbox-automation-pause-disabled-reason"
           title="自動化暫停屬於受控開通功能，需先完成流程級控制與稽核設計。"
           data-testid="inbox-automation-pause-disabled"
           className="h-9 w-full cursor-not-allowed rounded-md border border-dashed border-[#d7dbe0] bg-[#f8fafc] text-sm text-[#98a2b3]"
         >
           暫停
         </button>
-        <p className="mt-2 text-xs leading-6 text-[#98a2b3]">
+        <p id="inbox-automation-pause-disabled-reason" className="mt-2 text-xs leading-6 text-[#98a2b3]">
           自動化暫停需要先完成流程級控制與稽核設計；目前請直接到自動化頁調整流程。
         </p>
       </PanelSection>
@@ -1584,7 +1658,7 @@ function ContactPanel({
             type="button"
             onClick={() => toggleSystemTag(hotTag)}
             data-testid="inbox-quick-hot-tag"
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-[#d7dbe0] px-2 py-2 text-sm hover:bg-[#f8fafc]"
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-[#d7dbe0] px-2 py-2 text-sm hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
           >
             <Flame className="h-4 w-4 text-[#006fe6]" aria-hidden="true" />
             {hotTag && selectedTagIds.has(hotTag.id) ? "移出熱門" : "加入熱門"}
@@ -1593,7 +1667,7 @@ function ContactPanel({
             type="button"
             onClick={() => toggleSystemTag(partnerTag)}
             data-testid="inbox-quick-partner-tag"
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-[#d7dbe0] px-2 py-2 text-sm hover:bg-[#f8fafc]"
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-[#d7dbe0] px-2 py-2 text-sm hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
           >
             <Handshake className="h-4 w-4 text-[#006fe6]" aria-hidden="true" />
             {partnerTag && selectedTagIds.has(partnerTag.id) ? "移出夥伴" : "加入夥伴"}
@@ -1609,7 +1683,7 @@ function ContactPanel({
               value=""
               onChange={(event) => addTag(event.target.value)}
               data-testid="inbox-apply-tag-select"
-              className="h-8 rounded-md border border-[#d7dbe0] bg-white px-2 text-xs text-[#344054] hover:bg-[#f8fafc]"
+              className="h-8 rounded-md border border-[#d7dbe0] bg-white px-2 text-xs text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
               aria-label="套用既有標籤"
             >
               <option value="">套用既有標籤</option>
@@ -1634,9 +1708,10 @@ function ContactPanel({
               key={tag.id}
               type="button"
               onClick={() => removeTag(tag.id)}
-              className="rounded-full px-2 py-1 text-xs text-white"
+              className="rounded-full px-2 py-1 text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
               style={{ backgroundColor: tag.color }}
               title="移除標籤"
+              data-testid={`inbox-contact-tag-${tag.name}`}
             >
               {tag.name}
             </button>
@@ -1649,7 +1724,7 @@ function ContactPanel({
         title="訂閱到序列"
         action={
           allowSequenceSubscription ? (
-            <Link href="/sequences" className="text-xs text-[#006fe6] hover:underline">
+            <Link href="/sequences" className="rounded-sm text-xs text-[#006fe6] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2">
               訂閱
             </Link>
           ) : (
@@ -1658,13 +1733,14 @@ function ContactPanel({
                 type="button"
                 disabled
                 aria-disabled="true"
+                aria-describedby="inbox-sequence-subscribe-disabled-reason"
                 title="序列功能目前只在完整版本開放。正式營運版先聚焦收件匣、聯絡人、Instagram 設定、分析與自動化核心流程。"
                 data-testid="inbox-sequence-subscribe-disabled"
                 className="rounded-full border border-[#d7dbe0] px-2 py-0.5 text-[11px] text-[#98a2b3] disabled:cursor-not-allowed disabled:bg-[#f8fafc] disabled:hover:bg-[#f8fafc]"
               >
                 完整版功能
               </button>
-              <p className="mt-2 max-w-[160px] text-[11px] leading-5 text-[#98a2b3]">
+              <p id="inbox-sequence-subscribe-disabled-reason" className="mt-2 max-w-[160px] text-[11px] leading-5 text-[#98a2b3]">
                 序列只在完整版本開放，這裡先保留清楚說明，不再假裝可直接訂閱。
               </p>
             </div>
@@ -1693,12 +1769,12 @@ function ContactPanel({
                 <input
                   value={fieldValues[field.id] || ""}
                   onChange={(event) => setFieldValues((current) => ({ ...current, [field.id]: event.target.value }))}
-                  className="min-w-0 flex-1 rounded-md border border-[#d7dbe0] px-2 py-1.5 text-sm outline-none focus:border-[#006fe6]"
+                  className="min-w-0 flex-1 rounded-md border border-[#d7dbe0] px-2 py-1.5 text-sm outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]"
                 />
                 <button
                   type="button"
                   onClick={() => saveField(field.id)}
-                  className="rounded-md border border-[#d7dbe0] px-2 py-1.5 text-xs text-[#006fe6] hover:bg-[#f8fafc]"
+                  className="rounded-md border border-[#d7dbe0] px-2 py-1.5 text-xs text-[#006fe6] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                 >
                   儲存
                 </button>
@@ -1713,7 +1789,7 @@ function ContactPanel({
               placeholder="新增欄位，例如：課程興趣"
               aria-label="新增自訂欄位名稱"
               data-testid="inbox-new-field-label"
-              className="min-w-0 flex-1 rounded-md border border-[#d7dbe0] px-2 py-1.5 text-sm outline-none focus:border-[#006fe6]"
+              className="min-w-0 flex-1 rounded-md border border-[#d7dbe0] px-2 py-1.5 text-sm outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]"
             />
             <button
               type="button"
@@ -1721,7 +1797,7 @@ function ContactPanel({
               disabled={!canCreateCustomField}
               title={canCreateCustomField ? undefined : "請先輸入欄位名稱。"}
               data-testid="inbox-create-field-button"
-              className="rounded-md bg-[#006fe6] px-2 py-1.5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:bg-[#cfe2ff]"
+              className="rounded-md bg-[#006fe6] px-2 py-1.5 text-xs font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#cfe2ff]"
             >
               新增
             </button>

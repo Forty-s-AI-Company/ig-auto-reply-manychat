@@ -7,11 +7,28 @@ function subscribeToUrlReferral() {
   return () => {};
 }
 
+const planLabels: Record<string, string> = {
+  trial: "免費試用",
+  starter: "Starter",
+  creator: "Creator",
+  pro: "Pro",
+  business: "Business",
+};
+
 function getUrlReferralCode() {
   return new URLSearchParams(window.location.search).get("ref")?.trim() || "";
 }
 
 function getServerUrlReferralCode() {
+  return "";
+}
+
+function getUrlSelectedPlan() {
+  const plan = new URLSearchParams(window.location.search).get("plan")?.trim() || "";
+  return planLabels[plan] ? plan : "";
+}
+
+function getServerSelectedPlan() {
   return "";
 }
 
@@ -23,11 +40,31 @@ export function SignupForm() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const urlReferralCode = useSyncExternalStore(subscribeToUrlReferral, getUrlReferralCode, getServerUrlReferralCode);
+  const selectedPlan = useSyncExternalStore(subscribeToUrlReferral, getUrlSelectedPlan, getServerSelectedPlan);
   const visibleReferralCode = referralCodeInput ?? urlReferralCode;
   const effectiveReferralCode = visibleReferralCode.trim();
+  const selectedPlanLabel = selectedPlan ? planLabels[selectedPlan] : "";
+  const trimmedName = name.trim();
+  const trimmedEmail = email.trim();
+  const signupDisabledReason = submitting
+    ? "正在建立帳號，請稍候。"
+    : !trimmedName
+      ? "請先輸入你的名稱。"
+      : !trimmedEmail
+        ? "請先輸入 Email。"
+        : password.length < 8
+          ? "密碼至少需要 8 個字元。"
+          : null;
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
+
+    if (signupDisabledReason) {
+      setError(signupDisabledReason);
+      return;
+    }
+
     setError("");
     setSubmitting(true);
     try {
@@ -35,9 +72,9 @@ export function SignupForm() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          name,
-          workspaceName: `${name || email || "InboxPilot"} Workspace`,
-          email,
+          name: trimmedName,
+          workspaceName: `${trimmedName || trimmedEmail || "InboxPilot"} Workspace`,
+          email: trimmedEmail,
           password,
           referralCode: effectiveReferralCode || null,
         }),
@@ -51,8 +88,8 @@ export function SignupForm() {
       }
 
       window.location.href = "/dashboard";
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "註冊失敗，請稍後再試。");
+    } catch {
+      setError("無法連線到註冊服務，請稍後再試。");
       setSubmitting(false);
     }
   }
@@ -67,6 +104,14 @@ export function SignupForm() {
         <p className="text-sm font-medium text-[#667085]">IG 自動化控制台</p>
         <h1 className="mt-1 text-2xl font-semibold text-[#111827]">建立平台登入帳號</h1>
       </div>
+      {selectedPlanLabel ? (
+        <div
+          data-testid="signup-selected-plan"
+          className="rounded-md border border-cyan-200 bg-cyan-50 px-3 py-2 text-sm leading-6 text-cyan-950"
+        >
+          目前從「{selectedPlanLabel}」方案入口進來。建立帳號後，可先到「方案與用量」確認付款、推薦折抵與升級安排。
+        </div>
+      ) : null}
       {error ? (
         <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert" aria-live="polite">
           {error}
@@ -94,11 +139,6 @@ export function SignupForm() {
           autoComplete="name"
           className="mt-1 w-full rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-2"
         />
-        <span className="mt-1 block text-xs leading-5 text-[#667085]" data-testid="signup-referral-helper">
-          {urlReferralCode
-            ? "已從邀請連結帶入推薦碼。折抵會在有效付費並超過退款觀察期後才可用，不可提現。"
-            : "有推薦碼可填在這裡；折抵只能用於方案費，不可提現。"}
-        </span>
       </label>
       <label className="block text-sm font-medium text-[#475467]" htmlFor="signup-email">
         Email
@@ -136,18 +176,36 @@ export function SignupForm() {
           spellCheck={false}
           className="mt-1 w-full rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-2"
         />
+        <span className="mt-1 block text-xs leading-5 text-[#667085]" data-testid="signup-referral-helper">
+          {urlReferralCode
+            ? "已從邀請連結帶入推薦碼。折抵會在有效付費並超過退款觀察期後才可用，不可提現。"
+            : "有推薦碼可填在這裡；折抵只能用於方案費，不可提現。"}
+        </span>
       </label>
       <button
         type="submit"
-        disabled={submitting}
-        className="w-full rounded-md bg-[#006fe6] px-4 py-2 font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-wait disabled:bg-[#e5e7eb] disabled:text-[#667085]"
+        disabled={Boolean(signupDisabledReason)}
+        aria-describedby={signupDisabledReason ? "signup-submit-disabled-reason" : undefined}
+        title={signupDisabledReason || undefined}
+        className="w-full rounded-md bg-[#006fe6] px-4 py-2 font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#e5e7eb] disabled:text-[#667085]"
       >
         {submitting ? "建立中…" : "建立帳號"}
       </button>
+      {signupDisabledReason ? (
+        <p id="signup-submit-disabled-reason" className="text-xs leading-5 text-[#667085]">
+          {signupDisabledReason}
+        </p>
+      ) : null}
       <p className="text-center text-sm text-[#667085]">
         已經有帳號？{" "}
-        <Link href="/login" className="font-medium text-[#006fe6] hover:text-[#0057b8]">
+        <Link href="/login" className="rounded-sm font-medium text-[#006fe6] hover:text-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2">
           回到登入
+        </Link>
+      </p>
+      <p className="text-center text-xs text-[#667085]">
+        想重新比較功能與用量？{" "}
+        <Link href="/pricing" data-testid="signup-back-to-pricing" className="rounded-sm font-medium text-[#006fe6] hover:text-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2">
+          回看方案與價格
         </Link>
       </p>
     </form>

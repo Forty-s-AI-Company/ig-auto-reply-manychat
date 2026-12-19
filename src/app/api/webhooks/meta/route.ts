@@ -11,8 +11,8 @@ import {
 } from "@/lib/channels/meta";
 import { getDb } from "@/lib/db";
 import { processInstagramCommentEvent } from "@/lib/instagram/comments-sync";
-import { buildWebhookChannelConfig } from "@/lib/meta-webhook-config";
 import { getOrCreateChannel, handleInboundMessage } from "@/lib/messages";
+import { buildWebhookChannelConfig } from "@/lib/meta-webhook-config";
 import { assertRateLimit, getClientIp } from "@/lib/security";
 
 export const runtime = "nodejs";

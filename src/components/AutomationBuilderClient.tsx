@@ -774,7 +774,7 @@ const basicAutomations: BasicAutomationItem[] = [
     title: "對話開場白",
     description: "在 Instagram 私訊入口顯示常見問題按鈕，點擊後觸發指定回覆。",
     status: "規劃中",
-    action: "受控開通",
+    action: "即將推出",
     disabledReason: "對話開場白需要先接好 Instagram 入口按鈕與對應流程，目前只保留說明。",
     testId: "automation-basic-disabled-opening-prompts",
   },
@@ -782,7 +782,7 @@ const basicAutomations: BasicAutomationItem[] = [
     title: "限動提及回覆",
     description: "當用戶在限動提及你的帳號時，自動送出感謝訊息或啟動流程。",
     status: "規劃中",
-    action: "受控開通",
+    action: "即將推出",
     disabledReason: "限動提及觸發還沒有完整的資料與事件串接，先不讓它看起來像已可直接使用。",
     testId: "automation-basic-disabled-story-mentions",
   },
@@ -790,7 +790,7 @@ const basicAutomations: BasicAutomationItem[] = [
     title: "主選單",
     description: "建立私訊底部的選單，協助追蹤者快速找到常見資訊。",
     status: "規劃中",
-    action: "受控開通",
+    action: "即將推出",
     disabledReason: "主選單會牽涉 Instagram 訊息入口配置，還沒整理成可直接啟用的流程。",
     testId: "automation-basic-disabled-main-menu",
   },
@@ -1180,6 +1180,7 @@ function StepConfigEditor({
               type="button"
               onClick={onRefreshMedia}
               disabled={mediaLoading}
+              title={mediaLoading ? "正在抓取 Instagram 貼文，請稍候。" : "重新抓取 Instagram 貼文"}
               data-testid="trigger-fetch-media"
               className="inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-50 disabled:opacity-60"
             >
@@ -1217,7 +1218,7 @@ function StepConfigEditor({
               選擇貼文
             </div>
             {mediaError ? (
-              <div className="mb-2 rounded-md bg-amber-50 p-2 text-xs leading-5 text-amber-800">
+              <div className="mb-2 rounded-md bg-amber-50 p-2 text-xs leading-5 text-amber-800" role="alert" aria-live="polite">
                 <p>{mediaError}</p>
                 {mediaErrorActionHref ? (
                   <a href={mediaErrorActionHref} className="mt-1 inline-flex font-semibold text-amber-900 underline underline-offset-2">
@@ -1830,9 +1831,9 @@ function FlowBuilderInner({
               type="button"
               onClick={() => setTemplateDialogOpen(true)}
               data-testid="automation-header-create-cta"
-              className="ip-button-primary inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold"
+              className="ip-button-primary inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ip-ring)] focus-visible:ring-offset-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" aria-hidden="true" />
               新增自動化
             </button>
           </div>
@@ -1930,26 +1931,32 @@ function FlowBuilderInner({
                     <option value="stopped">已停止</option>
                   </select>
                 </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setFolderDialogOpen(true)}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-dashed border-[var(--ip-primary)] px-4 text-sm font-semibold text-[var(--ip-primary)] hover:bg-[var(--ip-primary-soft)]"
-                >
-                  <Plus className="h-4 w-4" />
-                  新增資料夾
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    disabled
-                    aria-disabled="true"
-                    data-testid="automation-trash-disabled"
-                    title="回收桶屬於受控開通功能，需先完成流程還原、永久刪除與稽核紀錄設計。"
-                    className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-md px-3 text-sm font-semibold text-[var(--ip-muted-2)] opacity-70"
+                    onClick={() => setFolderDialogOpen(true)}
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-dashed border-[var(--ip-primary)] px-4 text-sm font-semibold text-[var(--ip-primary)] hover:bg-[var(--ip-primary-soft)]"
                   >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    回收桶
+                    <Plus className="h-4 w-4" />
+                    新增資料夾
                   </button>
+                  <div className="text-right">
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      aria-describedby="automation-trash-disabled-reason"
+                      data-testid="automation-trash-disabled"
+                      title="功能即將推出"
+                      className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-md px-3 text-sm font-semibold text-[var(--ip-muted-2)] opacity-70"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      回收桶
+                    </button>
+                    <p id="automation-trash-disabled-reason" className="mt-1 max-w-[220px] text-xs leading-5 text-[var(--ip-muted-2)]">
+                      功能即將推出。
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -2047,6 +2054,7 @@ function FlowBuilderInner({
                             type="button"
                             onClick={() => setTemplateDialogOpen(true)}
                             data-testid="automation-empty-create-cta"
+                            aria-label="從空狀態新增自動化"
                             className="inline-flex h-10 items-center justify-center rounded-md bg-[#006fe6] px-4 text-sm font-semibold text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
                           >
                             新增自動化
@@ -2078,7 +2086,11 @@ function FlowBuilderInner({
                       <h3 className="text-base font-bold text-[var(--ip-text)]">{basic.title}</h3>
                     </div>
                     <p className="mt-2 max-w-4xl text-sm leading-6 text-[var(--ip-muted)]">{basic.description}</p>
-                    {basic.disabledReason ? <p className="mt-2 text-xs leading-5 text-[#667085]">{basic.disabledReason}</p> : null}
+                    {basic.disabledReason ? (
+                      <p id={`${basic.testId}-reason`} className="mt-2 text-xs leading-5 text-[#667085]">
+                        {basic.disabledReason}
+                      </p>
+                    ) : null}
                   </div>
                   {basic.href ? (
                     <a href={basic.href} className="ip-button-primary inline-flex h-10 items-center justify-center rounded-md px-4 text-sm font-semibold">
@@ -2088,8 +2100,9 @@ function FlowBuilderInner({
                     <button
                       type="button"
                       disabled
-                      title={basic.disabledReason}
+                    title="功能即將推出"
                       aria-disabled="true"
+                      aria-describedby={`${basic.testId}-reason`}
                       data-testid={basic.testId}
                       className="inline-flex h-10 items-center justify-center rounded-md border border-dashed border-[var(--ip-border)] px-4 text-sm font-semibold text-[var(--ip-muted-2)] opacity-70"
                     >
@@ -2119,8 +2132,9 @@ function FlowBuilderInner({
                   <button
                     type="button"
                     disabled
-                    title="序列功能目前只在完整版本開放。簡版生產站先保留說明，不直接開放這個入口。"
+                    title="功能即將推出"
                     aria-disabled="true"
+                    aria-describedby="automation-sequence-disabled-reason"
                     data-testid="automation-sequence-disabled"
                     className="ip-button-secondary mt-5 inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold opacity-70"
                   >
@@ -2134,7 +2148,7 @@ function FlowBuilderInner({
                   </a>
                 )}
                 {isSimpleRelease ? (
-                  <p className="mt-3 text-xs leading-5 text-[var(--ip-muted-2)]">
+                  <p id="automation-sequence-disabled-reason" className="mt-3 text-xs leading-5 text-[var(--ip-muted-2)]">
                     目前只是把範圍說清楚，不是假裝序列已經在簡版可直接使用。
                   </p>
                 ) : null}
@@ -2163,9 +2177,10 @@ function FlowBuilderInner({
                       setTemplateDialogOpen(false);
                       loadAutomation();
                     }}
+                    data-testid="automation-template-blank-start"
                     className="inline-flex h-9 items-center gap-2 rounded-md border border-[#d7dbe0] px-3 text-sm font-semibold text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4" aria-hidden="true" />
                     從空白開始
                   </button>
                   <button
@@ -2374,7 +2389,7 @@ function FlowBuilderInner({
               setPreviewMode("preview");
               previewPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
             }}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm hover:bg-zinc-50"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
           >
             預覽
           </button>
@@ -2382,23 +2397,29 @@ function FlowBuilderInner({
             type="button"
             disabled={saving}
             onClick={saveFlow}
-            className="inline-flex items-center gap-2 rounded-md bg-[#006fe6] px-4 py-2 text-sm font-medium text-white hover:bg-[#0057b8] disabled:bg-[#d7dbe0] disabled:text-[#667085]"
+            className="inline-flex items-center gap-2 rounded-md bg-[#006fe6] px-4 py-2 text-sm font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#d7dbe0] disabled:text-[#667085]"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             {saving ? "儲存中…" : "儲存"}
           </button>
-          <button
-            type="button"
-            disabled
-            title="更多操作屬於受控開通功能，需先完成複製、封存、匯出與稽核紀錄設計。"
-            aria-label="更多操作受控開通"
-            aria-disabled="true"
-            data-testid="automation-editor-more-disabled"
-            className="inline-flex cursor-not-allowed items-center gap-2 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-500 opacity-70"
-          >
-            <MoreVertical className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">更多操作受控</span>
-          </button>
+          <div className="text-right">
+            <button
+              type="button"
+              disabled
+              title="功能即將推出"
+              aria-label="更多操作即將推出"
+              aria-describedby="automation-editor-more-disabled-reason"
+              aria-disabled="true"
+              data-testid="automation-editor-more-disabled"
+              className="inline-flex cursor-not-allowed items-center gap-2 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-500 opacity-70"
+            >
+              <MoreVertical className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">更多操作</span>
+            </button>
+            <p id="automation-editor-more-disabled-reason" className="mt-1 max-w-[220px] text-xs leading-5 text-zinc-500">
+              功能即將推出。
+            </p>
+          </div>
         </div>
       </div>
 
@@ -2437,50 +2458,6 @@ function FlowBuilderInner({
                 刪除節點
               </button>
             ) : null}
-            <div className="border-t border-zinc-200 pt-4">
-              <label className="flex items-center gap-2 rounded-md border border-zinc-200 px-3 py-2 text-sm">
-                <Search className="h-4 w-4 text-zinc-400" />
-                <input
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="搜尋其他自動化…"
-                  className="min-w-0 flex-1 outline-none"
-                />
-              </label>
-              <div className="mt-3 flex gap-2 text-xs">
-                {[
-                  ["all", "全部"],
-                  ["active", "啟用中"],
-                  ["stopped", "已停止"],
-                ].map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setStatusFilter(value as typeof statusFilter)}
-                    className={`rounded-md px-2 py-1 ${
-                      statusFilter === value ? "bg-[#006fe6] text-white" : "bg-zinc-100 text-zinc-500"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <div className="mt-3 space-y-2">
-                {visibleItems.slice(0, 5).map((item) => (
-                  <article key={item.id} className="rounded-md border border-zinc-200 p-3 text-sm">
-                    <div className="flex items-start justify-between gap-3">
-                      <button type="button" onClick={() => loadAutomation(item)} className="min-w-0 text-left">
-                        <p className="truncate font-medium text-zinc-950">{item.name}</p>
-                        <p className="mt-1 text-xs text-zinc-500">{formatDateTime(item.updatedAt)}</p>
-                      </button>
-                      <button type="button" onClick={() => requestDeleteFlow(item)} aria-label={`刪除自動化 ${item.name}`} className="text-zinc-400 hover:text-red-500">
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
           </div>
         </aside>
 
@@ -2691,7 +2668,7 @@ function DeleteNodeDialog({
             <Trash2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h2 id="automation-node-delete-title" className="text-base font-semibold text-zinc-950">
+            <h2 id="automation-node-delete-title" className="text-lg font-semibold text-zinc-950">
               刪除流程節點？
             </h2>
             <p className="mt-2 text-sm leading-6 text-zinc-600">
@@ -2699,7 +2676,7 @@ function DeleteNodeDialog({
             </p>
           </div>
         </div>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={onCancel}
@@ -2746,7 +2723,7 @@ function DeleteAutomationDialog({
             <Trash2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h2 id="automation-delete-title" className="text-base font-semibold text-zinc-950">
+            <h2 id="automation-delete-title" className="text-lg font-semibold text-zinc-950">
               刪除自動化？
             </h2>
             <p className="mt-2 text-sm leading-6 text-zinc-600">
@@ -2754,7 +2731,7 @@ function DeleteAutomationDialog({
             </p>
           </div>
         </div>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             type="button"
             disabled={saving}

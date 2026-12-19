@@ -36,7 +36,7 @@ const gatedFeatureLabels: Record<string, string> = {
   tags: "標籤管理",
   wallet: "錢包",
   admin: "管理後台",
-  affiliate: "聯盟行銷",
+  affiliate: "推薦折抵",
   templates: "範本",
   "mock-tester": "測試工具",
 };
@@ -53,7 +53,7 @@ function formatDate(value: Date) {
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ alert?: string; feature?: string }>;
+  searchParams?: Promise<{ alert?: string; toast?: string; feature?: string }>;
 }) {
   await requireUser();
   const params = searchParams ? await searchParams : {};
@@ -115,8 +115,8 @@ export default async function DashboardPage({
     },
     {
       done: messages > 0,
-      title: simpleRelease ? "查看收件匣與最近訊息" : "送一則測試訊息並查看收件匣",
-      href: connectedInstagramChannels > 0 ? (simpleRelease ? "/inbox" : "/mock-tester") : "/channels/connect",
+      title: connectedInstagramChannels > 0 ? "查看收件匣並確認第一則訊息" : "連接 Instagram 並開始收訊",
+      href: connectedInstagramChannels > 0 ? "/inbox" : "/channels/connect",
     },
   ];
   const recentMessagesEmptyState = simpleRelease
@@ -132,10 +132,10 @@ export default async function DashboardPage({
         title: "目前還沒有最近訊息",
         body:
           connectedInstagramChannels > 0
-            ? "可以先用測試工具送一則測試訊息，再回到收件匣確認對話流程。"
+            ? "先到收件匣確認是否已有新對話；如果目前仍沒有資料，再用測試工具送一則測試訊息做流程驗證。"
             : "先連接 Instagram 帳號，再用測試工具或真實互動產生第一則訊息。",
-        href: connectedInstagramChannels > 0 ? "/mock-tester" : "/channels/connect",
-        label: connectedInstagramChannels > 0 ? "送一則測試訊息" : "連接 Instagram",
+        href: connectedInstagramChannels > 0 ? "/inbox" : "/channels/connect",
+        label: connectedInstagramChannels > 0 ? "查看收件匣" : "連接 Instagram",
       };
   const healthItems = [
     { label: "IG 連線", value: `${connectedInstagramChannels} 個帳號`, ok: connectedInstagramChannels > 0 },
@@ -148,13 +148,33 @@ export default async function DashboardPage({
       ok: !health.checks.redis.configured || health.checks.redis.ok,
     },
   ];
+  const primaryDashboardAction =
+    connectedInstagramChannels === 0
+      ? {
+          href: "/channels/connect",
+          label: "連接 IG",
+          icon: PlugZap,
+        }
+      : messages === 0 || simpleRelease
+        ? {
+            href: "/inbox",
+            label: "查看收件匣",
+            icon: Inbox,
+          }
+        : {
+            href: "/broadcasts",
+            label: "新增廣播",
+            icon: Megaphone,
+          };
+  const PrimaryDashboardActionIcon = primaryDashboardAction.icon;
+  const featureGatedToast = params.toast === "feature_gated" || params.alert === "feature_gated";
 
   return (
     <AdminShell title="首頁">
       <div className="space-y-6">
-        {params.alert === "feature_gated" ? (
-          <DismissibleNoticeToast title="此功能目前受控開通" tone="warning">
-            {`此功能${params.feature ? `（${gatedFeatureLabels[params.feature] || params.feature}）` : ""}在正式營運版中受控開通。若您是白名單測試用戶或想體驗完整版，請使用我們的 Staging 測試站台：`}
+        {featureGatedToast ? (
+          <DismissibleNoticeToast title="本功能在目前版本尚未開放" tone="warning">
+            {`本功能${params.feature ? `（${gatedFeatureLabels[params.feature] || params.feature}）` : ""}在目前版本尚未開放。若您是白名單測試用戶或想體驗完整版，請使用我們的 Staging 測試站台：`}
             <a
               href="https://staging.carry-digital-nomad.in.net"
               className="font-semibold text-[#0057b8] underline underline-offset-2"
@@ -171,21 +191,14 @@ export default async function DashboardPage({
                 <h2 className="mt-1 text-2xl font-semibold text-[var(--text-primary)]">今天需要注意的訊息與流程</h2>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Link href="/inbox" className="inline-flex h-10 items-center gap-2 rounded-md border border-[var(--border)] bg-white px-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--ip-surface-muted)]">
-                  <Inbox className="h-4 w-4" />
+                <Link href="/inbox" className="inline-flex h-10 items-center gap-2 rounded-md border border-[var(--border)] bg-white px-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2">
+                  <Inbox className="h-4 w-4" aria-hidden="true" />
                   查看收件匣
                 </Link>
-                {simpleRelease ? (
-                  <Link href="/channels/connect" className="inline-flex h-10 items-center gap-2 rounded-md bg-[var(--primary)] px-3 text-sm font-semibold text-[#063a3d] hover:bg-[var(--primary-hover)]">
-                    <PlugZap className="h-4 w-4" />
-                    連接 IG
-                  </Link>
-                ) : (
-                  <Link href="/broadcasts" className="inline-flex h-10 items-center gap-2 rounded-md bg-[var(--primary)] px-3 text-sm font-semibold text-[#063a3d] hover:bg-[var(--primary-hover)]">
-                    <Megaphone className="h-4 w-4" />
-                    新增廣播
-                  </Link>
-                )}
+                <Link href={primaryDashboardAction.href} className="inline-flex h-10 items-center gap-2 rounded-md bg-[var(--primary)] px-3 text-sm font-semibold text-[#063a3d] hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2">
+                  <PrimaryDashboardActionIcon className="h-4 w-4" aria-hidden="true" />
+                  {primaryDashboardAction.label}
+                </Link>
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -236,16 +249,16 @@ export default async function DashboardPage({
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
                   href="/channels/connect"
-                  className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--teal-dark)] hover:bg-[var(--primary-soft)]"
+                  className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--teal-dark)] hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                 >
-                  <PlugZap className="h-4 w-4" />
+                  <PlugZap className="h-4 w-4" aria-hidden="true" />
                   {connectedInstagramChannels > 0 ? "管理 IG 連線" : "連接 Instagram"}
                 </Link>
                 <Link
                   href="/inbox"
-                  className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--ip-surface-muted)]"
+                  className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                 >
-                  <Inbox className="h-4 w-4" />
+                  <Inbox className="h-4 w-4" aria-hidden="true" />
                   查看目前帳號的收件匣
                 </Link>
               </div>
@@ -277,15 +290,15 @@ export default async function DashboardPage({
                 <Link
                   key={step.title}
                   href={step.href}
-                  className="flex items-center justify-between rounded-md border border-[var(--border-soft)] bg-white px-3 py-2 text-sm hover:border-[var(--primary)] hover:bg-[var(--primary-soft)]"
+                  className="flex items-center justify-between rounded-md border border-[var(--border-soft)] bg-white px-3 py-2 text-sm hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                 >
                   <span className={step.done ? "text-[var(--text-muted)] line-through" : "text-[var(--text-primary)]"}>
                     {step.title}
                   </span>
                   {step.done ? (
-                    <CheckCircle2 className="h-4 w-4 text-[var(--success)]" />
+                    <CheckCircle2 className="h-4 w-4 text-[var(--success)]" aria-hidden="true" />
                   ) : (
-                    <ArrowRight className="h-4 w-4 text-[var(--text-muted)]" />
+                    <ArrowRight className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
                   )}
                 </Link>
               ))}
@@ -299,7 +312,7 @@ export default async function DashboardPage({
               <h3 className="text-lg font-semibold text-[var(--text-primary)]">快速建立自動化</h3>
               <p className="text-sm text-[var(--text-secondary)]">先把最常用的 IG 自動回覆流程做好。</p>
             </div>
-            <Link href="/automations" className="text-sm font-semibold text-[var(--teal-dark)] hover:text-[var(--primary-hover)]">
+            <Link href="/automations" className="rounded-md text-sm font-semibold text-[var(--teal-dark)] hover:text-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2">
               查看全部
             </Link>
           </div>
@@ -310,7 +323,7 @@ export default async function DashboardPage({
                 <Link
                   key={item.title}
                   href={item.href}
-                  className="ip-dashboard-card p-5 transition hover:-translate-y-0.5 hover:border-[var(--primary)]"
+                  className="ip-dashboard-card p-5 transition hover:-translate-y-0.5 hover:border-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                 >
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--primary-soft)]">
                     <Icon className="h-6 w-6 text-[var(--teal-dark)]" />
@@ -319,7 +332,7 @@ export default async function DashboardPage({
                   <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{item.description}</p>
                   <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--teal-dark)]">
                     {item.label}
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </p>
                 </Link>
               );
@@ -356,6 +369,15 @@ export default async function DashboardPage({
                     {recentMessagesEmptyState.label}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
+                  {!simpleRelease && connectedInstagramChannels > 0 ? (
+                    <Link
+                      href="/mock-tester"
+                      data-testid="dashboard-recent-messages-empty-secondary-cta"
+                      className="mt-3 inline-flex rounded-md text-sm font-semibold text-[var(--teal-dark)] hover:text-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                    >
+                      需要快速驗證時，改用測試工具
+                    </Link>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -370,7 +392,7 @@ export default async function DashboardPage({
                 <Link
                   key={automation.id}
                   href="/automations"
-                  className="block px-4 py-3 text-sm hover:bg-[var(--ip-surface-muted)]"
+                  className="block px-4 py-3 text-sm hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-inset"
                 >
                   <div className="flex items-center justify-between gap-4">
                     <span className="font-medium text-[var(--text-primary)]">{automation.name}</span>

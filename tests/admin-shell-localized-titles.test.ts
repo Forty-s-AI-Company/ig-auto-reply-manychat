@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 describe("admin shell localized titles", () => {
   it("keeps secondary admin surfaces localized in Traditional Chinese", () => {
     const tagsPage = readFileSync("src/app/tags/page.tsx", "utf8");
+    const tagsClient = readFileSync("src/components/TagsManagerClient.tsx", "utf8");
     const knowledgeBasePage = readFileSync("src/app/knowledge-base/page.tsx", "utf8");
     const aiSettingsPage = readFileSync("src/app/ai-settings/page.tsx", "utf8");
     const segmentsPage = readFileSync("src/app/segments/page.tsx", "utf8");
@@ -13,8 +14,12 @@ describe("admin shell localized titles", () => {
     const adminAffiliatesPage = readFileSync("src/app/admin/affiliates/page.tsx", "utf8");
 
     expect(tagsPage).toContain('AdminShell title="標籤管理"');
+    expect(tagsClient).toContain("重要客戶");
+    expect(tagsPage).not.toContain("new-tag");
     expect(tagsPage).not.toContain('AdminShell title="Tags"');
     expect(knowledgeBasePage).toContain('AdminShell title="知識庫"');
+    expect(knowledgeBasePage).toContain("營業時間怎麼查？");
+    expect(knowledgeBasePage).toContain("客服可以引用的正式回答內容");
     expect(knowledgeBasePage).not.toContain('AdminShell title="Knowledge Base"');
     expect(aiSettingsPage).toContain('AdminShell title="AI 設定"');
     expect(aiSettingsPage).not.toContain('AdminShell title="InboxPilot AI"');
@@ -29,8 +34,10 @@ describe("admin shell localized titles", () => {
     expect(adminPayoutBatchesPage).toContain('AdminShell title="分潤對帳批次"');
     expect(adminPayoutBatchesPage).not.toContain('AdminShell title="Payout Batches"');
     expect(adminPayoutBatchesPage).not.toContain('AdminShell title="提領批次"');
-    expect(adminAffiliatesPage).toContain('AdminShell title="聯盟夥伴管理"');
+    expect(adminAffiliatesPage).toContain('AdminShell title="受控聯盟審核"');
     expect(adminAffiliatesPage).not.toContain('AdminShell title="Admin Affiliates"');
+    expect(adminAffiliatesPage).not.toContain('AdminShell title="聯盟夥伴管理"');
+    expect(adminAffiliatesPage).not.toContain("分潤資格");
     expect(adminAffiliatesPage).not.toContain(">Approve<");
     expect(adminAffiliatesPage).not.toContain(">Reject<");
   });

@@ -20,19 +20,43 @@ describe("signup light theme", () => {
     expect(formSource).toContain('autoComplete="new-password"');
     expect(formSource).toContain('name="referralCode"');
     expect(formSource).toContain('data-testid="signup-referral-helper"');
+    expect(formSource).toContain('data-testid="signup-selected-plan"');
+    expect(formSource).toContain('data-testid="signup-back-to-pricing"');
+    expect(formSource).toContain("確認付款、推薦折抵與升級安排");
+    expect(formSource).not.toContain("PayUNI Sandbox");
     expect(formSource).toContain('role="alert"');
     expect(formSource).toContain('aria-live="polite"');
     expect(formSource).toContain("建立中…");
+    expect(formSource).toContain("無法連線到註冊服務，請稍後再試。");
+    expect(formSource).toContain("signup-submit-disabled-reason");
+    expect(formSource).toContain("請先輸入你的名稱。");
+    expect(formSource).toContain("密碼至少需要 8 個字元。");
+    expect(formSource).toContain('aria-describedby={signupDisabledReason ? "signup-submit-disabled-reason" : undefined}');
+    expect(formSource).toContain('href="/login"');
+    expect(formSource).toContain('data-testid="signup-back-to-pricing"');
+    expect(formSource).toContain("focus-visible:ring-[#006fe6]");
   });
 
   it("preserves referral attribution from signup links for email and Google signup", () => {
     expect(formSource).toContain('new URLSearchParams(window.location.search).get("ref")');
+    expect(formSource).toContain('new URLSearchParams(window.location.search).get("plan")');
     expect(formSource).toContain("useSyncExternalStore");
     expect(formSource).toContain("const visibleReferralCode = referralCodeInput ?? urlReferralCode");
     expect(formSource).toContain("const effectiveReferralCode = visibleReferralCode.trim()");
+    expect(formSource).toContain("const selectedPlanLabel = selectedPlan ? planLabels[selectedPlan] : \"\"");
     expect(formSource).toContain("referralCode: effectiveReferralCode || null");
     expect(formSource).toContain("encodeURIComponent(effectiveReferralCode)");
     expect(formSource).toContain("已從邀請連結帶入推薦碼");
     expect(formSource).toContain("折抵只能用於方案費，不可提現");
+  });
+
+  it("places referral helper copy directly under the referral code field", () => {
+    const referralInputIndex = formSource.indexOf('id="signup-referral-code"');
+    const helperIndex = formSource.indexOf('data-testid="signup-referral-helper"');
+    const nameInputIndex = formSource.indexOf('id="signup-name"');
+
+    expect(nameInputIndex).toBeGreaterThan(-1);
+    expect(referralInputIndex).toBeGreaterThan(nameInputIndex);
+    expect(helperIndex).toBeGreaterThan(referralInputIndex);
   });
 });

@@ -118,7 +118,7 @@ function providerLabel(provider: ProviderOption) {
 }
 
 const lightFieldClass = "w-full rounded-md border border-[#cfd4dc] bg-white px-3 py-2 text-[#111827] shadow-sm outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe] disabled:bg-[#eef0f2] disabled:text-[#667085]";
-const secondaryButtonClass = "rounded-md border border-[#cfd4dc] bg-white px-3 py-2 text-sm font-medium text-[#344054] hover:bg-[#f8fafc] disabled:border-[#d7dbe0] disabled:bg-[#f3f4f6] disabled:text-[#667085]";
+const secondaryButtonClass = "rounded-md border border-[#cfd4dc] bg-white px-3 py-2 text-sm font-medium text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:border-[#d7dbe0] disabled:bg-[#f3f4f6] disabled:text-[#667085]";
 
 function statusLabel(status?: string) {
   return statusLabels[status || ""] || status || "尚未測試";
@@ -142,6 +142,12 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
   const [savingKey, setSavingKey] = useState(false);
   const [testing, setTesting] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageTone, setMessageTone] = useState<"info" | "success" | "warning" | "danger">("info");
+
+  function showMessage(nextMessage: string, tone: "info" | "success" | "warning" | "danger" = "info") {
+    setMessageTone(tone);
+    setMessage(nextMessage);
+  }
 
   const activeProvider = useMemo(
     () => initialState.providers.find((item) => item.id === provider),
@@ -173,6 +179,13 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
   const isLocalCliProvider = activeProvider?.kind === "cli" && initialState.localCliEnabled;
   const canSaveSetting = Boolean(isApiProvider || isLocalCliProvider);
   const canTestModel = isApiProvider ? Boolean(activeCredential?.configured) : isLocalCliProvider;
+  const testModelDisabledReason = canTestModel ? "" : "請先加密儲存這個供應商的 API Key，才能測試模型。";
+  const saveSettingDisabledReason = canSaveSetting ? "" : "正式 SaaS 不會直接執行本機 CLI；請改用 API Key 連接。";
+  const refreshModelsDisabledReason = !canSaveSetting
+    ? saveSettingDisabledReason
+    : isApiProvider && !activeCredential?.configured
+      ? "請先加密儲存這個供應商的 API Key，再抓取最新模型清單。"
+      : "";
 
   async function loadModels(nextProvider: ProviderId, preferredModel?: string) {
     setLoadingModels(true);
@@ -188,7 +201,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
       const exists = nextModels.some((item: ModelOption) => item.id === targetModel);
       setModel(exists ? targetModel : nextModels[0]?.id || "auto");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "讀取模型清單失敗。");
+      showMessage(error instanceof Error ? error.message : "讀取模型清單失敗。", "danger");
     } finally {
       setLoadingModels(false);
     }
@@ -197,7 +210,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
   async function handleProviderChange(nextProvider: ProviderId) {
     const nextMeta = initialState.providers.find((item) => item.id === nextProvider);
     if (nextMeta?.kind === "cli" && !initialState.localCliEnabled) {
-      setMessage("Codex / Antigravity 需要透過下方連接方式啟用，正式 SaaS 請改用 API Key 連接。");
+      showMessage("Codex / Antigravity 需要透過下方連接方式啟用，正式 SaaS 請改用 API Key 連接。", "warning");
       return;
     }
 
@@ -210,16 +223,16 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
     setProvider(nextProvider);
     setApiKey("");
     await loadModels(nextProvider, preferredModel);
-    setMessage("已切換到建議供應商。請填入這個帳號自己的 API Key，儲存後即可測試模型。");
+    showMessage("已切換到建議供應商。請填入這個帳號自己的 API Key，儲存後即可測試模型。", "info");
   }
 
   async function refreshModels() {
     if (!canSaveSetting) {
-      setMessage("正式 SaaS 不會直接執行本機 CLI；請使用下方連接方式改用 API Key。");
+      showMessage("正式 SaaS 不會直接執行本機 CLI；請使用下方連接方式改用 API Key。", "warning");
       return;
     }
     if (isApiProvider && !activeCredential?.configured) {
-      setMessage("請先加密儲存這個供應商的 API Key，再抓取最新模型清單。");
+      showMessage("請先加密儲存這個供應商的 API Key，再抓取最新模型清單。", "warning");
       return;
     }
     setRefreshingModels(true);
@@ -233,9 +246,9 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "更新模型清單失敗。");
       setModels(Array.isArray(data.models) ? data.models : []);
-      setMessage(`已更新 ${activeProvider?.label || provider} 模型清單，共 ${data.count || 0} 筆。`);
+      showMessage(`已更新 ${activeProvider?.label || provider} 模型清單，共 ${data.count || 0} 筆。`, "success");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "更新模型清單失敗。");
+      showMessage(error instanceof Error ? error.message : "更新模型清單失敗。", "danger");
     } finally {
       setRefreshingModels(false);
     }
@@ -243,7 +256,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
 
   async function saveSetting() {
     if (!canSaveSetting) {
-      setMessage("正式 SaaS 只能儲存 API 型 AI 供應商；CLI 請使用下方連接方式。");
+      showMessage("正式 SaaS 只能儲存 API 型 AI 供應商；CLI 請使用下方連接方式。", "warning");
       return;
     }
     setSaving(true);
@@ -261,9 +274,9 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "儲存 AI 設定失敗。");
-      setMessage("AI 設定已儲存。");
+      showMessage("AI 設定已儲存。", "success");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "儲存 AI 設定失敗。");
+      showMessage(error instanceof Error ? error.message : "儲存 AI 設定失敗。", "danger");
     } finally {
       setSaving(false);
     }
@@ -271,7 +284,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
 
   async function saveApiKey() {
     if (!isApiProvider) {
-      setMessage("CLI 模式不接受 API Key 儲存，請改用 ChatGPT / Gemini / DeepSeek / XAI。");
+      showMessage("CLI 模式不接受 API Key 儲存，請改用 ChatGPT / Gemini / DeepSeek / XAI。", "warning");
       return;
     }
     setSavingKey(true);
@@ -286,10 +299,10 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
       if (!response.ok) throw new Error(data.error || "儲存 API Key 失敗。");
       setCredentials(data.credentials);
       setApiKey("");
-      setMessage(apiKey.trim() ? "API Key 已加密儲存。" : "已清除這個供應商的 API Key。");
+      showMessage(apiKey.trim() ? "API Key 已加密儲存。" : "已清除這個供應商的 API Key。", "success");
       await loadModels(provider, model);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "儲存 API Key 失敗。");
+      showMessage(error instanceof Error ? error.message : "儲存 API Key 失敗。", "danger");
     } finally {
       setSavingKey(false);
     }
@@ -311,11 +324,11 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "模型測試失敗。");
-      setMessage(`模型測試通過：${String(data.reply || "").slice(0, 80)}`);
+      showMessage(`模型測試通過：${String(data.reply || "").slice(0, 80)}`, "success");
       const settings = await fetch("/api/ai-settings");
       if (settings.ok) setCredentials((await settings.json()).credentials);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "模型測試失敗。");
+      showMessage(error instanceof Error ? error.message : "模型測試失敗。", "danger");
     } finally {
       setTesting(false);
     }
@@ -338,29 +351,50 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
             type="button"
             disabled={testing || loadingModels || !canTestModel}
             onClick={testModel}
-            title={canTestModel ? "測試目前模型" : "請先加密儲存這個供應商的 API Key"}
-            className="flex items-center gap-2 rounded-md border border-[#00b8d9] bg-white px-4 py-2 text-sm font-medium text-[#006d85] hover:bg-[#ecfeff] disabled:border-[#d7dbe0] disabled:bg-[#f3f4f6] disabled:text-[#667085]"
+            title={testModelDisabledReason || "測試目前模型"}
+            aria-describedby={testModelDisabledReason ? "ai-test-model-disabled-reason" : undefined}
+            className="flex items-center gap-2 rounded-md border border-[#00b8d9] bg-white px-4 py-2 text-sm font-medium text-[#006d85] hover:bg-[#ecfeff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:border-[#d7dbe0] disabled:bg-[#f3f4f6] disabled:text-[#667085]"
           >
-            <TestTube2 className="h-4 w-4" />
+            <TestTube2 className="h-4 w-4" aria-hidden="true" />
             {testing ? "測試中…" : "測試模型"}
           </button>
           <button
             type="button"
             disabled={saving || loadingModels || !canSaveSetting}
             onClick={saveSetting}
-            className="flex items-center gap-2 rounded-md bg-[#00b8d9] px-4 py-2 text-sm font-medium text-[#111827] hover:bg-[#0098b8] disabled:bg-[#d7dbe0] disabled:text-[#667085]"
+            aria-describedby={saveSettingDisabledReason ? "ai-save-setting-disabled-reason" : undefined}
+            className="flex items-center gap-2 rounded-md bg-[#00b8d9] px-4 py-2 text-sm font-medium text-[#111827] hover:bg-[#0098b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:bg-[#d7dbe0] disabled:text-[#667085]"
           >
-            <Save className="h-4 w-4" />
+            <Save className="h-4 w-4" aria-hidden="true" />
             {saving ? "儲存中…" : "儲存設定"}
           </button>
         </div>
+        {testModelDisabledReason || saveSettingDisabledReason ? (
+          <div className="basis-full space-y-1 text-xs leading-5 text-[#667085] sm:text-right">
+            {testModelDisabledReason ? <p id="ai-test-model-disabled-reason">{testModelDisabledReason}</p> : null}
+            {saveSettingDisabledReason ? <p id="ai-save-setting-disabled-reason">{saveSettingDisabledReason}</p> : null}
+          </div>
+        ) : null}
       </div>
 
       {message ? (
-        <DismissibleNoticeToast key={message} title="AI 設定提醒" tone="info">
+        <DismissibleNoticeToast key={message} title="AI 設定提醒" tone={messageTone}>
           {message}
         </DismissibleNoticeToast>
       ) : null}
+
+      <div className="rounded-lg border border-[#d7dbe0] bg-[#f8fafc] p-4 text-sm text-[#344054]" data-testid="ai-current-model-info">
+        <p className="font-medium text-[#111827]">目前模型資訊</p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <p>供應商：{activeProvider?.label || provider}</p>
+          <p>模型：{model}</p>
+          <p>智慧程度：{activeModel ? intelligenceLabels[activeModel.intelligenceTier] : "-"}</p>
+          <p>速度：{activeModel ? speedLabels[activeModel.speedTier] : "-"}</p>
+          <p>Reasoning：{activeModel?.supportsReasoning ? "支援" : "不支援 / 未知"}</p>
+          <p>Thinking：{activeModel?.supportsThinking ? "支援" : "不支援 / 未知"}</p>
+        </div>
+        {activeModel?.description ? <p className="mt-3 text-xs text-[#667085]">{activeModel.description}</p> : null}
+      </div>
 
       <ManualActionNotice title="SaaS 連接方式：API Key" tone="cyan" stackIndex={message ? 1 : 0}>
         <p>
@@ -394,9 +428,11 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
                   type="button"
                   disabled={loadingModels || refreshingModels || !canSaveSetting || (isApiProvider && !activeCredential?.configured)}
                   onClick={refreshModels}
-                  className="inline-flex items-center gap-1 rounded px-1 text-xs font-medium text-[#007f99] hover:text-[#005f73] disabled:text-[#667085]"
+                  title={refreshModelsDisabledReason || "抓取最新模型清單"}
+                  aria-describedby={refreshModelsDisabledReason ? "ai-refresh-models-disabled-reason" : undefined}
+                  className="inline-flex items-center gap-1 rounded px-1 text-xs font-medium text-[#007f99] hover:text-[#005f73] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:text-[#667085]"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" />
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   抓取最新
                 </button>
               </span>
@@ -412,6 +448,11 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
                   </option>
                 ))}
               </select>
+              {refreshModelsDisabledReason ? (
+                <p id="ai-refresh-models-disabled-reason" className="mt-1 text-xs leading-5 text-[#667085]">
+                  {refreshModelsDisabledReason}
+                </p>
+              ) : null}
             </label>
           </div>
 
@@ -455,7 +496,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
           {isApiProvider ? (
             <div className="rounded-lg border border-[#d7dbe0] bg-[#f8fafc] p-4">
               <div className="mb-3 flex items-center gap-2 text-sm font-medium text-[#111827]">
-                <ShieldCheck className="h-4 w-4 text-[#12b76a]" />
+                <ShieldCheck className="h-4 w-4 text-[#12b76a]" aria-hidden="true" />
                 API Key
               </div>
               <div className="grid gap-3 md:grid-cols-[1fr_140px]">
@@ -482,7 +523,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
           ) : (
             <div className="rounded-lg border border-[#bae6fd] bg-[#ecfeff] p-4 text-sm text-[#344054]">
               <div className="mb-2 flex items-center gap-2 font-medium text-[#111827]">
-                <Terminal className="h-4 w-4 text-[#007f99]" />
+                <Terminal className="h-4 w-4 text-[#007f99]" aria-hidden="true" />
                 本機 CLI 橋接已開放
               </div>
               <p className="leading-6">
@@ -491,25 +532,12 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
             </div>
           )}
 
-          <div className="rounded-lg border border-[#d7dbe0] bg-[#f8fafc] p-4 text-sm text-[#344054]">
-            <p className="font-medium text-[#111827]">目前模型資訊</p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <p>供應商：{activeProvider?.label || provider}</p>
-              <p>模型：{model}</p>
-              <p>智慧程度：{activeModel ? intelligenceLabels[activeModel.intelligenceTier] : "-"}</p>
-              <p>速度：{activeModel ? speedLabels[activeModel.speedTier] : "-"}</p>
-              <p>Reasoning：{activeModel?.supportsReasoning ? "支援" : "不支援 / 未知"}</p>
-              <p>Thinking：{activeModel?.supportsThinking ? "支援" : "不支援 / 未知"}</p>
-            </div>
-            {activeModel?.description ? <p className="mt-3 text-xs text-[#667085]">{activeModel.description}</p> : null}
-          </div>
-
           {initialState.localCliEnabled ? <div className="grid gap-3 xl:grid-cols-2">
             {cliConnectionCards.map((card) => (
               <article key={card.id} className="rounded-lg border border-[#bae6fd] bg-[#ecfeff] p-4 text-sm text-[#344054]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Cable className="h-4 w-4 text-[#007f99]" />
+                    <Cable className="h-4 w-4 text-[#007f99]" aria-hidden="true" />
                     <h3 className="font-semibold text-[#111827]">{card.title}</h3>
                   </div>
                   <span className="rounded-full border border-[#67e8f9] bg-white px-2 py-0.5 text-[11px] text-[#006d85]">{card.badge}</span>
@@ -518,10 +546,10 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
                 <button
                   type="button"
                   onClick={() => void applyConnectionPreset(card.provider, card.preferredModel)}
-                  className="mt-4 inline-flex items-center gap-2 rounded-md bg-[#00b8d9] px-3 py-2 text-xs font-semibold text-[#111827] hover:bg-[#0098b8]"
+                  className="mt-4 inline-flex items-center gap-2 rounded-md bg-[#00b8d9] px-3 py-2 text-xs font-semibold text-[#111827] hover:bg-[#0098b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                 >
                   {card.button}
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
                 <div className="mt-4 rounded-md border border-[#d7dbe0] bg-white p-3">
                   <p className="flex items-center gap-2 text-xs font-medium text-[#344054]">
@@ -554,7 +582,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
                     </span>
                   </div>
                   <p className={`mt-1 flex items-center gap-1 text-xs ${passed ? "text-[#039855]" : "text-[#667085]"}`}>
-                    {passed ? <CheckCircle2 className="h-3.5 w-3.5" /> : null}
+                    {passed ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : null}
                     測試：{statusLabel(credential?.testStatus)}
                     {credential?.testedModel ? ` · ${credential.testedModel}` : ""}
                   </p>
@@ -564,7 +592,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
           </div>
           <div className="mt-4 rounded-md border border-[#d7dbe0] bg-[#f8fafc] p-3">
             <p className="flex items-center gap-2 text-xs font-medium text-[#344054]">
-              <KeyRound className="h-3.5 w-3.5 text-[#007f99]" />
+              <KeyRound className="h-3.5 w-3.5 text-[#007f99]" aria-hidden="true" />
               連接原則
             </p>
             <p className="mt-2 text-xs leading-5 text-[#667085]">

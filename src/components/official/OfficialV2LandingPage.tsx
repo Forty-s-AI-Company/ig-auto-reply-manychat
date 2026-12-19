@@ -23,7 +23,6 @@ import {
   Zap,
 } from "lucide-react";
 import {
-  siFacebook,
   siInstagram,
   siMeta,
 } from "simple-icons";
@@ -166,7 +165,7 @@ const copy = {
       old: "舊版官網",
       legal: "法律與政策",
       resources: "資源",
-      copyright: "© 2026 InboxPilot. All rights reserved.",
+      copyright: "© 2026 InboxPilot · 羅仕林個人開發與營運。",
     },
   },
   en: {
@@ -298,7 +297,7 @@ const copy = {
       old: "Old official site",
       legal: "Legal",
       resources: "Resources",
-      copyright: "© 2026 InboxPilot. All rights reserved.",
+      copyright: "© 2026 InboxPilot. Operated by Luo Shih Lin.",
     },
   },
 } as const;
@@ -306,13 +305,11 @@ const copy = {
 const channels = [
   { label: "Instagram", icon: siInstagram, color: "#e4405f" },
   { label: "Meta", icon: siMeta, color: "#0467df" },
-  { label: "Messenger", icon: siFacebook, color: "#0866ff" },
 ];
 
 const integrations = [
   { label: "Instagram", icon: siInstagram, color: "#e4405f" },
   { label: "Meta", icon: siMeta, color: "#0467df" },
-  { label: "Messenger", icon: siFacebook, color: "#0866ff" },
 ];
 
 const featureIcons: IconComponent[] = [MessageCircle, Workflow, Inbox, Bot, ShieldCheck, Globe2];
@@ -645,8 +642,8 @@ function IntegrationWall({ locale }: { locale: Locale }) {
           </h2>
           <p className="mt-5 text-lg leading-8 text-[#4b4f4a]">
             {locale === "zh"
-              ? "官網只展示與 IG 留言、Meta OAuth、Webhook 和 Messenger 權限相關的連線，不再放無關的工具牆。"
-              : "The page only shows connections related to IG comments, Meta OAuth, webhooks, and Messenger permissions."}
+              ? "官網只展示與 IG 留言、Meta OAuth 和 Webhook 相關的連線，不再放無關的工具牆。"
+              : "The page only shows connections related to IG comments, Meta OAuth, and webhooks."}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -941,6 +938,9 @@ export function OfficialV2LandingPage() {
             </Link>
             <p className="mt-4 max-w-md leading-8 text-white/70">{t.footer.tagline}</p>
             <p className="mt-6 text-sm text-white/45">{t.footer.copyright}</p>
+            <p className="mt-2 text-sm text-white/45">InboxPilot is a software product operated by Luo Shih Lin.</p>
+            <p className="mt-2 text-sm text-white/45">Contact: zeroyuanbrothers@gmail.com</p>
+            <p className="mt-1 text-sm text-white/45">Website: https://inboxpilot.carry-digital-nomad.in.net/</p>
           </div>
           <div>
             <p className="font-black text-[#ffde45]">{t.footer.resources}</p>

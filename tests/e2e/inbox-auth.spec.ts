@@ -93,6 +93,19 @@ test.describe("inbox authenticated smoke", () => {
     }
     await expect(page.getByTestId("inbox-contact-avatar")).toBeVisible();
     await expect(page.getByTestId("inbox-contact-avatar")).not.toContainText("🤖");
+    if (isMobileProject) {
+      await page.getByTestId("inbox-pane-detail").click();
+      await expect(page.getByTestId("inbox-composer-textarea")).toBeVisible();
+    }
+    await page.getByTestId("inbox-composer-textarea").fill("");
+    await expect(page.getByTestId("inbox-send-message")).toBeDisabled();
+    await expect(page.getByTestId("inbox-send-message")).toHaveAttribute("title", "請先輸入要送出的回覆內容。");
+    await expect(page.getByTestId("inbox-send-message")).toHaveAttribute("aria-describedby", "inbox-composer-disabled-reason");
+    await expect(page.getByTestId("inbox-composer-disabled-reason")).toContainText("請先輸入要送出的回覆內容。");
+    if (isMobileProject) {
+      await page.getByTestId("inbox-pane-contact").click();
+      await expect(page.getByRole("heading", { name: "自動化" })).toBeVisible();
+    }
     await expect(page.getByTestId("inbox-automation-pause-disabled")).toBeDisabled();
     await expect(page.locator('section:has-text("自動化")')).toContainText("自動化暫停需要先完成流程級控制與稽核設計");
     await expect(page.getByTestId("inbox-quick-hot-tag")).not.toContainText("🔥");
@@ -104,7 +117,7 @@ test.describe("inbox authenticated smoke", () => {
     await expect(page.getByTestId("inbox-create-field-button")).toHaveAttribute("title", "請先輸入欄位名稱。");
     await expect(page.getByTestId("inbox-create-field-disabled-reason")).toContainText("請先輸入欄位名稱");
     await page.getByTestId("inbox-apply-tag-select").selectOption({ label: "e2e-vip" });
-    await expect(page.getByTestId("inbox-notice")).toContainText("標籤已加入聯絡人");
+    await expect(page.getByTestId("inbox-contact-tag-e2e-vip")).toBeVisible();
     if (isMobileProject) {
       await page.getByTestId("inbox-pane-detail").click();
       await expect(page.getByTestId("inbox-composer-textarea")).toBeVisible();
@@ -127,6 +140,11 @@ test.describe("inbox authenticated smoke", () => {
 
     await page.getByTestId("inbox-reminder-toggle").click();
     await expect(page.getByTestId("inbox-reminder-custom-disabled")).toContainText("受控開通");
+    await expect(page.getByTestId("inbox-reminder-custom-disabled")).toHaveAttribute(
+      "aria-describedby",
+      "inbox-reminder-custom-disabled-reason",
+    );
+    await expect(page.getByTestId("inbox-reminder-menu")).toContainText("自訂提醒需完成時區、排程與通知稽核");
     await expect(page.getByTestId("inbox-reminder-custom-disabled")).toHaveAttribute("title", /受控開通/);
     await page.getByTestId("inbox-reminder-custom-disabled").click();
     await expect(page.getByTestId("inbox-reminder-menu")).toBeHidden();
@@ -184,8 +202,10 @@ test.describe("inbox authenticated smoke", () => {
       await expect(page.getByTestId("inbox-contact-actions-menu")).toBeVisible();
       await expect(page.getByTestId("inbox-contact-actions-menu")).toContainText("開啟聯絡人詳情");
       await expect(page.getByTestId("inbox-contact-export-disabled")).toBeDisabled();
+      await expect(page.getByTestId("inbox-contact-export-disabled")).toHaveAttribute("aria-describedby", "inbox-contact-export-disabled-reason");
       await expect(page.getByTestId("inbox-contact-actions-menu")).toContainText("匯出目前先停用");
       await expect(page.getByTestId("inbox-contact-block-disabled")).toBeDisabled();
+      await expect(page.getByTestId("inbox-contact-block-disabled")).toHaveAttribute("aria-describedby", "inbox-contact-block-disabled-reason");
       await expect(page.getByTestId("inbox-contact-actions-menu")).toContainText("封鎖 / 解除訂閱目前先停用");
     }
 
@@ -211,14 +231,21 @@ test.describe("inbox authenticated smoke", () => {
     await expect(page.getByTestId("inbox-notice")).not.toContainText("尚未開放");
 
     await expect(page.getByTestId("inbox-video-call-button")).toBeDisabled();
+    await expect(page.getByTestId("inbox-video-call-button")).toHaveAttribute("aria-describedby", "inbox-header-disabled-hint");
     await expect(page.getByTestId("inbox-more-actions-button")).toBeDisabled();
+    await expect(page.getByTestId("inbox-more-actions-button")).toHaveAttribute("aria-describedby", "inbox-header-disabled-hint");
     await expect(page.getByTestId("inbox-header-disabled-hint")).toContainText("視訊通話與更多對話操作目前先停用");
     await expect(page.getByTestId("inbox-header-disabled-hint")).toContainText("文字回覆、內部備註、指派、標籤與提醒");
     await expect(page.getByTestId("inbox-automation-pause-disabled")).toBeDisabled();
+    await expect(page.getByTestId("inbox-automation-pause-disabled")).toHaveAttribute("aria-describedby", "inbox-automation-pause-disabled-reason");
     await expect(page.getByTestId("inbox-automation-pause-disabled")).toHaveAttribute("title", /受控開通/);
     await expect(page.getByTestId("inbox-automation-pause-disabled")).not.toHaveAttribute("title", /尚未開放/);
 
     await page.getByRole("button", { name: "備註", exact: true }).click();
+    await page.getByTestId("inbox-composer-textarea").fill("");
+    await expect(page.getByTestId("inbox-send-message")).toBeDisabled();
+    await expect(page.getByTestId("inbox-send-message")).toHaveAttribute("title", "請先輸入內部備註內容。");
+    await expect(page.getByTestId("inbox-composer-disabled-reason")).toContainText("請先輸入內部備註內容。");
     await page.getByTestId("inbox-composer-textarea").fill(`E2E internal note ${Date.now()}`);
     await page.getByTestId("inbox-send-message").click();
     await expect(page.getByTestId("inbox-notice")).toContainText("內部備註已儲存");

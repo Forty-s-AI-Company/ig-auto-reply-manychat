@@ -1,3 +1,51 @@
+# 2026-07-03 - Instagram media error classification
+
+Scope:
+
+- Extracted Instagram media fetch error mapping into a pure helper.
+- Mapped unsupported / permission failures to safe reviewer-facing guidance without provider trace details.
+
+Security decision:
+
+- Media picker failures no longer rely on generic raw-message matching in the route.
+- The change is limited to response classification and does not change Graph API fields, stored tokens, tenant scope, or OAuth behavior.
+
+Residual risk:
+
+- Reviewer-safe media proof still requires a connected IG asset with appropriate Meta permissions.
+
+# 2026-07-03 - Instagram token refresh error redaction
+
+Scope:
+
+- Sanitized `POST /api/instagram/token/refresh` error responses by reusing the shared channel-action safe error mapper.
+- Added focused coverage that the route no longer echoes raw provider errors.
+
+Security decision:
+
+- Operator-facing token refresh failures now avoid raw access-token wording, provider internals, and trace identifiers.
+- The change is limited to response wording; it does not change token storage, OAuth flow, selected-channel scope, or cron refresh behavior.
+
+Residual risk:
+
+- Protected cron refresh summaries should still be reviewed before any operator report or screenshot is shared externally.
+
+# 2026-07-03 - Instagram comment sync error redaction
+
+Scope:
+
+- Sanitized `POST /api/instagram/comments/sync` error responses so raw Meta Graph messages and `fbtrace_id` values are not echoed to authenticated operators.
+- Added focused coverage for unsupported request and expired-token messages.
+
+Security decision:
+
+- API responses now expose user-actionable Chinese guidance instead of provider internals.
+- The change is limited to response wording; it does not change token storage, OAuth, webhook processing, automation execution, or tenant scope.
+
+Residual risk:
+
+- Real comment-trigger evidence still depends on Meta permission approval and reviewer-safe Instagram test assets.
+
 # 2026-07-02 - Admin invoice refund operator UI
 
 Scope:
@@ -1410,3 +1458,21 @@ Security properties:
 Residual risk:
 
 - These flows still perform hard deletes or irreversible state changes where the backend already did so before this UX pass. If undo is required, design soft-delete / restore / audit-log semantics in a separate schema-aware task.
+
+## 2026-07-03 - Instagram API error surface redaction check
+
+Scope:
+
+- Reviewed browser-facing Instagram media, comments sync, and token refresh error handling.
+- Confirmed existing route-level mappers return user-readable Chinese guidance instead of raw Meta Graph messages.
+- Re-ran focused tests for media, comments, token refresh, and channel action feedback redaction.
+
+Security properties:
+
+- `fbtrace_id`, raw `Unsupported request`, and raw `access token` provider strings are not returned by the tested user-facing error helpers.
+- No token, secret, callback code, production database value, or Meta Dashboard value was printed or modified.
+- No production DB access, migration, `db push`, Production deployment, or Meta App Review submission was performed.
+
+Residual risk:
+
+- This is a source-level and unit-level redaction check, not a staging Meta Graph live run. Final reviewer evidence still needs staging-safe Instagram assets and manual pre-submission verification.

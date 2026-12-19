@@ -1,3 +1,102 @@
+# 2026-07-03 - PayUNI redirect fallback localization
+
+- [x] PayUNI auto-submit fallback HTML now uses `zh-Hant` and Traditional Chinese title/button copy.
+- [x] Regression coverage prevents the redirect fallback from drifting back to English wording.
+- [ ] PayUNI production remains a manual launch gate; this does not switch gateway mode or trigger live charges.
+
+Billing launch implication:
+
+- Users who briefly see the payment redirect fallback now get a localized handoff to PayUNI.
+- No production DB action, production deployment, migration / db push, PayUNI production switch, Meta App Review action, push, or PR action was performed.
+
+# 2026-07-03 - Financial surfaces CTA and localization polish
+
+- [x] Billing now links directly to `推薦活動` and `折抵金錢包` from the referral-credit guidance block.
+- [x] Billing add-on labels are localized to Traditional Chinese instead of leaving English package names in the public pricing surface.
+- [x] Wallet empty state now points users toward the real next actions instead of leaving a dead-end ledger view.
+- [x] Referrals now points users back to Billing when they need to verify pending / available credit timing.
+- [x] Focused source tests and local Playwright smoke confirm the Billing / Referrals / Wallet / Affiliate path still matches the referral-credit-first direction.
+- [ ] Cash payout remains gated until legal, tax, anti-fraud, payout profile, refund / clawback, and provider reconciliation are approved.
+
+Billing launch implication:
+
+- The non-cash referral-credit product direction is easier to understand from the first paid-experience path.
+- No production DB action, production deployment, migration / db push, PayUNI production switch, Meta App Review action, push, or PR action was performed.
+
+# 2026-07-03 - Referral affiliate backend error wording cleanup
+
+- [x] Referral tracking boundary copy now says controlled payment instead of cash withdrawal.
+- [x] Affiliate public copy avoids promising that cash commission will reopen.
+- [x] Affiliate / payout service errors now use controlled affiliate payment and internal review balance wording.
+- [x] Regression tests guard against old cash-withdrawal service strings returning.
+- [ ] Cash payout remains gated until legal, tax, anti-fraud, payout profile, refund / clawback, and provider reconciliation are approved.
+
+Billing launch implication:
+
+- API-propagated errors and public copy are less likely to imply self-service cash payout is already available.
+- No production DB action, production deployment, migration / db push, PayUNI production switch, Meta App Review action, push, or PR action was performed.
+
+# 2026-07-03 - Admin affiliate controlled-review wording
+
+- [x] Admin affiliate review now uses 受控聯盟審核 instead of a generic partner-management surface.
+- [x] Operator-facing copy now describes controlled cooperation and payment-review state, not public cash payout readiness.
+- [x] Auth smoke expectations were updated so the affiliate page stays aligned with the new controlled-payment wording.
+- [ ] Cash payout remains gated until legal, tax, anti-fraud, payout profile, refund / clawback, and provider reconciliation are approved.
+
+Billing launch implication:
+
+- Internal admin surfaces are less likely to drift away from the referral-credit-first public product direction.
+- No production DB action, production deployment, migration / db push, PayUNI production switch, Meta App Review action, push, or PR action was performed.
+
+# 2026-07-03 - Affiliate public cash wording de-emphasis
+
+- [x] /affiliate now avoids cash-first CTA wording and presents the disabled action as a controlled affiliate future capability.
+- [x] The controlled status card now says 受控聯盟付款狀態 instead of 受控現金流程狀態.
+- [x] The public table copy now uses 內部計算紀錄 / 內部計算金額 so it does not read like an open cash-payout ledger.
+- [x] Regression tests guard against the old cash-first public CTA wording returning.
+- [ ] Cash payout remains gated until legal, tax, anti-fraud, payout profile, refund / clawback, and provider reconciliation are approved.
+
+Billing launch implication:
+
+- Referral credit v1 remains the launch-safe product direction, while controlled affiliate payment remains internal / future.
+- No production DB action, production deployment, migration / db push, PayUNI production switch, Meta App Review action, push, or PR action was performed.
+
+# 2026-07-02 - Referral credit rule docs v1 alignment
+
+- [x] Referral / affiliate rule docs now match referral credit v1: non-cash, 7-day refund observation, 30-day usage window, and clawback / debit handling.
+- [x] Affiliate cash payout docs are explicitly internal / controlled future operations.
+- [x] Billing plan docs no longer promise public cash commission on add-ons.
+- [x] Doc regression coverage guards against outdated 180-day credit and cash-first rules.
+
+Billing launch implication:
+
+- Product, billing, and QA docs now point future work toward referral credits instead of reopening cash payout by accident.
+- No production DB action, production deployment, migration / db push, PayUNI production switch, or Meta App Review action was performed.
+
+# 2026-07-02 - Affiliate payout blocker copy hardening
+
+- [x] Affiliate payout blocker reasons now avoid user-facing withdrawable-commission wording.
+- [x] Blockers now describe controlled internal review / operations readiness instead of self-service cash payout.
+- [x] Source regression coverage guards the service copy path.
+- [ ] Cash payout remains gated until legal, tax, anti-fraud, payout profile, refund / clawback, and provider reconciliation are approved.
+
+Billing launch implication:
+
+- Future changes to the affiliate gate are less likely to accidentally expose cash payout wording.
+- No production DB action, production deployment, migration / db push, PayUNI production switch, or Meta App Review action was performed.
+
+# 2026-07-02 - Affiliate public title credit-first wording
+
+- [x] /affiliate now presents as 推薦折抵與受控聯盟, not a cash-first 聯盟分潤 page.
+- [x] Public copy keeps referral credit v1 as the launch-safe direction and frames cash payout as controlled future operations.
+- [x] Route smoke expectations were updated so the old heading does not quietly return.
+- [ ] Cash payout remains gated until legal, tax, anti-fraud, payout profile, refund / clawback, and provider reconciliation are approved.
+
+Billing launch implication:
+
+- Users should be less likely to assume self-service cash payout is open during the referral-credit launch phase.
+- No production DB action, production deployment, migration / db push, PayUNI production switch, or Meta App Review action was performed.
+
 # Billing / Affiliate Readiness
 
 # 2026-07-02 - Financial surfaces mobile and cash-payout wording QA
@@ -331,7 +430,7 @@ Billing launch implication:
 - referral code / attribution / first payment credit 有基本實作
 - anti-fraud、self-referral、防重複歸因規則還不夠完整
 
-## 聯盟分潤完成度
+## 受控聯盟付款完成度
 
 檔案：
 
@@ -407,3 +506,57 @@ Billing launch implication:
 - `[x]` Public Signup now preserves referral attribution from invitation links for both email signup and Google signup.
 - `[x]` The public path now states referral credits are not cash-out, wait through refund observation, expire after 30 days, and may reduce a bill to 0.
 - `[ ]` PayUNI production remains Hold until merchant approval, controlled production enablement, first low-value live smoke, callback/idempotency evidence, and refund/settlement owner sign-off.
+
+# 2026-07-03 - Billing custom-plan disabled UX polish
+
+- `[x]` Custom-sales / Agency checkout remains disabled for self-serve purchase, but now explains the reason visibly instead of only through a hover title.
+- `[x]` The explanation is connected to the disabled CTA with `aria-describedby` for mobile and assistive-tech users.
+- `[x]` Affiliate controlled-payment CTA now says it is informational only and does not submit a payment request.
+- `[ ]` PayUNI production remains Hold; this change only improves local product UX and does not enable production checkout.
+
+# 2026-07-03 - Controlled affiliate lane guidance
+
+- `[x]` Affiliate now shows an explicit “目前正式可用主線” block that routes users back to `推薦活動 / 折抵金錢包 / 方案與用量`.
+- `[x]` Wallet now keeps those next-step CTAs visible even when ledger entries already exist, instead of only exposing them in the empty state.
+- `[x]` Authenticated desktop/mobile smoke now checks these controlled-lane CTAs so the financial surfaces are less likely to regress into dead-end pages.
+- `[ ]` PayUNI production remains Hold; this only clarifies the current product path and does not enable cash payout or production checkout.
+
+# 2026-07-03 - Billing checkout CTA focus polish
+
+- `[x]` Billing self-serve checkout buttons now have keyboard-visible focus treatment in addition to existing Sandbox / controlled production copy.
+- `[x]` Custom plan and PayUNI-disabled states still use visible reason text plus `aria-describedby`; no checkout, credit, refund, or payout logic changed.
+- `[x]` Focused billing source test and authenticated desktop/mobile billing smoke passed locally.
+- `[ ]` PayUNI production remains Hold; this does not switch gateway, enable production checkout, or affect production DB.
+
+# 2026-07-03 - Referrals / Wallet / Affiliate next-step CTA focus polish
+
+- `[x]` Referrals, Wallet, and Affiliate next-step CTAs now have keyboard-visible focus treatment.
+- `[x]` Authenticated desktop/mobile smoke still verifies Referrals, Affiliate controlled opening, and Wallet lifecycle guidance.
+- `[x]` Cash payout remains controlled; this only improves navigation back to referral credits, wallet, and billing.
+- `[ ]` PayUNI production and cash payout remain Hold.
+
+# 2026-07-03 - Admin financial destructive action confirmation
+
+- `[x]` Admin payout approve / reject actions now require a confirmation dialog instead of direct single-click form submission.
+- `[x]` The dialog states that approval only enters internal reconciliation and does not trigger bank transfer, PayUNI payment, or cash payout.
+- `[x]` Focused source test covers the controlled dialog, `aria-modal`, and no native `window.confirm`.
+- `[ ]` Public referral credits remain the active sales path; cash payout stays a controlled future operation.
+
+# 2026-07-03 - Admin payout CSV export confirmation
+
+- `[x]` Admin payout batch CSV export now requires an in-app confirmation dialog before download.
+- `[x]` The dialog shows batch ID, item count, and total amount, and reminds operators that the CSV is internal reconciliation data only.
+- `[x]` The export UX explicitly states it does not trigger bank transfer, PayUNI payment, or cash payout.
+- `[ ]` Public referral credits remain the active sales path; cash payout and production PayUNI remain Hold.
+
+# 2026-07-03 - Billing referral credit CTA focus polish
+
+- `[x]` Billing referral-credit CTAs now have keyboard-visible focus treatment aligned with Wallet and Referrals.
+- `[x]` The change keeps PayUNI Sandbox, production gate, referral-credit lifecycle, and invoice logic unchanged.
+- `[ ]` PayUNI production remains Hold; this only improves the self-serve billing page UX.
+
+# 2026-07-03 - Public status PayUNI Sandbox clarity
+
+- `[x]` Public Status page now describes PayUNI as the current Sandbox validation lane instead of saying only that callback positions are reserved.
+- `[x]` Public copy now states production payment enablement requires controlled Return URL / Notify URL / signature / idempotency checks first.
+- `[ ]` PayUNI production remains Hold; no gateway, env, callback, settlement, refund, or production DB behavior changed.

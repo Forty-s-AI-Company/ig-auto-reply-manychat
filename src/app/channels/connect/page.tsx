@@ -24,7 +24,7 @@ const channels: Array<{
   {
     id: "telegram-bot",
     name: "Telegram Bot",
-    description: "若只需要 Bot Token，會在同一套 provider 架構內完成驗證與儲存。",
+    description: "Telegram 屬於後續受控通路；正式開放前不會打開 token 授權或儲存流程。",
     href: "/channels/connect/social",
     icon: "tg",
   },
@@ -38,14 +38,14 @@ const channels: Array<{
   {
     id: "tiktok",
     name: "TikTok",
-    description: "正式開放後會在這裡接入對應 provider。",
+    description: "TikTok 尚未納入本次付費版可用範圍，需完成官方 API、權限與客服流程後才會開放。",
     href: "/channels/connect/tiktok",
     icon: "tt",
   },
   {
     id: "whatsapp",
     name: "WhatsApp",
-    description: "WhatsApp Business 連線入口會集中在這裡。",
+    description: "WhatsApp Business 尚未納入本次付費版可用範圍，正式開放前不會啟動授權流程。",
     href: "/channels/connect/whatsapp",
     icon: "wa",
   },
@@ -75,7 +75,7 @@ export default async function ChannelConnectionPage() {
       backLabel="返回主控台"
       visual={<GiftVisual />}
     >
-      <div className="space-y-6">
+      <div className="space-y-6 pb-6">
         <section className="space-y-3">
           <SectionHeading title="目前可連線" description="這些入口會直接打開授權流程，完成後會回到社群帳號頁。" />
           <div className="space-y-3">
@@ -83,7 +83,7 @@ export default async function ChannelConnectionPage() {
               <Link
                 key={channel.name}
                 href={channel.href}
-                className="flex min-h-[132px] items-center gap-6 rounded-md bg-white px-8 py-6 shadow-[0_8px_28px_rgba(16,24,40,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(16,24,40,0.12)]"
+                className="flex min-h-[132px] flex-col items-start gap-4 rounded-md bg-white px-5 py-6 shadow-[0_8px_28px_rgba(16,24,40,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(16,24,40,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 sm:flex-row sm:items-center sm:gap-6 sm:px-8"
               >
                 <ChannelIcon type={channel.icon} />
                 <div className="min-w-0 flex-1">
@@ -105,29 +105,38 @@ export default async function ChannelConnectionPage() {
               description="這些平台保留成清楚的受控開通入口，但不會打開授權流程，避免看起來像壞掉的按鈕。"
             />
             <div className="space-y-3">
-              {disabledChannels.map((channel) => (
-                <div key={channel.name} className="flex min-h-[132px] items-center gap-6 rounded-md bg-white px-8 py-6 shadow-[0_8px_28px_rgba(16,24,40,0.08)]">
-                  <ChannelIcon type={channel.icon} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-2xl font-bold text-[#17191c]">{channel.name}</h2>
-                      <ConnectionStateBadge tone="warning">{channel.uiState.statusLabel || "暫停中"}</ConnectionStateBadge>
+              {disabledChannels.map((channel) => {
+                const disabledReasonId = `channels-connect-${channel.id}-disabled-reason`;
+
+                return (
+                  <div key={channel.name} className="flex min-h-[132px] flex-col items-start gap-4 rounded-md bg-white px-5 py-6 shadow-[0_8px_28px_rgba(16,24,40,0.08)] sm:flex-row sm:items-center sm:gap-6 sm:px-8">
+                    <ChannelIcon type={channel.icon} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-2xl font-bold text-[#17191c]">{channel.name}</h2>
+                        <ConnectionStateBadge tone="warning">{channel.uiState.statusLabel || "暫停中"}</ConnectionStateBadge>
+                      </div>
+                      <p className="mt-2 max-w-[360px] text-sm leading-6 text-[#596170]">{channel.description}</p>
+                      {channel.uiState.disabledReason ? (
+                        <p id={disabledReasonId} className="mt-2 max-w-[420px] text-xs leading-6 text-[#b54708]">
+                          {channel.uiState.disabledReason}
+                        </p>
+                      ) : null}
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        aria-describedby={channel.uiState.disabledReason ? disabledReasonId : undefined}
+                        title={channel.uiState.disabledReason || "此平台目前受控開通，暫時不會打開授權流程。"}
+                        data-testid={`channels-connect-${channel.id}-disabled`}
+                        className="mt-4 inline-flex cursor-not-allowed rounded-md border border-[#d7dbe0] bg-[#f8fafc] px-3 py-2 text-sm font-medium text-[#98a2b3]"
+                      >
+                        {channel.id === "mock" ? "僅限本機 / QA 使用" : channel.uiState.statusLabel || "受控開通"}
+                      </button>
                     </div>
-                    <p className="mt-2 max-w-[360px] text-sm leading-6 text-[#596170]">{channel.description}</p>
-                    {channel.uiState.disabledReason ? (
-                      <p className="mt-2 max-w-[420px] text-xs leading-6 text-[#b54708]">{channel.uiState.disabledReason}</p>
-                    ) : null}
-                    <button
-                      type="button"
-                      disabled
-                      aria-disabled="true"
-                      className="mt-4 inline-flex cursor-not-allowed rounded-md border border-[#d7dbe0] bg-[#f8fafc] px-3 py-2 text-sm font-medium text-[#98a2b3]"
-                    >
-                      {channel.id === "mock" ? "僅限本機 / QA 使用" : channel.uiState.statusLabel || "受控開通"}
-                    </button>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         ) : null}
@@ -152,7 +161,7 @@ function ChannelIcon({ type }: { type: string }) {
     <span
       className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full"
       style={{ backgroundColor: item.background }}
-      aria-label={type}
+      aria-hidden="true"
     >
       <Icon className="h-6 w-6 text-white" />
     </span>

@@ -1,3 +1,411 @@
+# 2026-07-03 - Login submit gate clarity
+
+Status: improved first-run login UX; no auth API or data behavior change.
+
+What changed:
+
+- Email login now blocks empty Email / password before sending the login API request.
+- Login failure and network failure messages now use accessible alert semantics.
+- The login submit button explains why it is disabled and shows a loading label while submitting.
+
+Readiness implication:
+
+- New users and operators get clearer login feedback during local, staging, and reviewer-safe rehearsal flows.
+- This does not change login credentials, auth cookies, workspace scope, production data, production deployment, Meta App Review status, or PayUNI gates.
+
+# 2026-07-03 - Automations empty-state duplicate CTA polish
+
+Status: improved first-run Automations UX; no API or data behavior change.
+
+What changed:
+
+- The Automations header create button is suppressed only when the user is in the totally empty first-run state.
+- The empty-state CTA remains the primary action, reducing duplicate same-label actions on the first-run path.
+
+Readiness implication:
+
+- New users see a clearer Automations next step during empty workspace activation.
+- This does not change automation creation APIs, execution behavior, production data, production deployment, or Meta / PayUNI gates.
+
+# 2026-07-03 - Mock webhook workspace/channel scope
+
+Status: improved for reviewer-safe remote demo data routing; production mock access remains guarded.
+
+What changed:
+
+- Authenticated mock webhook writes can now carry the active workspace scope into inbound message handling.
+- When the reviewer/operator has selected an Instagram channel, synthetic inbound messages target that channel; otherwise the route can fall back to the only enabled Instagram channel in the workspace.
+
+Readiness implication:
+
+- Reviewer-safe synthetic Inbox / Contacts data is less likely to land in a detached mock scope that the UI cannot show.
+- This does not change Meta webhook signature handling, production data policy, production deployment, Meta App Review status, or PayUNI gates.
+
+# 2026-07-03 - Meta OAuth/Webhook helper extraction
+
+Status: improved testability and maintainability; no intended runtime behavior change.
+
+What changed:
+
+- Meta OAuth / webhook pure helper logic was moved from route modules into `src/lib/*` modules.
+- Existing focused unit coverage now imports the helper modules directly instead of route handlers.
+
+Readiness implication:
+
+- OAuth and webhook behavior remain guarded while route handlers stay thinner and easier to review for App Review readiness.
+- This does not change Meta Dashboard settings, permission scope, production data, production deployment, or PayUNI gates.
+
+# 2026-07-03 - Reviewer-safe local rehearsal smoke
+
+Status: improved for Meta App Review rehearsal readiness; no production behavior change.
+
+What changed:
+
+- Local `TEST_DATABASE_URL` can now be seeded with reviewer-safe workspace, channel, contact, conversation, and automation labels.
+- A focused Playwright smoke verifies the reviewer rehearsal path across Dashboard, Channels, Inbox, Contacts, and Automations on desktop and mobile.
+
+Readiness implication:
+
+- The team can rehearse the reviewer evidence chain locally without showing raw E2E labels or customer-like data.
+- This does not submit Meta App Review, change Meta Dashboard settings, write production data, deploy production, or switch PayUNI production.
+
+# 2026-07-03 - Simple release E2E runner
+
+Status: improved for local simple-release QA reliability; no product behavior change.
+
+What changed:
+
+- `npm run test:e2e:simple` now runs through a small Node wrapper that seeds the local E2E admin and sets `INBOXPILOT_RELEASE_CHANNEL=simple`.
+- The previous command exited successfully while all 12 simple-release tests were skipped, so this closes a false-pass testing gap.
+
+Readiness implication:
+
+- Local QA can now actually exercise simple-release gating for Channels, Automations, Billing redirect notice, Analytics gated broadcast controls, and Inbox sequence disabled UX.
+- This does not change simple/full release product behavior, production data, production deployment, or Meta / PayUNI gates.
+
+# 2026-07-03 - Empty workspace E2E script entry
+
+Status: improved for local new-user activation QA reliability; no product behavior change.
+
+What changed:
+
+- `npm run test:e2e:empty` now has a stable script entry that seeds an isolated empty E2E workspace before running the activation-path smoke.
+- The smoke covers Dashboard, Channels connect, Inbox empty, Contacts empty, and Automations empty states on desktop and mobile.
+
+Readiness implication:
+
+- Local QA can repeatedly verify the first-run empty workspace path without relying on seeded production-like data.
+- This does not change product behavior, production data, production deployment, or Meta / PayUNI gates.
+
+# 2026-07-03 - Contacts E2E seed preflight
+
+Status: improved for local Contacts QA reliability; no product behavior change.
+
+What changed:
+
+- `npm run test:e2e:contacts` now seeds the local E2E admin before running the authenticated Contacts smoke.
+- The observed Contacts smoke failure was HTTP 401 during login before Contacts assertions, so the fix is test setup, not Contacts product logic.
+
+Readiness implication:
+
+- Local Contacts smoke is now less likely to fail before reaching tag, filter, segment, and contact detail coverage.
+- This does not change Contacts behavior, auth behavior, production data, production deployment, or Meta / PayUNI gates.
+
+# 2026-07-03 - Inbox E2E seed preflight
+
+Status: improved for local Inbox QA reliability; no product behavior change.
+
+What changed:
+
+- `npm run test:e2e:inbox` now seeds the local E2E admin before running the authenticated Inbox smoke.
+- The observed Inbox smoke failure was HTTP 401 during login before page assertions, so the fix is test setup, not Inbox UI logic.
+
+Readiness implication:
+
+- Local Inbox smoke is now less likely to fail before reaching the actual product path.
+- This does not change Inbox behavior, auth behavior, production data, production deployment, or Meta / PayUNI gates.
+
+# 2026-07-03 - Authenticated E2E seed preflight
+
+Status: improved for local QA reliability; no product behavior change.
+
+What changed:
+
+- `npm run test:e2e:auth` now seeds the local E2E admin before running the authenticated route smoke.
+- Billing, Referrals, and Wallet Playwright smoke failed with HTTP 401 before seed and passed after the seed preflight.
+
+Readiness implication:
+
+- Local product QA is less likely to look broken because a test admin was missing from TEST_DATABASE_URL.
+- This does not change auth behavior, production data, production deployment, or user-facing product code.
+
+# 2026-07-03 - Instagram channel action status accessibility
+
+Status: improved for Channels action feedback; no API behavior change.
+
+What changed:
+
+- Instagram channel action result text now uses a polite live status region.
+- Source coverage guards this treatment for profile-related action feedback surfaces.
+
+Readiness implication:
+
+- Users get clearer feedback after media, comments, and token actions, including assistive technology users.
+- The action routes, provider permissions, OAuth, token refresh, and webhook behavior remain unchanged.
+
+# 2026-07-03 - PayUNI redirect fallback localization
+
+Status: improved for payment flow polish; no gateway behavior change.
+
+What changed:
+
+- The PayUNI auto-submit fallback page now uses `zh-Hant` and Traditional Chinese title / submit button copy.
+- Unit coverage prevents the fallback page from drifting back to English wording.
+
+Readiness implication:
+
+- Users who briefly see the redirect fallback get a localized payment handoff instead of an English technical page.
+- PayUNI encryption, hash validation, callback handling, Sandbox mode, and production gate behavior remain unchanged.
+
+# 2026-07-03 - Inbox setup reply launch-scope wording
+
+Status: improved for operator-visible reply suggestions; no behavior change.
+
+What changed:
+
+- Inbox setup reply suggestions now ask operators to confirm the Instagram account is linked to the correct `Meta 商業資產`.
+- The copy no longer uses the broader `Meta / Facebook 資產` wording in this launch-scope surface.
+
+Readiness implication:
+
+- Operators should see guidance that better matches the Instagram-first launch scope.
+- Reply generation heuristics, message sending, channel scope, and API behavior remain unchanged.
+
+# 2026-07-03 - Channel action feedback provider wording
+
+Status: improved for legacy connection clarity; no behavior change.
+
+What changed:
+
+- Channel action disabled feedback now calls page-based connections `Meta Page Login（舊流程）` instead of `Facebook 粉專登入`.
+- Token refresh messaging remains conservative and still points users to reconnect the page-based lane.
+
+Readiness implication:
+
+- Users and reviewers should see consistent naming across Social connect, Channels, success, and action feedback surfaces.
+- Token refresh, OAuth, webhook, tenant scope, and channel sync behavior remain unchanged.
+
+# 2026-07-03 - Channel login provider label alignment
+
+Status: improved for connected-channel readability; no behavior change.
+
+What changed:
+
+- Channels settings and connect success surfaces now consistently use `Meta Page Login（舊流程）` for legacy page-based connections.
+- The UI no longer falls back to vague `Meta / Facebook` wording in the success state.
+
+Readiness implication:
+
+- Operators and reviewers should see a clearer distinction between primary Instagram OAuth and the compatibility page-login path.
+- OAuth behavior, token handling, and channel sync remain unchanged.
+
+# 2026-07-03 - Social connect legacy Meta Page Login copy polish
+
+Status: improved for account connection clarity; launch remains gated by real reviewer-safe channel evidence.
+
+What changed:
+
+- Social connect now labels the page-based compatibility path as `Meta Page Login（舊流程）` instead of `Facebook / Meta Login`.
+- Copy explicitly says Instagram OAuth remains the primary launch path.
+- The secondary action says `重新授權粉專`, which is clearer than a generic Meta account switch.
+
+Readiness implication:
+
+- Operators should better understand when to use the legacy page flow versus the primary Instagram OAuth flow.
+- Actual Meta App Review and real asset lane validation remain manual gates.
+
+# 2026-07-03 - Channels controlled provider copy polish
+
+Status: improved for channel settings clarity; launch remains focused on Instagram.
+
+What changed:
+
+- `/channels` and `/channels/connect` now clearly describe Telegram, TikTok, and WhatsApp as future controlled channels.
+- Copy no longer suggests Telegram token storage or WhatsApp/TikTok authorization is already part of the paid launch path.
+
+Readiness implication:
+
+- New users should be less likely to click disabled channel cards expecting an available OAuth/token flow.
+- Non-Instagram providers remain separate future product tracks with platform, security, and support prerequisites.
+
+# 2026-07-03 - Official v2 launch channel scope polish
+
+Status: improved for older public landing route consistency; launch remains gated by full user-path QA.
+
+What changed:
+
+- `/official/v2` no longer displays Messenger in the animated channel badges or integration wall.
+- Integration copy now talks about IG comments, Meta OAuth, and Webhooks without implying Messenger is launch-ready.
+
+Readiness implication:
+
+- Users who land on the older official v2 URL should see the same launch-scope promise as the active official page.
+- Messenger remains a future controlled expansion rather than a current paid-launch promise.
+
+# 2026-07-03 - Public marketing launch-scope copy polish
+
+Status: improved for pre-signup expectation setting; launch remains gated by full product-path QA.
+
+What changed:
+
+- Templates page now frames keyword automation as Instagram private-message routing instead of LINE OA routing.
+- About and Status pages now use consistent `PayUNI` naming.
+- Official v3 landing page no longer presents Messenger permissions as part of the active launch-scope integration promise.
+
+Readiness implication:
+
+- Public pages are less likely to sell or imply unsupported channels before the product and platform review work are ready.
+- LINE, Messenger, WhatsApp, TikTok, and other non-Instagram channels remain future controlled expansions.
+
+# 2026-07-03 - Contact support copy redaction polish
+
+Status: improved for support readiness and secret-handling hygiene; launch remains gated by broader product QA.
+
+What changed:
+
+- Contact page now consistently uses `PayUNI`.
+- Meta / Instagram support copy now asks for partially masked identifiers and user-visible error evidence instead of full raw IDs.
+- Payment support copy now asks for transaction timing, payment method, callback state, and masked lookup references, not full card data or production keys.
+
+Readiness implication:
+
+- Early customers have a clearer support path that does not encourage unsafe secret or payment-data sharing.
+- Operational support still needs final runbooks for production payment reconciliation and Meta reviewer credential handoff.
+
+# 2026-07-03 - Public API docs launch-safe scope
+
+Status: improved for developer-facing expectation setting; launch still depends on final API/security review.
+
+What changed:
+
+- `/api-docs` now lists only launch-safe public surfaces: Instagram OAuth, Meta Webhook, PayUNI Sandbox, and core scoped app APIs.
+- Internal provider routes and not-yet-public channel webhooks are no longer presented as official product APIs.
+- The page now explicitly says other channels and test providers remain controlled testing surfaces.
+
+Readiness implication:
+
+- Developers and early customers should no longer infer that non-Instagram channels are already part of the paid launch promise.
+- Actual provider expansion remains gated by platform review, security checks, and explicit launch readiness.
+
+# 2026-07-03 - Profile controlled settings polish
+
+Status: improved for mainstream account/settings UX; launch still depends on continued product-flow QA.
+
+What changed:
+
+- The Profile page no longer suggests Apple / Telegram login is present but hidden.
+- Additional login methods now appear as a controlled-opening disabled action with a visible reason.
+- Notification settings now provide a real link into the Settings surface instead of leaving users to hunt for the next step.
+
+Readiness implication:
+
+- Account settings feel less like a half-built menu and more like an intentional controlled-opening surface.
+- Auth provider expansion remains a future security-reviewed capability, not part of the current launch promise.
+
+# 2026-07-03 - Official landing channel scope alignment
+
+Status: improved for public pre-signup expectation setting; launch still depends on continued local product sweeps and final delivery batching.
+
+What changed:
+
+- The active `/official` landing page no longer displays WhatsApp, Messenger, TikTok, or YouTube as product channels.
+- The public integration promise now explicitly focuses on Instagram and Meta authorization, which matches the current launchable scope.
+- Footer social icons were narrowed to Instagram / Meta so the public page does not imply unsupported multi-channel delivery.
+
+Readiness implication:
+
+- New users should be less likely to buy expecting non-Instagram channels that are not ready for launch.
+- Remaining readiness work stays focused on first-run product flows, Inbox / Contacts / Automations UX, and Billing / referral-credit clarity.
+
+# 2026-07-03 - Sequences / Segments empty-state activation polish
+
+Status: improved for first-run audience / nurture setup; launch still depends on broader mobile QA and later paid-flow polish.
+
+What changed:
+
+- `Sequences` now gives a brand-new workspace real next steps instead of a dead-end empty message.
+- Sequence subscription no longer fails with a vague disabled state when there are zero contacts; it now explains that the user needs to create a contact first and links back to the contact surface.
+- `Segments` now exposes a guided empty state with direct actions to create the first reusable audience, inspect contacts, and connect Instagram when no channel exists yet.
+- The repeatable empty-workspace Playwright smoke now proves these first-run surfaces on both desktop and mobile.
+
+Readiness implication:
+
+- A new user can continue from Inbox / Contacts into Segments / Sequences without hitting another “looks unfinished” wall.
+- Remaining activation risk is now mostly concentrated in Automations mobile editor ergonomics, CTA density, and cross-surface visual consistency.
+
+# 2026-07-03 - Dashboard / Inbox onboarding CTA polish
+
+Status: improved for the first authenticated activation path; launch still depends on later-stage empty-state and mobile QA.
+
+What changed:
+
+- Dashboard recent-message empty state now treats `收件匣` as the primary first-run destination once an Instagram account is connected, instead of leading a new workspace straight into the internal mock tester flow.
+- Full release keeps `/mock-tester` available as a secondary verification aid, so reviewer/internal QA workflows still exist without confusing ordinary onboarding.
+- The top-right Dashboard primary CTA now follows onboarding stage: `連接 IG` before connection, `查看收件匣` when the workspace has no messages yet, and `新增廣播` only after the workspace is actually active.
+- Inbox no longer renders a decorative-but-useless settings icon in the header.
+
+Readiness implication:
+
+- The authenticated first-run path is less likely to feel like an unfinished internal toolchain before the user has received a first message.
+- Remaining launch risk is now concentrated further down the activation path: Contacts / Automations empty-state continuity, mobile CTA density, and any residual disabled-UX ambiguity.
+
+# 2026-07-03 - Financial surfaces CTA path polish
+
+Status: improved for Billing / Referrals / Wallet handoff clarity; public paid launch remains Hold.
+
+What changed:
+
+- Billing now gives users direct next steps to `推薦活動` and `折抵金錢包` after reading the referral-credit rules.
+- Add-on labels in Billing are now localized into Traditional Chinese, so the pricing surface feels less like an unfinished internal build.
+- Wallet empty state now points users to the two real next actions: start sharing a referral link, or verify plan / credit state in Billing.
+- Referrals empty-state guidance now explains that pending / available credit timing can be checked from `方案與用量`.
+
+Readiness implication:
+
+- A new user is less likely to get stuck in the Billing / Referrals / Wallet path without understanding what to do next.
+- Public cash payout, PayUNI production, and final financial operations still remain manual launch gates.
+
+# 2026-07-03 - Meta reviewer-safe evidence package status
+
+Status: documentation clarified and staging reviewer-safe evidence advanced; Meta App Review submission remains Hold.
+
+What changed:
+
+- Synced the Meta review package docs to the real `InboxPilot` app (`924285843989683`) and the current production callback path `/api/instagram/oauth/callback`.
+- Split reviewer evidence into four buckets: directly recordable now, needs synthetic demo data, needs reviewer-safe manual assets, and not yet safe to claim.
+- Confirmed public Privacy Policy, Terms, and Data Deletion pages are already usable as reviewer evidence.
+- Verified a reviewer-safe staging tenant can now show a connected Instagram channel, a reviewer-safe Inbox conversation, a reviewer-safe Contact, and the `Meta Review Keyword Reply` automation draft.
+
+Readiness implication:
+
+- The main remaining Meta gaps are now mostly operational: secure reviewer credential handoff, final redaction, Business Verification / Advanced Access confirmation, and any live webhook-backed proof that still cannot be claimed safely.
+- Public paid launch still remains Hold until the final Meta reviewer package can be assembled without guessing or over-claiming live webhook proof.
+
+# 2026-07-03 - Contacts batch tag disabled reason polish
+
+Status: improved for Contacts batch operation clarity; public paid launch remains Hold.
+
+What changed:
+
+- Contacts batch add / remove tag controls now explain why they are disabled when no tag is available or selected.
+- The disabled state is exposed through visible copy, title, and `aria-describedby`.
+- Source regression coverage now guards this toolbar from returning to silent disabled controls.
+
+Readiness implication:
+
+- Contacts batch operations are less likely to feel broken for new workspaces that have contacts selected but no tag setup yet.
+- No database schema, production data, deployment, Meta, or PayUNI behavior changed.
+
 # 2026-07-02 - Financial surfaces mobile and cash-payout wording QA
 
 Status: improved for Billing / Referral / Wallet / Admin financial clarity; public paid launch remains Hold.
@@ -1566,7 +1974,7 @@ Readiness implication:
 Status:
 
 - AI 設定、分眾名單、Instagram 預設回覆不再顯示英文 AdminShell 標題。
-- Admin-only 聯盟與提領管理頁面已改成繁中標題、繁中權限提示與繁中操作文案。
+- Admin-only 受控聯盟與內部付款審核頁面已改成繁中標題、繁中權限提示與繁中操作文案。
 - 新增 source-level regression test，防止這些次要後台頁退回英文內部工具語氣。
 
 Readiness implication:
@@ -1647,6 +2055,20 @@ Readiness implication:
 - Referral credit v1 remains the launch-safe direction: no cash-out, 7-day pending observation, 30-day expiry, refund cancellation / clawback.
 - Public paid launch still requires PayUNI production go-live approval and final sandbox-to-production evidence.
 
+## 2026-07-03 - Billing custom-plan disabled UX polish
+
+Status:
+
+- Custom-sales checkout is still intentionally disabled for self-serve checkout.
+- The disabled state now has visible explanatory copy and `aria-describedby`, so mobile users are not left with a grey button that only explains itself on hover.
+- Affiliate controlled-payment CTA is now clearly informational and connected to a visible disabled reason.
+
+Readiness implication:
+
+- Billing is less likely to feel broken when a user reaches the Agency / custom plan card.
+- Referral / affiliate users are less likely to think the disabled controlled-payment CTA has silently failed.
+- This does not change PayUNI gateway behavior, pricing, subscription activation, or production launch gates.
+
 ## 2026-07-02 - New-user pre-payment clarity
 
 Status:
@@ -1684,4 +2106,187 @@ Status:
 Readiness implication:
 
 - Local QA can now catch first-run onboarding regressions instead of relying only on seeded E2E accounts.
-- Preview / Staging still needs a real empty tenant browser QA pass before paid launch.
+- Preview / Staging now has a real empty tenant browser QA pass on desktop/mobile, using a fresh staging signup and selector-level assertions for Dashboard, Channels, Inbox, Contacts, and Automations.
+
+## 2026-07-03 - Empty workspace activation CTA clickthrough
+
+Status:
+
+- Contacts now routes the first-run Instagram connection CTA through the same `/channels/connect` entry used by Dashboard and Inbox.
+- The empty-workspace smoke now clicks through the primary CTAs for Dashboard, Inbox, Contacts, and Automations on desktop and mobile.
+- Automations first-run CTAs are covered for template dialog opening and basic-flow switching.
+
+Readiness implication:
+
+- The first-run path is less likely to strand a new user on a deep social callback page or a CTA that was only statically tested.
+- This improves local QA coverage only; production launch still depends on the existing manual gates.
+
+## 2026-07-03 - Channels connect card accessibility polish
+
+Status:
+
+- Channels connect cards now have clearer keyboard focus behavior and safer mobile layout.
+- Decorative platform icons are hidden from assistive technology so users hear the visible platform names instead of implementation IDs.
+
+Readiness implication:
+
+- The Instagram connection entry is a little more production-grade for keyboard and mobile users.
+- This is UI/accessibility polish only and does not change OAuth, provider visibility, tenant scope, or payment behavior.
+
+## 2026-07-03 - Activation follow-up accessibility polish
+
+- Readiness update：登入後啟用路徑中的 Social connect 與 Inbox post-connect icon controls 已補齊 keyboard-visible focus 與 screen reader labels，降低新使用者在連接/查看訊息後遇到「看得到但不知道怎麼操作」的風險。
+- Remaining risk：仍需持續用空 workspace 與有資料 workspace 交叉驗證 Dashboard、Inbox、Contacts、Automations 的 mobile CTA 與 disabled UX。
+
+## 2026-07-03 - PR #136 CI smoke stabilization
+
+- Readiness update：Automations 建立流程的空白模板入口已具備穩定測試 selector，降低 mobile CI 與後續回歸測試 flaky 風險。
+
+## 2026-07-03 - Pricing to signup plan continuity
+
+- Readiness update：公開定價頁現在會把方案選擇明確帶到 Signup，註冊頁也會提示目前選定方案與後續 PayUNI Sandbox / 推薦折抵確認流程。
+- Result：新使用者的首購前路徑比較不會在 `Pricing -> Signup` 之間失去上下文，也降低「為什麼我剛剛選的方案不見了」的體感落差。
+- Remaining risk：正式付費前仍需持續檢查 Billing / Referrals / Wallet 的 mobile 流程與 Sandbox 文案是否完全一致。
+
+## 2026-07-03 - Financial surface next-step clarity
+
+- Readiness update：`Affiliate` 與 `Wallet` 在現金分潤受控關閉的情況下，現在都能明確把使用者導回正式可用主線，而不是留在像死路的說明頁。
+- Result：新使用者或既有付費使用者在查看推薦折抵、錢包或聯盟頁時，比較不會誤判產品壞掉或以為現金提領已經開放。
+- Remaining risk：仍需繼續檢查 Billing / Referrals / Wallet 在 mobile 下的折抵說明、退款觀察期與 CTA 密度是否完全一致。
+
+## 2026-07-03 - Contacts mobile activation header polish
+
+- Readiness update：新使用者進入 Contacts 空狀態時，mobile header actions 不再依賴單行擠壓；篩選、標籤與分眾入口保留清楚 focus state。
+- Remaining risk：仍需逐頁掃描 Dashboard / Inbox / Automations 在真實手機 viewport 下的 CTA 密度與 disabled UX。
+
+## 2026-07-03 - Contacts / Inbox first-run disabled UX cleanup
+
+- Readiness update：Contacts 在沒有可用聯絡人時不再允許建立 0 人分眾，Inbox 手機版未選對話時也會說明為何「訊息內容 / 聯絡人」pane 暫不可用。
+- Result：新使用者第一次進入 Contacts / Inbox 時，比較不會把空資料或未選取狀態誤認成產品壞掉。
+- Remaining risk：仍需繼續掃描 Dashboard、Automations、Analytics 在 mobile 與空資料狀態下的 CTA 密度與下一步提示。
+
+## 2026-07-03 - Analytics CTA focus and smoke anchor polish
+
+- Readiness update：Analytics 的主要下一步 CTA 現在有更一致的 keyboard focus treatment，也有穩定 selector 供 smoke / browser QA 鎖定。
+- Result：分析頁在空資料、simple release gate 與 full-release broadcast action 之間的可測性與可操作性更穩。
+- Remaining risk：仍需逐頁檢查 Dashboard / Automations / Billing 在 mobile 下的 CTA 密度與資訊層級。
+
+## 2026-07-03 - Billing checkout CTA focus polish
+
+- Readiness update：方案 checkout 主按鈕現在有清楚的 keyboard focus treatment，PayUNI Sandbox 與正式站受控開通文案維持不變。
+- Result：付費前的核心 CTA 更符合可上線產品的可操作性要求，且沒有改動付款、折抵、退款或 production gate 邏輯。
+- Remaining risk：仍需繼續檢查 Wallet / Referrals / Admin financial surfaces 的手機版 CTA 密度與受控功能說明。
+
+## 2026-07-03 - Referrals / Wallet / Affiliate next-step CTA focus polish
+
+- Readiness update：推薦折抵、折抵金錢包與受控聯盟頁面中導回正式主線的 CTA 已補上 keyboard-visible focus treatment。
+- Result：使用者在金融面遇到受控功能時，更容易回到可用的推薦活動、折抵金錢包與方案頁，不會像進入死路。
+- Remaining risk：Admin financial surfaces 仍建議再做一次 mobile / table overflow / destructive action review。
+
+## 2026-07-03 - Admin financial destructive action confirmation
+
+- Readiness update：Admin payouts 的受控分潤核准 / 退回現在需要明確確認 Dialog，不再是表格內單擊即提交。
+- Result：內部營運人員能在確認前看到申請人、金額與「不會自動匯款 / 不會 PayUNI 付款」說明，降低財務面誤操作風險。
+- Remaining risk：這仍是內部受控聯盟流程，不屬於公開推薦折抵主線；正式現金分潤仍維持 Hold。
+
+## 2026-07-03 - Dashboard action keyboard focus polish
+
+- Readiness update：Dashboard 主要操作、帳號連線卡、下一步清單與快速自動化入口已補齊鍵盤可見焦點。
+- Result：新使用者啟用路徑更不依賴滑鼠 hover，桌機與輔助科技使用者都能更清楚判斷目前焦點位置。
+- Remaining risk：Automations / Sequences / Segments 仍建議再做一次 mobile full-flow QA。
+
+## 2026-07-03 - Sequences / Segments mobile destructive dialog polish
+
+- Readiness update：Sequences / Segments 的刪除與移除確認 Dialog 在手機版下不再擠壓按鈕，序列列表操作也有鍵盤可見焦點。
+- Result：自動化周邊的破壞性操作更接近正式 SaaS 後台標準，降低誤點與鍵盤操作不清楚的體感問題。
+- Remaining risk：Automations editor 本體仍有既有髒檔變更，後續整理時需避免混入不相關修補。
+
+## 2026-07-03 - Contact detail tag control disabled UX polish
+
+- Readiness update：聯絡人詳情頁的標籤管理不再只有靜默 disabled 狀態；當所有標籤都已套用時，使用者會看到下一步說明。
+- Result：Contacts detail 的編輯、儲存與標籤管理更接近正式 SaaS 後台互動標準，鍵盤與手機觸控使用者也能清楚操作。
+- Remaining risk：Contacts list 的進階篩選、批次操作與真正空 workspace flow 仍需持續用 desktop/mobile smoke 做完整回歸。
+
+## 2026-07-03 - Inbox focus affordance polish
+
+- Readiness update：Inbox 主要操作面補齊可見焦點，包含桌機篩選、手機 pane、對話 header、composer、提醒與聯絡人 side panel。
+- Result：收件匣在已具備實際回覆、備註、指派、標籤與提醒功能的前提下，鍵盤與手機操作體感更接近正式可販售產品。
+- Remaining risk：Channels connected-channel / staging reviewer evidence lane 與真正空 workspace 的遠端實機資料仍需獨立驗證。
+
+## 2026-07-03 - Channels Instagram action focus polish
+
+- Readiness update：已連結 Instagram channel 的功能檢查與帳號資料重新讀取操作具備更清楚的 keyboard focus treatment。
+- Result：設定頁中 reviewer / operator 會操作的 Instagram 檢查按鈕更像正式產品控制項，而不是僅能滑鼠點擊的測試工具。
+- Remaining risk：真實 staging connected-channel evidence lane 仍取決於 reviewer-safe Instagram asset 與 staging workspace 資料是否準備完成。
+
+## 2026-07-03 - AI settings controls focus polish
+
+- Readiness update：AI 設定頁的主要控制項與連接建議按鈕已補齊 keyboard focus treatment。
+- Result：低頻但重要的模型設定流程更符合主流 SaaS 後台可操作性，不再像只為滑鼠點擊設計。
+- Remaining risk：正式站仍應維持 API provider 優先；local CLI bridge 只適合本機 / 自架環境。
+
+## 2026-07-03 - Signup submit gate clarity
+
+- Readiness update：Signup 表單現在會在名稱、Email 或密碼不足時先阻擋送出，並用 disabled reason 說明下一步，不再只依賴 API 回傳泛用格式錯誤。
+- Result：新使用者從 Pricing 進到 Signup 的首輪體感更清楚，推薦碼與方案上下文仍保留，後端 signup validation / rate limit 仍是最終防線。
+- Remaining risk：Google signup 與正式第三方登入仍需要在 production/staging OAuth 設定完整後，以真實帳號做最後檢查。
+
+## 2026-07-03 - JSON CRUD editor validation clarity
+
+- Readiness update：知識庫與標籤管理這類設定型 CRUD 不再允許明顯無效 JSON 送出後才回錯；使用者會先看到格式修正提示。
+- Result：低頻但重要的後台資料維護工具更像正式 SaaS 後台，而不是內部工程測試頁。
+- Remaining risk：仍建議繼續掃 Knowledge Base、Tags、Settings 類頁面的 mobile layout 與非 JSON 化表單體驗，逐步降低操作門檻。
+
+## 2026-07-03 - Login focus affordance polish
+
+- Readiness update：Login 首屏的 Google login link 與 Email 登入按鈕現在有一致的鍵盤可見焦點。
+- Result：新使用者與 reviewer 在鍵盤操作登入頁時，不會失去目前焦點位置。
+- Remaining risk：正式 Google OAuth 仍需依 staging/production OAuth 設定與真實帳號做最後人工檢查。
+
+## 2026-07-03 - Signup fallback and link focus polish
+
+- Readiness update：Signup 網路失敗與底部導覽連結的體感更清楚，不再可能把瀏覽器原始錯誤直接丟給使用者。
+- Result：新使用者從 Pricing / referral link 進入建立帳號流程時，錯誤與返回路徑更像正式產品。
+- Remaining risk：正式 Google signup 與 referral attribution 仍需依 staging/production OAuth 設定與真實帳號做最後人工檢查。
+
+## 2026-07-03 - Dashboard recent automation focus polish
+
+- Readiness update：Dashboard 最近自動化列表的可點擊項目現在有鍵盤可見焦點。
+- Result：首頁回到自動化工作流的路徑更完整，不只依賴滑鼠 hover。
+- Remaining risk：仍建議用 desktop/mobile Playwright smoke 重新走 Dashboard -> Automations -> Inbox activation path。
+
+## 2026-07-03 - Public status PayUNI Sandbox clarity
+
+- Readiness update：公開 Status 頁的付款狀態不再像金流只是預留位置，而是清楚標示目前使用 PayUNI Sandbox 驗證。
+- Result：付費前使用者、reviewer 或營運人員看到狀態頁時，比較不會誤判正式金流已開或尚未實作。
+- Remaining risk：PayUNI production 仍需正式切換 SOP、低額 live smoke、退款 / 對帳 owner sign-off 後才能啟用。
+
+## 2026-07-03 - Local product smoke convergence sweep
+
+- Readiness update：本機 smoke 已重新覆蓋 empty workspace activation、Inbox、Contacts、Automations editor、authenticated route、simple release gates。
+- Result：目前本機 sellable path 的主要操作面沒有新發現 visible-but-unusable 控制項；Inbox / Contacts / Automations / Billing / Referrals / Wallet / Affiliate 均有 desktop / mobile 或 source-level guard 支撐。
+- Remaining risk：這不是 staging / production sign-off。Meta reviewer-safe staging connected-channel evidence、PayUNI production 切換、production DB 與正式 App Review 仍維持人工 gate。
+
+## 2026-07-03 - Public, legal, and reviewer-safe local smoke sweep
+
+- Readiness update：公開官網、價格、說明、系統狀態、法務與資料刪除頁已在本機 desktop / mobile 快速驗證可讀、無水平 overflow、無 console warning / error。
+- Result：上線前信任面與 Meta reviewer local rehearsal path 更穩，reviewer-safe demo data 可以在本機證明 Dashboard、Channels、Inbox、Contacts、Automations 的最小證據鏈。
+- Remaining risk：staging / real asset lane 仍需要 staging-safe tenant、reviewer-safe Instagram account/channel 與人工錄影前檢查；本輪沒有送審，也沒有動 production。
+
+## 2026-07-03 - Instagram API error surface source-level audit
+
+- Readiness update：Instagram media、comments sync、token refresh 的使用者可見錯誤面已確認有 safe mapper 與 focused tests，不會把 raw Meta provider 訊息直接丟到產品 UI。
+- Result：Meta / Instagram 相關的失敗體感更接近正式 SaaS，reviewer 或使用者遇到權限 / token / Graph 限制時會看到可讀中文指引。
+- Remaining risk：此輪沒有做 staging live Meta Graph call。真實 reviewer-safe channel、webhook 與 App Review evidence 仍需依 staging asset lane 完成。
+
+## 2026-07-03 - Low-frequency settings and admin surface local smoke sweep
+
+- Readiness update：Profile、AI Settings、Billing、Wallet、Referrals、Affiliate、Channels、Tags、Knowledge Base、Sequences、Segments 與 Admin financial / audit surfaces 已完成本機 desktop / mobile 快速 smoke。
+- Result：低頻但正式營運會碰到的頁面目前都有可讀 heading、沒有水平 overflow，也沒有 console warning / error。
+- Remaining risk：這仍是本機 smoke，不等於 staging / production sign-off。Admin financial surfaces 仍需維持內部受控使用，對外推薦制度仍以折抵、不提現為準。
+
+## 2026-07-03 - Final local readiness gate sweep
+
+- Readiness update：本機標準 gates 已重新通過：lint、build、npm test。
+- Result：以本機可驗證範圍來看，核心產品路徑、公開信任面、reviewer rehearsal、低頻 settings/admin surfaces 與 Instagram error redaction 已經收斂到沒有新發現 P0/P1 visible-but-unusable 缺口。
+- Remaining risk：產品仍未等於正式可公開販售。剩餘 gate 主要是 Meta App Review / Advanced Access、staging reviewer-safe real asset evidence、PayUNI production go-live、Production deploy 與 production DB / live payment 的人工受控驗證。

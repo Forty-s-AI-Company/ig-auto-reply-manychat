@@ -52,7 +52,7 @@ test.describe("AI_TEAM browser smoke", () => {
     test.skip(!adminEmail || !adminPassword, "ADMIN_EMAIL and ADMIN_PASSWORD are required for authenticated browser smoke.");
     test.skip(guard.shouldSkip, guard.reason);
 
-    await login(page, testInfo, adminEmail, adminPassword);
+    await login(page, testInfo, adminEmail!, adminPassword!);
 
     const metaError =
       "Meta 未核發 Instagram 訊息讀取權限，請確認您的 Meta 應用是否已通過 App Review，或使用的是否為測試 Sandbox 帳號。";
@@ -73,7 +73,7 @@ test.describe("AI_TEAM browser smoke", () => {
       expect(response.status()).toBe(307);
       const location = new URL(response.headers()["location"] || "", "http://127.0.0.1:3041");
       expect(location.pathname).toBe("/dashboard");
-      expect(location.searchParams.get("alert")).toBe("feature_gated");
+      expect(location.searchParams.get("toast")).toBe("feature_gated");
       expect(location.searchParams.get("feature")).toBe("billing");
     } else {
       expect(response.status()).toBe(200);

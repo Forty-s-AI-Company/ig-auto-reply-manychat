@@ -82,6 +82,7 @@ export function ContactsListClient({
   const [segmentDescription, setSegmentDescription] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [demoLoading, setDemoLoading] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -104,6 +105,19 @@ export function ContactsListClient({
     isChannelScoped,
     workspaceContactCount,
   });
+  const batchTagDisabledReason =
+    tags.length === 0
+      ? "請先建立標籤，才能批次加入或移除標籤。"
+      : !batchTagId
+        ? "請先選擇要套用的標籤。"
+        : "";
+  const batchActionDisabledReason = isPending ? "正在處理批次標籤操作，請稍候。" : batchTagDisabledReason;
+  const createSegmentDisabledReason =
+    filteredContactCount === 0
+      ? hasActiveFilters
+        ? "目前篩選條件沒有任何聯絡人，請先清除或調整條件後再建立分眾。"
+        : "目前還沒有聯絡人，請先連接 Instagram 或匯入資料後再建立分眾。"
+      : "";
 
   useEffect(() => {
     queueMicrotask(() => setIsHydrated(true));
@@ -238,9 +252,28 @@ export function ContactsListClient({
     }
   }
 
+  async function loadDemoContact() {
+    setMessage("");
+    setError("");
+    setDemoLoading(true);
+    try {
+      const response = await fetch("/api/contacts/demo", { method: "POST" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.contactId) {
+        throw new Error(typeof data.error === "string" ? data.error : "載入示範聯絡人失敗。");
+      }
+      setMessage("已載入示範聯絡人。");
+      router.push(`/contacts/${data.contactId}`);
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : "載入示範聯絡人失敗。");
+    } finally {
+      setDemoLoading(false);
+    }
+  }
+
   return (
     <div
-      className="flex h-[calc(100vh-100px)] min-h-0 overflow-hidden rounded-lg border border-[#d7dbe0] bg-white"
+      className="flex min-h-[calc(100vh-100px)] overflow-hidden rounded-lg border border-[#d7dbe0] bg-white lg:h-[calc(100vh-100px)] lg:min-h-0"
       data-testid="contacts-list-client"
       data-ready={isHydrated ? "true" : "false"}
     >
@@ -291,45 +324,55 @@ export function ContactsListClient({
       <section className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-auto shrink-0 flex-col gap-3 border-b border-[#d7dbe0] px-5 py-3 lg:h-14 lg:flex-row lg:items-center lg:justify-between lg:py-0">
           <form onSubmit={submitSearch} className="relative w-full max-w-xl">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98a2b3]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98a2b3]" aria-hidden="true" />
             <input
               name="q"
               aria-label="搜尋聯絡人"
               autoComplete="off"
               defaultValue={q}
               placeholder="搜尋姓名、Instagram username、Email…"
-              className="h-9 w-full rounded-md border border-[#d7dbe0] bg-white pl-9 pr-3 text-sm outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]"
+              className="h-9 w-full rounded-md border border-[#d7dbe0] bg-white pl-9 pr-3 text-sm outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe] focus-visible:outline-none"
             />
           </form>
-          <div className="relative flex shrink-0 items-center gap-2">
+          <div className="relative flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
             <button
               type="button"
               onClick={() => setIsFilterOpen((current) => !current)}
               data-testid="contacts-filter-button"
-              className="inline-flex h-9 items-center gap-2 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] hover:bg-[#f8fafc]"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 sm:flex-none"
               aria-expanded={isFilterOpen}
             >
-              <Filter className="h-4 w-4" />
+              <Filter className="h-4 w-4" aria-hidden="true" />
               篩選
               {status || tagId ? <span className="rounded-full bg-[#eef6ff] px-1.5 py-0.5 text-xs text-[#006fe6]">已套用</span> : null}
             </button>
-            <Link href="/tags" className="inline-flex h-9 items-center gap-2 rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white hover:bg-[#0057b8]">
-              <Plus className="h-4 w-4" />
+            <Link href="/tags" className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 sm:flex-none">
+              <Plus className="h-4 w-4" aria-hidden="true" />
               新增標籤
             </Link>
             <button
               type="button"
               onClick={() => {
+                if (createSegmentDisabledReason) return;
                 setSegmentName(activeTag ? `${activeTag.name} 分眾` : q ? `${q} 搜尋分眾` : "Contacts 篩選分眾");
                 setSegmentDescription("由聯絡人目前篩選條件建立。");
                 setIsSegmentDialogOpen(true);
               }}
+              disabled={Boolean(createSegmentDisabledReason)}
+              aria-disabled={Boolean(createSegmentDisabledReason)}
+              aria-describedby={createSegmentDisabledReason ? "contacts-create-segment-disabled-reason" : undefined}
+              title={createSegmentDisabledReason || undefined}
               data-testid="contacts-create-segment-button"
-              className="inline-flex h-9 items-center gap-2 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] hover:bg-[#f8fafc]"
+              className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#e4e7ec] disabled:bg-[#f8fafc] disabled:text-[#98a2b3] sm:w-auto"
             >
-              <Users className="h-4 w-4" />
+              <Users className="h-4 w-4" aria-hidden="true" />
               建立分眾
             </button>
+            {createSegmentDisabledReason ? (
+              <p id="contacts-create-segment-disabled-reason" data-testid="contacts-create-segment-disabled-reason" className="w-full text-xs leading-5 text-[#b54708]">
+                {createSegmentDisabledReason}
+              </p>
+            ) : null}
 
             {isFilterOpen ? (
               <form
@@ -338,8 +381,8 @@ export function ContactsListClient({
               >
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-[#111827]">篩選聯絡人</h2>
-                  <button type="button" onClick={() => setIsFilterOpen(false)} aria-label="關閉篩選" className="rounded-md p-1 text-[#667085] hover:bg-[#f2f4f7]">
-                    <X className="h-4 w-4" />
+                  <button type="button" onClick={() => setIsFilterOpen(false)} aria-label="關閉篩選" className="rounded-md p-1 text-[#667085] hover:bg-[#f2f4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2">
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
                 <label className="block text-sm font-medium text-[#344054]">
@@ -348,7 +391,7 @@ export function ContactsListClient({
                     data-testid="contacts-filter-status"
                     value={draftStatus}
                     onChange={(event) => setDraftStatus(event.target.value)}
-                    className="mt-1 h-10 w-full rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#111827]"
+                    className="mt-1 h-10 w-full rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                   >
                     {statusOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -363,7 +406,7 @@ export function ContactsListClient({
                     data-testid="contacts-filter-tag"
                     value={draftTagId}
                     onChange={(event) => setDraftTagId(event.target.value)}
-                    className="mt-1 h-10 w-full rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#111827]"
+                    className="mt-1 h-10 w-full rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                   >
                     <option value="">全部標籤</option>
                     {tags.map((tag) => (
@@ -382,11 +425,11 @@ export function ContactsListClient({
                       updateFilters("", "");
                       setIsFilterOpen(false);
                     }}
-                    className="h-9 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] hover:bg-[#f8fafc]"
+                    className="h-9 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                   >
                     清除
                   </button>
-                  <button type="submit" className="h-9 rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white hover:bg-[#0057b8]">
+                  <button type="submit" className="h-9 rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2">
                     套用篩選
                   </button>
                 </div>
@@ -419,7 +462,7 @@ export function ContactsListClient({
             <select
               value={batchTagId}
               onChange={(event) => setBatchTagId(event.target.value)}
-              className="h-9 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#111827]"
+              className="h-9 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
               aria-label="選擇批次加入的標籤"
             >
               {tags.length === 0 ? <option value="">尚未建立標籤</option> : null}
@@ -433,8 +476,10 @@ export function ContactsListClient({
               type="button"
               onClick={batchAddTag}
               disabled={isPending || !batchTagId}
+              title={batchActionDisabledReason || undefined}
+              aria-describedby={batchActionDisabledReason ? "contacts-batch-disabled-reason" : undefined}
               data-testid="contacts-batch-add-tag"
-              className="h-9 rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white hover:bg-[#0057b8] disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-9 rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPending ? "處理中…" : "批次加標籤"}
             </button>
@@ -442,15 +487,21 @@ export function ContactsListClient({
               type="button"
               onClick={batchRemoveTag}
               disabled={isPending || !batchTagId}
+              title={batchActionDisabledReason || undefined}
+              aria-describedby={batchActionDisabledReason ? "contacts-batch-disabled-reason" : undefined}
               data-testid="contacts-batch-remove-tag"
-              className="h-9 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm font-medium text-[#344054] hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-9 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm font-medium text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               批次移除標籤
             </button>
-            <button type="button" onClick={() => setSelectedIds([])} className="h-9 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] hover:bg-[#f8fafc]">
+            <button type="button" onClick={() => setSelectedIds([])} className="h-9 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2">
               取消選取
             </button>
-            {tags.length === 0 ? <span className="w-full text-xs text-[#b54708]">先建立標籤，才能批次加入或移除標籤。</span> : null}
+            {batchTagDisabledReason ? (
+              <p id="contacts-batch-disabled-reason" data-testid="contacts-batch-disabled-reason" className="w-full text-xs text-[#b54708]">
+                {batchTagDisabledReason}
+              </p>
+            ) : null}
           </div>
         ) : null}
 
@@ -458,12 +509,18 @@ export function ContactsListClient({
           聯絡人欄位較多，手機版可左右滑動查看渠道、標籤、對話與最後互動。
         </div>
 
-        <div className="min-h-0 flex-1 overflow-auto">
+        <div className="min-h-0 flex-1 overflow-x-auto overflow-y-auto" data-testid="contacts-table-scroll-area">
           <table className="min-w-[920px] w-full text-left text-sm">
             <thead className="sticky top-0 z-10 border-b border-[#d7dbe0] bg-[#f8fafc] text-[#667085]">
               <tr>
                 <th className="w-10 px-4 py-3">
-                  <input type="checkbox" aria-label="選取全部聯絡人" checked={allVisibleSelected} onChange={toggleAllVisible} />
+                  <input
+                    type="checkbox"
+                    aria-label="選取全部聯絡人"
+                    checked={allVisibleSelected}
+                    onChange={toggleAllVisible}
+                    className="h-4 w-4 rounded border-[#d7dbe0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+                  />
                 </th>
                 <th className="px-4 py-3">聯絡人</th>
                 <th className="px-4 py-3">渠道</th>
@@ -482,10 +539,11 @@ export function ContactsListClient({
                       aria-label={`選取 ${contact.displayName}`}
                       checked={selectedSet.has(contact.id)}
                       onChange={() => toggleContact(contact.id)}
+                      className="h-4 w-4 rounded border-[#d7dbe0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                     />
                   </td>
                   <td className="px-4 py-4">
-                    <Link href={`/contacts/${contact.id}`} className="font-semibold text-[#111827] hover:text-[#006fe6]">
+                    <Link href={`/contacts/${contact.id}`} className="rounded-sm font-semibold text-[#111827] hover:text-[#006fe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2">
                       {contact.displayName}
                     </Link>
                     <div className="mt-1 text-xs text-[#667085]">{contact.username ? `@${contact.username}` : contact.externalId}</div>
@@ -533,19 +591,35 @@ export function ContactsListClient({
                             </div>
                           ) : null}
                           <div className="mt-5 flex flex-wrap gap-2">
+                            {!hasActiveFilters ? (
+                              <button
+                                type="button"
+                                onClick={loadDemoContact}
+                                disabled={demoLoading}
+                                data-testid="contacts-empty-load-demo"
+                                className="inline-flex h-9 items-center justify-center rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-wait disabled:bg-[#98a2b3]"
+                              >
+                                {demoLoading ? "載入中…" : "載入示範聯絡人"}
+                              </button>
+                            ) : null}
                             {emptyState.actions.map((action, index) =>
                               action.disabledReason ? (
-                                <button
-                                  key={action.testId}
-                                  type="button"
-                                  disabled
-                                  aria-disabled="true"
-                                  title={action.disabledReason}
-                                  data-testid={action.testId}
-                                  className="inline-flex h-9 cursor-not-allowed items-center justify-center rounded-md border border-dashed border-[#d7dbe0] bg-white px-3 text-sm text-[#98a2b3]"
-                                >
-                                  {action.label}
-                                </button>
+                                <span key={action.testId} className="inline-flex max-w-full flex-col gap-1">
+                                  <button
+                                    type="button"
+                                    disabled
+                                    aria-disabled="true"
+                                    aria-describedby={`${action.testId}-reason`}
+                                    title={action.disabledReason}
+                                    data-testid={action.testId}
+                                    className="inline-flex h-9 cursor-not-allowed items-center justify-center rounded-md border border-dashed border-[#d7dbe0] bg-white px-3 text-sm text-[#98a2b3]"
+                                  >
+                                    {action.label}
+                                  </button>
+                                  <span id={`${action.testId}-reason`} className="max-w-xs text-left text-xs leading-5 text-[#b54708]">
+                                    {action.disabledReason}
+                                  </span>
+                                </span>
                               ) : (
                                 <Link
                                   key={action.testId}
@@ -565,7 +639,7 @@ export function ContactsListClient({
                           </div>
                           {!hasActiveFilters ? (
                             <p className="mt-3 text-xs leading-5 text-[#98a2b3]">
-                              CSV 匯入不是壞掉，而是先等欄位對應、去重與稽核流程完成後再開放。
+                              CSV 匯入功能即將推出；目前可先透過示範聯絡人或 Instagram 同步確認聯絡人流程。
                             </p>
                           ) : null}
                         </div>
@@ -589,8 +663,13 @@ export function ContactsListClient({
                 </h2>
                 <p className="mt-1 text-sm text-[#667085]">會保存目前的搜尋字、訂閱狀態、標籤與選定 IG 帳號篩選。</p>
               </div>
-              <button type="button" onClick={() => setIsSegmentDialogOpen(false)} aria-label="關閉建立分眾" className="rounded-md p-1 text-[#667085] hover:bg-[#f2f4f7]">
-                <X className="h-4 w-4" />
+              <button
+                type="button"
+                onClick={() => setIsSegmentDialogOpen(false)}
+                aria-label="關閉建立分眾"
+                className="rounded-md p-1 text-[#667085] hover:bg-[#f2f4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
             <label className="block text-sm font-medium text-[#344054]">
@@ -621,15 +700,19 @@ export function ContactsListClient({
                 這組條件目前會套用到 {filteredContactCount} 位聯絡人。
               </div>
             </div>
-            <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => setIsSegmentDialogOpen(false)} className="h-9 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] hover:bg-[#f8fafc]">
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setIsSegmentDialogOpen(false)}
+                className="h-9 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+              >
                 取消
               </button>
               <button
                 type="button"
                 onClick={createSegmentFromCurrentFilter}
                 data-testid="contacts-confirm-create-segment"
-                className="h-9 rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white hover:bg-[#0057b8]"
+                className="h-9 rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
               >
                 建立
               </button>
