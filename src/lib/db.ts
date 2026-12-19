@@ -27,8 +27,32 @@ function normalizePrismaPoolUrl(name: "DATABASE_URL" | "DIRECT_URL") {
   }
 }
 
+/**
+ * Unit tests wipe whole tables, so under Vitest only an isolated `test_*` schema
+ * (created per run by scripts/run-tests.mjs) may be used. This stops a test that
+ * reloads .env.local, or a shell that exports DATABASE_URL, from wiping a dev,
+ * staging or production database.
+ */
+export function assertIsolatedTestDatabase(databaseUrl = process.env.DATABASE_URL) {
+  if (!process.env.VITEST) return;
+
+  let schema: string | null = null;
+  try {
+    schema = databaseUrl ? new URL(databaseUrl).searchParams.get("schema") : null;
+  } catch {
+    schema = null;
+  }
+
+  if (!schema?.startsWith("test_")) {
+    throw new Error(
+      "Refusing to connect: under Vitest DATABASE_URL must use an isolated ?schema=test_* (run tests with `npm test`).",
+    );
+  }
+}
+
 export function getDb() {
   if (!globalForPrisma.prisma) {
+    assertIsolatedTestDatabase();
     normalizePrismaPoolUrl("DATABASE_URL");
     normalizePrismaPoolUrl("DIRECT_URL");
     globalForPrisma.prisma = new PrismaClient({
