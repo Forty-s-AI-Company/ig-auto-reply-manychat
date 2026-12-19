@@ -354,8 +354,14 @@ test.describe("authenticated route smoke", () => {
     await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
     const inboxMenuLink = page.getByTestId("admin-mobile-nav-link-inbox");
 
-    await page.getByRole("button", { name: "開啟選單" }).click();
-    await expect(inboxMenuLink).toBeVisible();
+    // The page can still be hydrating after domcontentloaded, so an early click may be dropped.
+    // Retry until the menu opens, without clicking again once it is open (that would close it).
+    await expect(async () => {
+      if (!(await inboxMenuLink.isVisible())) {
+        await page.getByRole("button", { name: "開啟選單" }).click();
+      }
+      await expect(inboxMenuLink).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 15_000 });
     await expect(page.getByTestId("admin-mobile-nav-link-channels")).toContainText("設定");
     await expect(page.getByTestId("admin-mobile-nav-link-referrals")).toContainText("推薦活動");
     await expect(page.getByTestId("admin-mobile-nav-link-billing")).toHaveCount(0);

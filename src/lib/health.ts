@@ -1,5 +1,8 @@
 import { getDb } from "@/lib/db";
 import { getReleaseChannelForHost, type ReleaseChannel } from "@/lib/release-mode";
+import { withTimeout } from "@/lib/with-timeout";
+
+const REDIS_PING_TIMEOUT_MS = 2_000;
 
 export type HealthCheckState = "ok" | "degraded" | "down";
 export type DeploymentEnvironment = "production" | "staging" | "preview" | "development" | "test" | "unknown";
@@ -56,10 +59,14 @@ async function pingRedis() {
       enableReadyCheck: false,
       lazyConnect: true,
       maxRetriesPerRequest: 1,
+      connectTimeout: REDIS_PING_TIMEOUT_MS,
     });
+    // The failed ping already reports the outage; without a listener ioredis also
+    // logs "Unhandled error event" for every health check while Redis is down.
+    redis.on("error", () => {});
 
     try {
-      await redis.ping();
+      await withTimeout(redis.ping(), REDIS_PING_TIMEOUT_MS, "health redis ping");
       return { configured: true, ok: true };
     } finally {
       redis.disconnect();
