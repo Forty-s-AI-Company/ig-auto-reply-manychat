@@ -1,6 +1,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import dotenv from "dotenv";
 import { getAuthenticatedRouteSmokeGuard } from "./authenticated-route-smoke-guard";
+import { openAutomationTemplateDialog } from "./automation-helpers";
 
 dotenv.config({ path: ".env", quiet: true });
 dotenv.config({ path: ".env.local", override: true, quiet: true });
@@ -194,8 +195,7 @@ test.describe("authenticated route smoke", () => {
 
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto("/automations", { waitUntil: "domcontentloaded" });
-    await page.getByTestId("automation-header-create-cta").click();
-    await expect(page.getByTestId("automation-template-dialog")).toBeVisible();
+    await openAutomationTemplateDialog(page);
     await page.getByTestId("automation-template-blank-start").click();
     await expect(page.getByTestId("automation-canvas-editor-hint")).toBeVisible();
     await expect(page.getByTestId("automation-canvas-editor-hint")).toContainText("點選節點即可編輯");
