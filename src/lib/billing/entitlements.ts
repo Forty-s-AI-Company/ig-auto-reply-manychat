@@ -145,7 +145,11 @@ export async function assertWorkspaceLimit(workspaceId: string, resource: Entitl
 
   const nextUsage = entitlement.usage[resource] + increment;
   if (nextUsage > limit) {
-    throw new Error(`${entitlement.planName} 目前最多可使用 ${limit} 個${resourceLabels[resource]}，請升級或加購額度。`);
+    throw new Error(
+      limit === 0
+        ? `${entitlement.planName} 方案不包含${resourceLabels[resource]}，請升級方案後再使用。`
+        : `${entitlement.planName} 目前最多可使用 ${limit} 個${resourceLabels[resource]}，請升級或加購額度。`,
+    );
   }
 
   return entitlement;
