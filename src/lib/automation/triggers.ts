@@ -1,6 +1,9 @@
 import { getDb } from "@/lib/db";
 import { executeAutomation } from "@/lib/automation/engine";
+import { MATCH_ALL_KEYWORD } from "@/lib/automation/keywords";
 import { recordMessageEvent } from "@/lib/billing/usage-service";
+
+export type KeywordTriggerSource = "dm" | "comment";
 
 export function keywordMatches(text: string, config: unknown) {
   const value = String(text || "").toLowerCase();
@@ -9,10 +12,21 @@ export function keywordMatches(text: string, config: unknown) {
   const match = parsed.match || "contains";
 
   return keywords.some((keyword) => {
+    if (keyword.trim() === MATCH_ALL_KEYWORD) return value.trim().length > 0;
     const normalized = keyword.toLowerCase();
     if (match === "exact") return value.trim() === normalized.trim();
     return value.includes(normalized);
   });
+}
+
+/**
+ * Keyword automations can be limited to DMs or comments with triggerConfigJson.triggerScope.
+ * Automations saved before the field existed have no scope and keep firing for both.
+ */
+export function triggerScopeAllows(config: unknown, source: KeywordTriggerSource) {
+  const scope = ((config || {}) as { triggerScope?: unknown }).triggerScope;
+  if (scope === "dm" || scope === "comment") return scope === source;
+  return true;
 }
 
 export async function runKeywordAutomations(input: {
@@ -25,7 +39,8 @@ export async function runKeywordAutomations(input: {
     contactId: input.contactId,
     conversationId: input.conversationId,
     text: input.text,
-    filter: (automation) => keywordMatches(input.text, automation.triggerConfigJson),
+    filter: (automation) =>
+      triggerScopeAllows(automation.triggerConfigJson, "dm") && keywordMatches(input.text, automation.triggerConfigJson),
   });
 }
 

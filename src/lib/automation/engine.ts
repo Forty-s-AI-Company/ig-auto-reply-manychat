@@ -1,5 +1,6 @@
 import type { Automation, AutomationStep, Prisma } from "@prisma/client";
 import { generateFaqReply } from "@/lib/ai/faq";
+import { MATCH_ALL_KEYWORD } from "@/lib/automation/keywords";
 import { recordMessageEvent } from "@/lib/billing/usage-service";
 import { getDb } from "@/lib/db";
 import { enqueueJob } from "@/lib/queue";
@@ -173,6 +174,9 @@ function evaluateCondition(input: {
   function textMatches(text: string) {
     const normalizedText = text.toLowerCase();
     const candidates = values.length ? values : [value.trim()];
+    if ((operator === "contains" || operator === "equals") && candidates.includes(MATCH_ALL_KEYWORD)) {
+      return normalizedText.trim().length > 0;
+    }
     if (operator === "equals") return candidates.some((item) => normalizedText.trim() === item.toLowerCase());
     if (operator === "not_contains") return candidates.every((item) => !normalizedText.includes(item.toLowerCase()));
     if (operator === "not_equals") return candidates.every((item) => normalizedText.trim() !== item.toLowerCase());

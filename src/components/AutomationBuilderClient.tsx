@@ -93,12 +93,15 @@ type AutomationItem = {
   updatedAt?: string;
 };
 
+type TriggerScope = "all" | "dm" | "comment";
+
 type FlowDraft = {
   id?: string;
   folderId?: string | null;
   name: string;
   enabled: boolean;
   triggerType: TriggerType;
+  triggerScope: TriggerScope;
   keywords: string;
   match: "contains" | "exact";
   postSelectionMode: PostSelectionMode;
@@ -179,6 +182,7 @@ const emptyDraft: FlowDraft = {
   name: "Canva變現",
   enabled: true,
   triggerType: "keyword",
+  triggerScope: "all",
   keywords: "canva, 學習, 学习, can, tips, tip",
   match: "contains",
   postSelectionMode: "specific",
@@ -317,6 +321,7 @@ const canvaSingleReplyDraft: FlowDraft = {
   name: "Canva變現",
   enabled: true,
   triggerType: "keyword",
+  triggerScope: "all",
   keywords: "canva, 學習, 学习, can, tips, tip",
   match: "contains",
   postSelectionMode: "specific",
@@ -431,7 +436,7 @@ const automationTemplates: AutomationTemplate[] = [
     categories: ["all", "dm", "engage-audience", "drive-traffic"],
     triggerLabel: "私訊",
     goalLabel: "提高回覆效率",
-    keywords: "any",
+    keywords: "*",
     publicReplyText: "",
     dmText: "嗨，訊息已收到！我會盡快回覆你。\n\n你也可以先點這裡查看常見問題：{{faq_link}}",
     tagName: "dm-auto-replied",
@@ -926,6 +931,7 @@ function buildTemplateDraft(template: AutomationTemplate, folderId?: string | nu
     ...canvaSingleReplyDraft,
     folderId: folderId || null,
     name: template.title,
+    triggerScope: templateTriggerScope(template),
     keywords: template.keywords,
     publicReplyEnabled: Boolean(template.publicReplyText),
     publicReplyText: template.publicReplyText,
@@ -971,6 +977,50 @@ function makeStepNode(step: AutomationStep, id: string, position: { x: number; y
   };
 }
 
+const triggerScopeLabels: Record<TriggerScope, { node: string; option: string; description: string; heading: string }> = {
+  all: {
+    node: "當用戶留言或傳送私訊",
+    option: "留言與私訊",
+    description: "貼文 / Reels 留言或私訊符合關鍵字時觸發。",
+    heading: "留言與私訊觸發條件",
+  },
+  dm: {
+    node: "當用戶傳送私訊",
+    option: "只有私訊",
+    description: "只在收到 IG 私訊（含限動回覆）時觸發。",
+    heading: "私訊觸發條件",
+  },
+  comment: {
+    node: "當用戶留言於貼文/Reels",
+    option: "只有留言",
+    description: "只在貼文或 Reels 留言時觸發。",
+    heading: "留言觸發條件",
+  },
+};
+
+function triggerScopeValue(value: unknown): TriggerScope {
+  return value === "dm" || value === "comment" ? value : "all";
+}
+
+function keywordSummary(keywords: string) {
+  if (!keywords.trim()) return "尚未設定";
+  const list = keywords.split(",").map((keyword) => keyword.trim());
+  return list.includes("*") ? "所有訊息" : keywords;
+}
+
+function triggerSummary(draft: FlowDraft) {
+  const keywords = keywordSummary(draft.keywords);
+  if (draft.triggerScope === "dm") return `私訊包含：${keywords}`;
+  if (draft.triggerScope === "comment") return `${postSelectionLabel(draft.postSelectionMode)} · 留言包含：${keywords}`;
+  return `${postSelectionLabel(draft.postSelectionMode)} · 留言或私訊包含：${keywords}`;
+}
+
+function templateTriggerScope(template: AutomationTemplate): TriggerScope {
+  if (template.categories.includes("dm") || template.categories.includes("story-reply")) return "dm";
+  if (template.categories.includes("post-comment") || template.categories.includes("live-comment")) return "comment";
+  return "all";
+}
+
 function makeTriggerNode(draft: FlowDraft, selected = false): Node<FlowNodeData> {
   return {
     id: "trigger",
@@ -979,10 +1029,10 @@ function makeTriggerNode(draft: FlowDraft, selected = false): Node<FlowNodeData>
     selected,
     data: {
       kind: "trigger",
-      label: "當用戶留言於貼文/Reels",
+      label: triggerScopeLabels[draft.triggerScope].node,
       summary:
         draft.triggerType === "keyword"
-          ? `${postSelectionLabel(draft.postSelectionMode)} · 留言包含：${draft.keywords || "尚未設定"}`
+          ? triggerSummary(draft)
           : draft.triggerType,
     },
   };
@@ -997,6 +1047,7 @@ function buildDraft(item?: AutomationItem): FlowDraft {
     name: item.name,
     enabled: item.enabled,
     triggerType: item.triggerType,
+    triggerScope: triggerScopeValue(config.triggerScope),
     keywords: keywordList(config).join(", "),
     match: config.match === "exact" ? "exact" : "contains",
     postSelectionMode: postModeValue(config.postSelectionMode),
@@ -1067,6 +1118,7 @@ function toPayload(draft: FlowDraft, nodes: Node<FlowNodeData>[], edges: Edge[])
         ? {
             keywords,
             match: draft.match,
+            triggerScope: draft.triggerScope,
             postSelectionMode: draft.postSelectionMode,
             selectedPostId: draft.selectedPostId,
             selectedPostLabel: draft.selectedPostLabel,
@@ -1161,8 +1213,12 @@ function StepConfigEditor({
       <div className="space-y-4">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">步驟 1 / 3</p>
-          <h3 className="mt-2 text-xl font-semibold text-zinc-950">留言觸發條件</h3>
-          <p className="mt-1 text-sm text-zinc-500">選擇哪些 IG 貼文或 Reels 的留言要進入這個自動化。</p>
+          <h3 className="mt-2 text-xl font-semibold text-zinc-950">{triggerScopeLabels[draft.triggerScope].heading}</h3>
+          <p className="mt-1 text-sm text-zinc-500">
+            {draft.triggerScope === "dm"
+              ? "設定哪些 IG 私訊要進入這個自動化。"
+              : "選擇哪些 IG 貼文或 Reels 的留言要進入這個自動化。"}
+          </p>
         </div>
         <label className="block text-sm">
           <span className="mb-1 block font-medium text-zinc-700">自動化名稱</span>
@@ -1173,6 +1229,32 @@ function StepConfigEditor({
           />
         </label>
 
+        <div className="space-y-2">
+          <p className="text-sm font-medium text-zinc-700">觸發來源</p>
+          <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="觸發來源">
+            {(["all", "dm", "comment"] as const).map((scope) => (
+              <button
+                key={scope}
+                type="button"
+                role="radio"
+                aria-checked={draft.triggerScope === scope}
+                onClick={() => onDraftChange({ ...draft, triggerScope: scope })}
+                data-testid={`trigger-scope-${scope}`}
+                className={`rounded-md border p-3 text-left transition ${
+                  draft.triggerScope === scope
+                    ? "border-blue-500 bg-blue-50 ring-1 ring-blue-200"
+                    : "border-zinc-200 bg-white hover:border-blue-200 hover:bg-zinc-50"
+                }`}
+              >
+                <span className="block font-medium text-zinc-950">{triggerScopeLabels[scope].option}</span>
+                <span className="mt-1 block text-xs leading-5 text-zinc-500">{triggerScopeLabels[scope].description}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {draft.triggerScope !== "dm" ? (
+          <>
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-medium text-zinc-700">貼文範圍</p>
@@ -1251,14 +1333,18 @@ function StepConfigEditor({
             ) : null}
           </div>
         ) : null}
+          </>
+        ) : null}
 
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-zinc-700">留言關鍵字</span>
+          <span className="mb-1 block font-medium text-zinc-700">{draft.triggerScope === "dm" ? "私訊關鍵字" : "觸發關鍵字"}</span>
           <input
             value={draft.keywords}
             onChange={(event) => onDraftChange({ ...draft, keywords: event.target.value })}
+            data-testid="trigger-keywords"
             className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
           />
+          <span className="mt-1 block text-xs leading-5 text-zinc-500">多個關鍵字用逗號分隔；輸入 * 代表所有訊息都觸發。</span>
         </label>
 
         <div className="grid grid-cols-2 gap-3">
