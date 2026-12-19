@@ -2,9 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { addDays } from "@/lib/billing/calculations";
 import { createReferralCredit, getWalletSummary } from "@/lib/billing/wallet-service";
 import { getDb } from "@/lib/db";
-import { loadProjectEnv } from "../scripts/load-env.mjs";
 
-loadProjectEnv();
 
 const db = getDb();
 const userId = "wallet-lifecycle-user";

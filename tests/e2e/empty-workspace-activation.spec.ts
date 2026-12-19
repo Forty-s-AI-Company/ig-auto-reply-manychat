@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "./fixtures";
 import dotenv from "dotenv";
 import { getAuthenticatedRouteSmokeGuard } from "./authenticated-route-smoke-guard";
 
@@ -87,7 +87,7 @@ test.describe("empty workspace activation path", () => {
     await expect(page.locator("body")).toContainText("現在可以先連接 Instagram 帳號");
     await expect(page.getByTestId("contacts-empty-connect-instagram")).toHaveAttribute("href", "/channels/connect");
     await expect(page.locator("body")).toContainText("前往標籤管理");
-    await expect(page.locator("body")).toContainText("CSV 匯入不是壞掉");
+    await expect(page.locator("body")).toContainText("CSV 匯入功能即將推出");
     await expectNoHorizontalOverflow(page);
 
     await page.getByTestId("contacts-empty-connect-instagram").click();

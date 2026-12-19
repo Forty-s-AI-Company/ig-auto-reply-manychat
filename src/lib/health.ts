@@ -1,4 +1,7 @@
 import { getDb } from "@/lib/db";
+import { withTimeout } from "@/lib/with-timeout";
+
+const REDIS_PING_TIMEOUT_MS = 2_000;
 
 export type HealthCheckState = "ok" | "degraded" | "down";
 
@@ -30,10 +33,14 @@ async function pingRedis() {
       enableReadyCheck: false,
       lazyConnect: true,
       maxRetriesPerRequest: 1,
+      connectTimeout: REDIS_PING_TIMEOUT_MS,
     });
+    // The failed ping already reports the outage; without a listener ioredis also
+    // logs "Unhandled error event" for every health check while Redis is down.
+    redis.on("error", () => {});
 
     try {
-      await redis.ping();
+      await withTimeout(redis.ping(), REDIS_PING_TIMEOUT_MS, "health redis ping");
       return { configured: true, ok: true };
     } finally {
       redis.disconnect();
@@ -74,4 +81,16 @@ export async function getHealthCheckResult(): Promise<HealthCheckResult> {
     timestamp: new Date().toISOString(),
     service: "inboxpilot",
   };
+}
+
+/**
+ * Status shown to workspace users on the dashboard. Redis is an optional accelerator:
+ * jobs are persisted in the database and rate limits fall back to memory, so a missing
+ * Redis is normal and an unreachable one only degrades the service. Only a database
+ * outage makes the product unusable. `/api/health` keeps the stricter monitor semantics.
+ */
+export function getDashboardSystemStatus(result: HealthCheckResult): HealthCheckState {
+  if (!result.checks.database.ok) return "down";
+  if (result.checks.redis.configured && !result.checks.redis.ok) return "degraded";
+  return "ok";
 }

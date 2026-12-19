@@ -1,6 +1,7 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "./fixtures";
 import dotenv from "dotenv";
 import { getAuthenticatedRouteSmokeGuard } from "./authenticated-route-smoke-guard";
+import { openAutomationTemplateDialog } from "./automation-helpers";
 
 dotenv.config({ path: ".env", quiet: true });
 dotenv.config({ path: ".env.local", override: true, quiet: true });
@@ -44,9 +45,9 @@ test.describe("automations editor polish", () => {
     });
 
     await page.setViewportSize({ width: 1366, height: 768 });
-    await login(page, testInfo, adminEmail, adminPassword);
+    await login(page, testInfo, adminEmail!, adminPassword!);
     await page.goto("/automations", { waitUntil: "domcontentloaded" });
-    await page.getByTestId("automation-header-create-cta").click();
+    await openAutomationTemplateDialog(page);
     await page.getByRole("button", { name: "從空白開始" }).click();
 
     const canvas = page.getByTestId("automation-flow-canvas");
@@ -70,9 +71,9 @@ test.describe("automations editor polish", () => {
 
   test("confirms destructive node deletion before changing the draft", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1366, height: 768 });
-    await login(page, testInfo, adminEmail, adminPassword);
+    await login(page, testInfo, adminEmail!, adminPassword!);
     await page.goto("/automations", { waitUntil: "domcontentloaded" });
-    await page.getByTestId("automation-header-create-cta").click();
+    await openAutomationTemplateDialog(page);
     await page.getByRole("button", { name: "從空白開始" }).click();
 
     await page.getByTestId("flow-add-node").click();
@@ -94,9 +95,9 @@ test.describe("automations editor polish", () => {
 
   test("shows a clear mobile canvas limitation notice", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await login(page, testInfo, adminEmail, adminPassword);
+    await login(page, testInfo, adminEmail!, adminPassword!);
     await page.goto("/automations", { waitUntil: "domcontentloaded" });
-    await page.getByTestId("automation-header-create-cta").click();
+    await openAutomationTemplateDialog(page);
     await page.getByRole("button", { name: "從空白開始" }).click();
 
     await expect(page.getByTestId("automation-mobile-canvas-notice")).toBeVisible();
@@ -106,7 +107,7 @@ test.describe("automations editor polish", () => {
 
   test("keeps mobile automation dialogs scroll-safe", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await login(page, testInfo, adminEmail, adminPassword);
+    await login(page, testInfo, adminEmail!, adminPassword!);
     await page.goto("/automations", { waitUntil: "domcontentloaded" });
 
     await page.getByRole("button", { name: "新增資料夾" }).click();
@@ -115,8 +116,7 @@ test.describe("automations editor polish", () => {
     await page.getByRole("button", { name: "取消" }).click();
     await expect(page.getByTestId("automation-folder-dialog")).toHaveCount(0);
 
-    await page.getByTestId("automation-header-create-cta").click();
-    await expect(page.getByTestId("automation-template-dialog")).toBeVisible();
+    await openAutomationTemplateDialog(page);
     await expectNoHorizontalOverflow(page);
     await page.getByLabel("關閉模板選擇").click();
     await expect(page.getByTestId("automation-template-dialog")).toHaveCount(0);

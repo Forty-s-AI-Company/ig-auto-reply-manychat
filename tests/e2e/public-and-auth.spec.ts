@@ -1,6 +1,7 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "./fixtures";
 import dotenv from "dotenv";
 import { getAuthenticatedRouteSmokeGuard } from "./authenticated-route-smoke-guard";
+import { openAutomationTemplateDialog } from "./automation-helpers";
 
 dotenv.config({ path: ".env", quiet: true });
 dotenv.config({ path: ".env.local", override: true, quiet: true });
@@ -142,7 +143,7 @@ test.describe("authenticated route smoke", () => {
 
   test.beforeEach(async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await loginForAuthenticatedSmoke(page, testInfo, adminEmail, adminPassword);
+    await loginForAuthenticatedSmoke(page, testInfo, adminEmail!, adminPassword!);
     await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/dashboard/);
   });
@@ -194,8 +195,7 @@ test.describe("authenticated route smoke", () => {
 
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto("/automations", { waitUntil: "domcontentloaded" });
-    await page.getByTestId("automation-header-create-cta").click();
-    await expect(page.getByTestId("automation-template-dialog")).toBeVisible();
+    await openAutomationTemplateDialog(page);
     await page.getByTestId("automation-template-blank-start").click();
     await expect(page.getByTestId("automation-canvas-editor-hint")).toBeVisible();
     await expect(page.getByTestId("automation-canvas-editor-hint")).toContainText("點選節點即可編輯");
@@ -354,8 +354,14 @@ test.describe("authenticated route smoke", () => {
     await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
     const inboxMenuLink = page.getByTestId("admin-mobile-nav-link-inbox");
 
-    await page.getByRole("button", { name: "開啟選單" }).click();
-    await expect(inboxMenuLink).toBeVisible();
+    // The page can still be hydrating after domcontentloaded, so an early click may be dropped.
+    // Retry until the menu opens, without clicking again once it is open (that would close it).
+    await expect(async () => {
+      if (!(await inboxMenuLink.isVisible())) {
+        await page.getByRole("button", { name: "開啟選單" }).click();
+      }
+      await expect(inboxMenuLink).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 15_000 });
     await expect(page.getByTestId("admin-mobile-nav-link-channels")).toContainText("設定");
     await expect(page.getByTestId("admin-mobile-nav-link-referrals")).toContainText("推薦活動");
     await expect(page.getByTestId("admin-mobile-nav-link-billing")).toHaveCount(0);

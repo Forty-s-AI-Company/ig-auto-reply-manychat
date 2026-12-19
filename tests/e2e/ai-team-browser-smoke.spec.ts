@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "./fixtures";
 import dotenv from "dotenv";
 import { getAuthenticatedRouteSmokeGuard } from "./authenticated-route-smoke-guard";
 
@@ -52,7 +52,7 @@ test.describe("AI_TEAM browser smoke", () => {
     test.skip(!adminEmail || !adminPassword, "ADMIN_EMAIL and ADMIN_PASSWORD are required for authenticated browser smoke.");
     test.skip(guard.shouldSkip, guard.reason);
 
-    await login(page, testInfo, adminEmail, adminPassword);
+    await login(page, testInfo, adminEmail!, adminPassword!);
 
     const metaError =
       "Meta 未核發 Instagram 訊息讀取權限，請確認您的 Meta 應用是否已通過 App Review，或使用的是否為測試 Sandbox 帳號。";
