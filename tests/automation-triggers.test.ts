@@ -59,7 +59,7 @@ describe("automation triggers", () => {
     await handleInboundMessage({ ...inbound, externalId: "matched", text: "help" });
     await handleInboundMessage({ ...inbound, channelType: "mock", externalId: "mock", text: "hello" });
     const otherWorkspace = await db.workspace.create({
-      data: { name: "Other Instagram Workspace", slug: "other-instagram-workspace" },
+      data: { name: "Other Instagram Workspace", slug: `other-instagram-workspace-${Date.now()}` },
     });
     await handleInboundMessage({ ...inbound, workspaceId: otherWorkspace.id, externalId: "other", text: "hello" });
     await db.automation.update({ where: { id: fallback.id }, data: { enabled: false } });
