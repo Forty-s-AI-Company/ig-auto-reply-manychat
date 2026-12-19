@@ -101,14 +101,24 @@ function getCreateDisabledReason(form: FormState, audienceCount: number) {
   return `請先補齊 ${missing.join("、")}，才能建立廣播草稿。`;
 }
 
+export type BroadcastQuota = { planName: string; limit: number | null; used: number };
+
+export function getBroadcastQuotaBlockReason(quota?: BroadcastQuota) {
+  if (!quota || quota.limit === null || quota.used < quota.limit) return "";
+  if (quota.limit === 0) return `${quota.planName} 方案不包含廣播活動，升級方案後即可建立廣播。`;
+  return `${quota.planName} 方案最多可建立 ${quota.limit} 個廣播，目前已用完，請升級或加購額度。`;
+}
+
 export function BroadcastsClient({
   initialBroadcasts,
   tags,
   segments,
+  quota,
 }: {
   initialBroadcasts: BroadcastItem[];
   tags: Option[];
   segments: Option[];
+  quota?: BroadcastQuota;
 }) {
   const defaultAudienceType = segments.length > 0 ? "segment" : "tag";
   const defaultAudienceId = segments[0]?.id || tags[0]?.id || "";
@@ -125,7 +135,8 @@ export function BroadcastsClient({
   const [deleteTarget, setDeleteTarget] = useState<BroadcastItem | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const audienceOptions = form.audienceType === "segment" ? segments : tags;
-  const createDisabledReason = getCreateDisabledReason(form, audienceOptions.length);
+  const quotaBlockReason = getBroadcastQuotaBlockReason(quota);
+  const createDisabledReason = quotaBlockReason || getCreateDisabledReason(form, audienceOptions.length);
   const canSubmit = !createDisabledReason;
 
   const totals = useMemo(
@@ -215,6 +226,14 @@ export function BroadcastsClient({
             <h2 className="text-lg font-semibold text-[var(--text-primary)]">新增廣播活動</h2>
             <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">選擇標籤或分眾，撰寫訊息，先建立草稿再預覽發送名單。</p>
           </div>
+          {quotaBlockReason ? (
+            <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900" role="status" data-testid="broadcast-quota-blocked">
+              <p>{quotaBlockReason}</p>
+              <a href="/billing" className="mt-1 inline-flex font-semibold underline underline-offset-2">
+                查看方案與用量
+              </a>
+            </div>
+          ) : null}
           <div className="mt-5 space-y-4">
             <Field label="活動名稱">
               <input className="ip-input w-full" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} placeholder="例如：五月回購提醒" />

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { getBroadcastQuotaBlockReason } from "@/components/BroadcastsClient";
 
 describe("Broadcasts disabled UX", () => {
   it("shows concrete reasons for disabled broadcast draft and row actions", () => {
@@ -30,5 +31,15 @@ describe("Broadcasts disabled UX", () => {
     expect(source).toContain('showFeedback("danger", body?.error || "刪除廣播活動失敗。")');
     expect(source).toContain('role={feedback.tone === "danger" ? "alert" : "status"}');
     expect(source).toContain('aria-live="polite"');
+  });
+
+  it("blocks the draft form up front when the plan has no broadcasts left", () => {
+    expect(getBroadcastQuotaBlockReason({ planName: "Trial", limit: 0, used: 0 })).toBe(
+      "Trial 方案不包含廣播活動，升級方案後即可建立廣播。",
+    );
+    expect(getBroadcastQuotaBlockReason({ planName: "Starter", limit: 1, used: 1 })).toContain("最多可建立 1 個廣播");
+    expect(getBroadcastQuotaBlockReason({ planName: "Starter", limit: 1, used: 0 })).toBe("");
+    expect(getBroadcastQuotaBlockReason({ planName: "Agency", limit: null, used: 99 })).toBe("");
+    expect(getBroadcastQuotaBlockReason(undefined)).toBe("");
   });
 });
