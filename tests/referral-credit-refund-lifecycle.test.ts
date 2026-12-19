@@ -3,9 +3,7 @@ import { addDays } from "@/lib/billing/calculations";
 import { markInvoiceRefunded } from "@/lib/billing/invoice-service";
 import { createReferralCredit } from "@/lib/billing/wallet-service";
 import { getDb } from "@/lib/db";
-import { loadProjectEnv } from "../scripts/load-env.mjs";
 
-loadProjectEnv();
 
 const db = getDb();
 const fixtureIds = ["pending-refund", "available-refund"];

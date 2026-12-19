@@ -7,7 +7,7 @@ vi.mock("@/lib/db", () => ({
 import { GET } from "@/app/api/health/route";
 import { GET as STAGING_GET } from "@/app/api/health/staging/route";
 import { getDb } from "@/lib/db";
-import { getHealthCheckResult, getStagingHealthCheckResult } from "@/lib/health";
+import { getDashboardSystemStatus, getHealthCheckResult, getStagingHealthCheckResult, type HealthCheckResult } from "@/lib/health";
 
 const mockedGetDb = vi.mocked(getDb);
 
@@ -117,5 +117,26 @@ describe("health check", () => {
     expect(response.status).toBe(503);
     expect(body.checks.staging.ok).toBe(false);
     expect(body.checks.staging.reasons).toContain("db_env_not_staging");
+  });
+});
+
+describe("dashboard system status", () => {
+  const base = (database: boolean, redis: HealthCheckResult["checks"]["redis"]): HealthCheckResult => ({
+    status: "ok",
+    checks: { database: { ok: database }, redis },
+    timestamp: new Date(0).toISOString(),
+    service: "inboxpilot",
+  });
+
+  it("is ok when the database works and Redis is not configured", () => {
+    expect(getDashboardSystemStatus(base(true, { configured: false, ok: false, reason: "not_configured" }))).toBe("ok");
+  });
+
+  it("is degraded, not down, when a configured Redis is unreachable", () => {
+    expect(getDashboardSystemStatus(base(true, { configured: true, ok: false, reason: "timeout" }))).toBe("degraded");
+  });
+
+  it("is down when the database is unavailable", () => {
+    expect(getDashboardSystemStatus(base(false, { configured: true, ok: true }))).toBe("down");
   });
 });

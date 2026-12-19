@@ -216,3 +216,15 @@ export async function getStagingHealthCheckResult(host: string): Promise<Staging
     },
   };
 }
+
+/**
+ * Status shown to workspace users on the dashboard. Redis is an optional accelerator:
+ * jobs are persisted in the database and rate limits fall back to memory, so a missing
+ * Redis is normal and an unreachable one only degrades the service. Only a database
+ * outage makes the product unusable. `/api/health` keeps the stricter monitor semantics.
+ */
+export function getDashboardSystemStatus(result: HealthCheckResult): HealthCheckState {
+  if (!result.checks.database.ok) return "down";
+  if (result.checks.redis.configured && !result.checks.redis.ok) return "degraded";
+  return "ok";
+}
