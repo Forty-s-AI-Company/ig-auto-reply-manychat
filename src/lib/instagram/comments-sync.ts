@@ -1,5 +1,6 @@
 import type { Channel } from "@prisma/client";
 import { executeAutomation } from "@/lib/automation/engine";
+import { keywordMatches, triggerScopeAllows } from "@/lib/automation/triggers";
 import {
   findMetaChannelForComment,
   getMetaGlobalInstagramBusinessAccountId,
@@ -76,12 +77,6 @@ export function getSafeInstagramCommentSyncError(error: unknown) {
 
 function asRecord(value: unknown) {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-}
-
-function keywordMatches(text: string, config: Record<string, unknown>) {
-  const value = text.toLowerCase();
-  const keywords = Array.isArray(config.keywords) ? config.keywords.map(String) : [];
-  return keywords.some((keyword) => value.includes(keyword.toLowerCase()));
 }
 
 function postMatches(mediaId: string, config: Record<string, unknown>) {
@@ -172,7 +167,7 @@ export async function processInstagramCommentEvent(
   });
   const matchedAutomation = automations.find((automation) => {
     const config = asRecord(automation.triggerConfigJson);
-    return postMatches(comment.mediaId, config) && keywordMatches(comment.text, config);
+    return triggerScopeAllows(config, "comment") && postMatches(comment.mediaId, config) && keywordMatches(comment.text, config);
   });
   if (!matchedAutomation) return { status: "ignored", commentId: comment.commentId, reason: "no_matching_automation" };
 

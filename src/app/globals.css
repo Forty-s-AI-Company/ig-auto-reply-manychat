@@ -310,8 +310,9 @@ a {
 }
 
 .ip-main-content {
+  /* No z-index: a stacking context here would trap every page modal (z-50) below the
+     fixed sidebar (z-40). Later positioned siblings already paint above ::before. */
   position: relative;
-  z-index: 1;
 }
 
 .ip-card-dots {
