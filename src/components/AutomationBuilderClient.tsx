@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AutomationScopeBanner } from "@/components/AutomationScopeBanner";
+import { findUnfilledPlaceholders } from "@/lib/automation/placeholders";
 
 type StepType = "send_message" | "add_tag" | "remove_tag" | "wait" | "condition" | "ai_reply" | "set_field";
 type TriggerType = "keyword" | "new_contact" | "manual" | "webhook";
@@ -1086,6 +1087,13 @@ function buildGraph(draft: FlowDraft, item?: AutomationItem) {
   return { nodes, edges };
 }
 
+function payloadUnfilledPlaceholders(payload: ReturnType<typeof toPayload>) {
+  const config = payload.triggerConfigJson as Record<string, unknown>;
+  const texts = payload.steps.map((step) => String(step.configJson.text || ""));
+  if (config.publicReplyEnabled !== false) texts.push(String(config.publicReplyText || ""));
+  return [...new Set(texts.flatMap((text) => findUnfilledPlaceholders(text)))];
+}
+
 function toPayload(draft: FlowDraft, nodes: Node<FlowNodeData>[], edges: Edge[]) {
   const keywords = draft.keywords
     .split(",")
@@ -1231,7 +1239,7 @@ function StepConfigEditor({
 
         <div className="space-y-2">
           <p className="text-sm font-medium text-zinc-700">觸發來源</p>
-          <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="觸發來源">
+          <div className="grid gap-2" role="radiogroup" aria-label="觸發來源">
             {(["all", "dm", "comment"] as const).map((scope) => (
               <button
                 key={scope}
@@ -1848,6 +1856,12 @@ function FlowBuilderInner({
         throw new Error("請至少設定一個關鍵字。");
       }
       if (!payload.steps.length) throw new Error("請至少新增一個流程節點。");
+      const unfilled = payload.enabled ? payloadUnfilledPlaceholders(payload) : [];
+      if (unfilled.length) {
+        throw new Error(
+          `訊息中還有尚未填寫的內容：${unfilled.join("、")}。請換成實際的連結或文字，或先把自動化設為停用再儲存。`,
+        );
+      }
 
       const endpoint = draft.id ? `/api/automations/${draft.id}` : "/api/automations";
       const response = await fetch(endpoint, {
