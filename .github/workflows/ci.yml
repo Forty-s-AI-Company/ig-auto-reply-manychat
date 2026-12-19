@@ -52,7 +52,7 @@ jobs:
       - run: npm run build
 
   full-release-auth-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: lint-test
     services:
       postgres:
@@ -99,7 +99,7 @@ jobs:
       - run: npm run test:e2e:inbox
 
   simple-release-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: lint-test
     services:
       postgres:
