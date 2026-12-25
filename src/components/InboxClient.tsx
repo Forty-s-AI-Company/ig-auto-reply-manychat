@@ -28,6 +28,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ContactTagCreateButton } from "@/components/ContactTagCreateButton";
 import { mergeConversations, oldestActivity } from "@/lib/inbox-merge";
+import { readInstagramAttachment } from "@/lib/instagram/attachments";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 type Tag = { id: string; name: string; color: string };
@@ -49,6 +50,8 @@ type Conversation = {
     email?: string | null;
     phone?: string | null;
     consentStatus?: string;
+    lastInboundAt?: string | null;
+    metadataJson?: unknown;
     tags: { tag: Tag }[];
     fieldValues?: ContactFieldValue[];
   };
@@ -163,13 +166,15 @@ function latestAt(conversation: Conversation) {
 }
 
 function dateLabel(value: string) {
-  return new Intl.DateTimeFormat("zh-TW", {
+  const label = new Intl.DateTimeFormat("zh-TW", {
     timeZone: DISPLAY_TIME_ZONE,
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(value));
+  // Server and browser can use different invisible spaces here, which React reports as a mismatch.
+  return label.replace(/\s/g, " ");
 }
 
 function initials(name: string) {
@@ -1010,7 +1015,7 @@ export function InboxClient({
                       aria-label={`選取 ${conversation.contact.displayName}`}
                       className="mt-3 h-4 w-4 shrink-0 rounded border-[#d7dbe0]"
                     />
-                    <Avatar name={conversation.contact.displayName} />
+                    <Avatar name={conversation.contact.displayName} contactId={conversation.contact.id} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate text-sm font-semibold text-[#111827]">{conversation.contact.displayName}</p>
@@ -1116,7 +1121,7 @@ export function InboxClient({
                       >
                         返回清單
                       </button>
-                      <Avatar name={selected.contact.displayName} small />
+                      <Avatar name={selected.contact.displayName} contactId={selected.contact.id} small />
                       <select
                         value={selected.assignedToId || ""}
                         onChange={(event) =>
@@ -1285,6 +1290,14 @@ export function InboxClient({
                           >
                             {message.messageType === "system" ? (
                               <p className="mb-1 text-xs font-semibold text-amber-700">內部備註</p>
+                            ) : null}
+                            {readInstagramAttachment(message.payloadJson)?.type === "image" ? (
+                              <InstagramImage
+                                src={`/api/messages/${message.id}/image`}
+                                alt="對方傳送的圖片"
+                                className="mb-1 max-h-72 max-w-full rounded-md object-contain"
+                                fallback={<p className="text-xs text-[#667085]">圖片已無法顯示，請到 Instagram 查看。</p>}
+                              />
                             ) : null}
                             <p className="whitespace-pre-wrap">{message.text || "空白訊息"}</p>
                             <p className="mt-1 text-right text-[11px] text-[#98a2b3]" suppressHydrationWarning>
@@ -1480,13 +1493,35 @@ function ComposerIconButton({
   );
 }
 
+/** Shows nothing until the picture has really loaded, so a missing one never looks broken. */
+function InstagramImage({ src, alt, className, fallback }: { src: string; alt: string; className: string; fallback?: ReactNode }) {
+  const [failedSrc, setFailedSrc] = useState("");
+  if (failedSrc === src) return fallback || null;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- served by our own API route, already sized by Instagram
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      loading="lazy"
+      ref={(image) => {
+        // The error can fire before React attaches its handler on the first page load.
+        if (image?.complete && image.naturalWidth === 0) setFailedSrc(src);
+      }}
+      onError={() => setFailedSrc(src)}
+    />
+  );
+}
+
 function Avatar({
   name,
+  contactId,
   small = false,
   large = false,
   testId,
 }: {
   name: string;
+  contactId?: string;
   small?: boolean;
   large?: boolean;
   testId?: string;
@@ -1494,12 +1529,15 @@ function Avatar({
   return (
     <div
       data-testid={testId}
-      className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-300 to-amber-500 font-bold text-white ${
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-orange-300 to-amber-500 font-bold text-white ${
         large ? "h-28 w-28 text-3xl" : small ? "h-7 w-7 text-xs" : "h-10 w-10 text-sm"
       }`}
       aria-label={`${name} 的聯絡人頭像`}
     >
       {initials(name)}
+      {contactId ? (
+        <InstagramImage key={contactId} src={`/api/contacts/${contactId}/avatar`} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      ) : null}
     </div>
   );
 }
@@ -1712,13 +1750,14 @@ function ContactPanel({
 
       <div className="border-b border-[#d7dbe0] px-4 py-6 text-center">
         <div className="flex justify-center">
-          <Avatar name={selected.contact.displayName} large testId="inbox-contact-avatar" />
+          <Avatar name={selected.contact.displayName} contactId={selected.contact.id} large testId="inbox-contact-avatar" />
         </div>
         <p className={`mt-4 text-sm font-medium ${consentState.tone}`}>{consentState.label}</p>
         <p className="mt-1 text-xs text-[#98a2b3]">訂閱狀態管理將在聯絡人詳情頁完成，這裡先維持唯讀摘要。</p>
-        <p className="mt-2 text-sm text-[#667085]">聯絡時間：未知</p>
-        <p className="mt-2 text-sm text-[#667085]">{selected.contact.externalId}</p>
-        <p className="mt-2 text-sm text-[#667085]">透過 Instagram 訂閱</p>
+        <p className="mt-2 text-sm text-[#667085]">
+          最近來訊：{selected.contact.lastInboundAt ? dateLabel(selected.contact.lastInboundAt) : "尚無"}
+        </p>
+        <InstagramProfileFacts metadata={selected.contact.metadataJson} />
         <p className="mt-1 text-sm font-medium text-[#006fe6]">
           {selected.contact.username ? `@${selected.contact.username}` : selected.contact.displayName}
         </p>
@@ -1905,6 +1944,21 @@ function ContactPanel({
         </div>
       </PanelSection>
     </div>
+  );
+}
+
+function InstagramProfileFacts({ metadata }: { metadata: unknown }) {
+  const profile = (metadata as { instagramProfile?: { followerCount?: number; verified?: boolean; followsYou?: boolean } } | null)?.instagramProfile;
+  const facts = [
+    typeof profile?.followerCount === "number" ? `粉絲 ${profile.followerCount.toLocaleString("zh-TW")}` : "",
+    profile?.verified ? "已認證帳號" : "",
+    typeof profile?.followsYou === "boolean" ? (profile.followsYou ? "已追蹤你" : "尚未追蹤你") : "",
+  ].filter(Boolean);
+  if (facts.length === 0) return null;
+  return (
+    <p className="mt-2 text-sm text-[#667085]" data-testid="inbox-contact-instagram-facts">
+      {facts.join(" · ")}
+    </p>
   );
 }
 

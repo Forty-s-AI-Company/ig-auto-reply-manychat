@@ -2,6 +2,7 @@ import { Prisma, type ChannelType, type ConsentStatus } from "@prisma/client";
 import { assertCanSendAutomation, recordMessageEvent } from "@/lib/billing/usage-service";
 import { getChannelAdapter } from "@/lib/channels";
 import { getDb } from "@/lib/db";
+import { readInstagramContactProfile, type InstagramContactProfile } from "@/lib/instagram/contact-profile";
 import { enqueueJobs } from "@/lib/queue";
 import { getDefaultWorkspaceId } from "@/lib/workspaces";
 
@@ -17,6 +18,7 @@ export type InboundMessageInput = {
   consentStatus?: ConsentStatus;
   payload?: unknown;
   metadataJson?: Record<string, unknown>;
+  instagramProfile?: InstagramContactProfile;
   workspaceId?: string;
   skipAutomations?: boolean;
   deferAutomations?: boolean;
@@ -69,10 +71,13 @@ export async function findOrCreateOpenConversation(contactId: string, channelId:
  * answer that DM instead: Meta rejects private replies to comments older than 7 days.
  */
 function metadataWithoutPendingComment(metadata: unknown) {
-  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return undefined;
-  const { commentId, ...rest } = metadata as Record<string, unknown>;
+  const { commentId, ...rest } = asMetadata(metadata);
   if (!commentId || rest.commentPrivateReplyUsed === commentId) return undefined;
-  return rest as Prisma.InputJsonValue;
+  return rest;
+}
+
+function asMetadata(metadata: unknown): Record<string, unknown> {
+  return metadata && typeof metadata === "object" && !Array.isArray(metadata) ? (metadata as Record<string, unknown>) : {};
 }
 
 export async function handleInboundMessage(input: InboundMessageInput) {
@@ -96,6 +101,11 @@ export async function handleInboundMessage(input: InboundMessageInput) {
     (channel.type === "instagram" || channel.type === "messenger") &&
     Boolean(existingContact && existingContact.displayName !== input.externalId);
 
+  const instagramProfile = input.instagramProfile || readInstagramContactProfile(existingContact?.metadataJson);
+  const withProfile = (metadata: Record<string, unknown>) =>
+    ({ ...metadata, ...(instagramProfile ? { instagramProfile } : {}) }) as Prisma.InputJsonValue;
+  const updatedMetadata = input.metadataJson || metadataWithoutPendingComment(existingContact?.metadataJson);
+
   const contact = await db.contact.upsert({
     where: { channelId_externalId: { channelId: channel.id, externalId: input.externalId } },
     update: {
@@ -103,9 +113,7 @@ export async function handleInboundMessage(input: InboundMessageInput) {
       username: input.username,
       lastInboundAt: now,
       consentStatus: input.consentStatus || undefined,
-      metadataJson: input.metadataJson
-        ? (input.metadataJson as Prisma.InputJsonValue)
-        : metadataWithoutPendingComment(existingContact?.metadataJson),
+      metadataJson: updatedMetadata || input.instagramProfile ? withProfile(updatedMetadata || asMetadata(existingContact?.metadataJson)) : undefined,
     },
     create: {
       channelId: channel.id,
@@ -114,7 +122,7 @@ export async function handleInboundMessage(input: InboundMessageInput) {
       username: input.username,
       lastInboundAt: now,
       consentStatus: input.consentStatus || "unknown",
-      metadataJson: (input.metadataJson || {}) as Prisma.InputJsonValue,
+      metadataJson: withProfile(input.metadataJson || {}),
     },
   });
 

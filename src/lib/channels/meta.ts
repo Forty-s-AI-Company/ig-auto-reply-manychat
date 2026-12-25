@@ -3,6 +3,7 @@ import { Prisma, type Channel } from "@prisma/client";
 import type { ChannelAdapter } from "@/lib/channels";
 import { getDb } from "@/lib/db";
 import { isProductionDeploymentEnv } from "@/lib/deployment-env";
+import { readInstagramAttachment } from "@/lib/instagram/attachments";
 import { encryptSecret, tryDecryptSecret } from "@/lib/secrets";
 
 const DEFAULT_GRAPH_API_VERSION = "v25.0";
@@ -209,7 +210,8 @@ function getEventText(event: MetaMessagingEvent) {
   const postbackText = event.postback?.title?.trim() || event.postback?.payload?.trim();
   if (postbackText) return postbackText;
 
-  if (event.message?.attachments?.length) return "[非文字訊息]";
+  const attachment = readInstagramAttachment(event);
+  if (attachment) return attachment.label;
   return "";
 }
 
