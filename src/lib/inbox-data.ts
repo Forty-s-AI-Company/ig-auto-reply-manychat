@@ -58,27 +58,27 @@ export function getConversationList(input: ScopedListInput) {
   });
 }
 
-export function getConversationApiList(input: ScopedListInput) {
-  return getServerCache(scopedCacheKey("conversation-api-list", input), INBOX_DATA_CACHE_TTL_MS, async () => {
-    const limit = Math.min(Math.max(input.limit || 25, 1), 50);
-    const channelWhere = inboxChannelWhere(input.selectedChannelId, input.workspaceId);
-
-    return getDb().conversation.findMany({
-      where: channelWhere,
-      orderBy: [{ lastMessageAt: "desc" }, { updatedAt: "desc" }],
-      take: limit,
-      include: {
-        contact: {
-          include: {
-            tags: { include: { tag: true } },
-            fieldValues: { include: { definition: true } },
-          },
+/** Not cached: the open inbox polls this, and stale rows would undo changes the user just made. */
+export function getConversationApiList(input: ScopedListInput & { before?: Date }) {
+  const limit = Math.min(Math.max(input.limit || 25, 1), 50);
+  return getDb().conversation.findMany({
+    where: {
+      ...inboxChannelWhere(input.selectedChannelId, input.workspaceId),
+      ...(input.before ? { lastMessageAt: { lt: input.before } } : {}),
+    },
+    orderBy: [{ lastMessageAt: "desc" }, { updatedAt: "desc" }],
+    take: limit,
+    include: {
+      contact: {
+        include: {
+          tags: { include: { tag: true } },
+          fieldValues: { include: { definition: true } },
         },
-        channel: { select: publicChannelSelect },
-        assignedTo: { select: { id: true, name: true, email: true } },
-        messages: { orderBy: { createdAt: "desc" }, take: 10 },
       },
-    });
+      channel: { select: publicChannelSelect },
+      assignedTo: { select: { id: true, name: true, email: true } },
+      messages: { orderBy: { createdAt: "desc" }, take: 10 },
+    },
   });
 }
 

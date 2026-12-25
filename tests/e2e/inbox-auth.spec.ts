@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { PrismaClient } from "@prisma/client";
 import dotenv from "dotenv";
 import { getAuthenticatedRouteSmokeGuard } from "./authenticated-route-smoke-guard";
 
@@ -254,5 +255,63 @@ test.describe("inbox authenticated smoke", () => {
     await page.getByTestId("inbox-composer-textarea").fill(`E2E outbound reply ${Date.now()}`);
     await page.getByTestId("inbox-send-message").click();
     await expect(page.getByTestId("inbox-notice")).toContainText(/訊息已送出到 Instagram|Instagram 回覆未送出/);
+  });
+
+  test("shows new messages without moving a reply that is being written, and loads older conversations", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name.includes("mobile"), "The conversation list and composer are only side by side on desktop.");
+    const db = new PrismaClient({ datasources: { db: { url: process.env.TEST_DATABASE_URL || process.env.DATABASE_URL } } });
+    const channel = await db.channel.findFirstOrThrow({ where: { name: "Instagram E2E" } });
+    const prefix = `live-${loginRunId}`;
+    const addConversation = async (name: string, lastMessageAt: Date) => {
+      const contact = await db.contact.create({
+        data: { channelId: channel.id, externalId: `${prefix}-${name}`, displayName: name, metadataJson: {} },
+      });
+      await db.conversation.create({
+        data: {
+          contactId: contact.id,
+          channelId: channel.id,
+          status: "open",
+          lastMessageAt,
+          messages: {
+            create: { contactId: contact.id, channelId: channel.id, direction: "inbound", messageType: "text", text: `${name} 的訊息`, payloadJson: {}, createdAt: lastMessageAt },
+          },
+        },
+      });
+    };
+
+    try {
+      for (let day = 1; day <= 30; day += 1) await addConversation(`舊對話 ${day}`, new Date(Date.now() - day * 86_400_000));
+
+      await page.goto("/inbox", { waitUntil: "domcontentloaded" });
+      const row = (name: string) => page.getByTestId("inbox-conversation-row").filter({ hasText: name });
+      await row("E2E 測試聯絡人 A").first().click();
+      await page.getByTestId("inbox-composer-textarea").fill("寫到一半的回覆");
+
+      await addConversation("剛傳訊息的人", new Date());
+      await expect(row("剛傳訊息的人")).toBeVisible({ timeout: 25_000 });
+      await expect(page.getByTestId("inbox-conversation-row").first()).toContainText("剛傳訊息的人");
+      await expect(page.getByTestId("inbox-composer-textarea")).toHaveValue("寫到一半的回覆");
+      await expect(row("E2E 測試聯絡人 A").first()).toHaveClass(/bg-\[#f2f4f7\]/);
+
+      await expect(row("舊對話 30")).toHaveCount(0);
+      await page.getByTestId("inbox-load-older").click();
+      await expect(row("舊對話 30")).toBeVisible();
+      await expect(page.getByTestId("inbox-load-older")).toHaveCount(0);
+      await expect(page.getByTestId("inbox-composer-textarea")).toHaveValue("寫到一半的回覆");
+
+      // A reply started while a filter hides the selected conversation belongs to the one on screen.
+      await page.getByTestId("inbox-composer-textarea").fill("");
+      const search = page.getByPlaceholder("搜尋收件匣對話");
+      await search.fill("舊對話 29");
+      await expect(page.getByTestId("inbox-conversation-row")).toHaveCount(1);
+      await page.getByTestId("inbox-composer-textarea").pressSequentially("給 29 的回覆");
+      await search.fill("");
+      await expect(row("E2E 測試聯絡人 A").first()).toBeVisible();
+      await expect(row("舊對話 29")).toHaveClass(/bg-\[#f2f4f7\]/);
+      await expect(page.getByTestId("inbox-composer-textarea")).toHaveValue("給 29 的回覆");
+    } finally {
+      await db.contact.deleteMany({ where: { externalId: { startsWith: prefix } } });
+      await db.$disconnect();
+    }
   });
 });
