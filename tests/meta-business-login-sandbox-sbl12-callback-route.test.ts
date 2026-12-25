@@ -11,7 +11,10 @@ const mocks = vi.hoisted(() => ({
   getDefaultWorkspaceId: vi.fn(),
   getCurrentUser: vi.fn(),
   recordAuditEvent: vi.fn(),
+  findMembership: vi.fn(),
 }));
+
+vi.mock("@/lib/db", () => ({ getDb: () => ({ workspaceUser: { findUnique: mocks.findMembership } }) }));
 
 vi.mock("next/headers", () => ({
   cookies: vi.fn(async () => ({
@@ -133,6 +136,7 @@ describe("SBL-12 production callback sandbox capture guard", () => {
     mocks.readPopupState.mockResolvedValue({ provider: "meta-instagram", transport: "popup" });
     mocks.clearPopupState.mockResolvedValue(undefined);
     mocks.getCurrentUser.mockResolvedValue({ id: "user-reviewer" });
+    mocks.findMembership.mockResolvedValue({ userId: "user-reviewer" });
 
     const { GET } = await import("@/app/api/meta/oauth/callback/route");
     const request = new Request(

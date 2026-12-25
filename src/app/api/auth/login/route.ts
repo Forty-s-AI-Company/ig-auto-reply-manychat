@@ -23,7 +23,10 @@ export async function POST(request: Request) {
   });
   if (rateLimitFailure) return rateLimitFailure;
 
-  const user = await getDb().user.findUnique({ where: { email: parsed.data.email } });
+  // Signup stores emails in lower case; accounts created by scripts may not be.
+  const user =
+    (await getDb().user.findUnique({ where: { email: parsed.data.email } })) ||
+    (await getDb().user.findUnique({ where: { email: emailKey } }));
   if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
     await recordAuditEvent({
       action: "login_failed",

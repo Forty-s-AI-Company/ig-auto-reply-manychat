@@ -654,6 +654,16 @@ async function recordMetaOauthFailure(params: {
   });
 }
 
+/** The workspace id comes from a cookie, so check that this user really belongs to it. */
+async function isWorkspaceMember(userId: string | undefined, workspaceId: string) {
+  if (!userId) return false;
+  const membership = await getDb().workspaceUser.findUnique({
+    where: { workspaceId_userId: { workspaceId, userId } },
+    select: { userId: true },
+  });
+  return Boolean(membership);
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
@@ -716,7 +726,8 @@ export async function GET(request: Request) {
     return NextResponse.redirect(buildMetaErrorRedirectUrl(request, providerError, mode));
   }
 
-  if (!code || !state || !expectedState || state !== expectedState) {
+  const stateValid = Boolean(code && state && expectedState && state === expectedState);
+  if (!code || !stateValid || !(await isWorkspaceMember(currentUser?.id, workspaceId))) {
     await recordMetaOauthFailure({
       request,
       workspaceId,
