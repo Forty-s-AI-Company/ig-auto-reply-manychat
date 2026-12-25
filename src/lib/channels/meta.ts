@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
-import { Prisma } from "@prisma/client";
+import { Prisma, type Channel } from "@prisma/client";
 import type { ChannelAdapter } from "@/lib/channels";
 import { getDb } from "@/lib/db";
 import { isProductionDeploymentEnv } from "@/lib/deployment-env";
@@ -401,6 +401,23 @@ export function isOwnInstagramComment(
   return Boolean(username && username === config.instagramUsername?.toLowerCase());
 }
 
+/**
+ * The same account can be connected in several workspaces, for example after moving to a new one.
+ * Events belong to whoever connected it last; an older connection would file private messages in
+ * the wrong workspace and answer with an expired token.
+ */
+function pickCurrentConnection(channels: Channel[], matches: (config: MetaChannelConfig) => boolean) {
+  const candidates = channels
+    .map((channel) => ({ channel, config: getMetaChannelConfig(channel.configJson) }))
+    .filter(({ config }) => matches(config))
+    .map(({ channel, config }) => ({
+      channel,
+      connectedAt: Date.parse(config.connectedAt || "") || channel.createdAt.getTime(),
+    }))
+    .sort((a, b) => Number(b.channel.enabled) - Number(a.channel.enabled) || b.connectedAt - a.connectedAt);
+  return candidates[0]?.channel || null;
+}
+
 export async function findMetaChannelForInbound(message: MetaInboundMessage) {
   const recipientId = getMetaRecipientId(message);
   if (!recipientId) return null;
@@ -409,11 +426,9 @@ export async function findMetaChannelForInbound(message: MetaInboundMessage) {
     where: { type: message.channelType },
   });
 
-  return (
-    channels.find((channel) => {
-      const config = getMetaChannelConfig(channel.configJson);
-      return config.instagramBusinessAccountId === recipientId || config.pageId === recipientId;
-    }) || null
+  return pickCurrentConnection(
+    channels,
+    (config) => config.instagramBusinessAccountId === recipientId || config.pageId === recipientId,
   );
 }
 
@@ -425,11 +440,9 @@ export async function findMetaChannelForComment(comment: MetaCommentEvent) {
     where: { type: "instagram" },
   });
 
-  return (
-    channels.find((channel) => {
-      const config = getMetaChannelConfig(channel.configJson);
-      return config.instagramBusinessAccountId === recipientId || config.instagramOauthUserId === recipientId;
-    }) || null
+  return pickCurrentConnection(
+    channels,
+    (config) => config.instagramBusinessAccountId === recipientId || config.instagramOauthUserId === recipientId,
   );
 }
 
