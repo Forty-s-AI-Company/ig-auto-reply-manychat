@@ -6,6 +6,7 @@ import {
   CalendarClock,
   CheckCheck,
   ChevronDown,
+  ChevronLeft,
   Clock,
   Filter,
   Flame,
@@ -29,7 +30,7 @@ import type { ReactNode } from "react";
 import { ContactTagCreateButton } from "@/components/ContactTagCreateButton";
 import { mergeConversations, oldestActivity } from "@/lib/inbox-merge";
 import { readInstagramAttachment } from "@/lib/instagram/attachments";
-import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { DISPLAY_TIME_ZONE, formatDateTimeLabel } from "@/lib/time-zone";
 
 type Tag = { id: string; name: string; color: string };
 type TeamMember = { id: string; name: string; email: string };
@@ -163,18 +164,6 @@ function latestAt(conversation: Conversation) {
   const value = conversation.messages[conversation.messages.length - 1]?.createdAt;
   if (!value) return "";
   return new Intl.DateTimeFormat("zh-TW", { timeZone: DISPLAY_TIME_ZONE, hour: "2-digit", minute: "2-digit" }).format(new Date(value)).replace(/\s/g, " ");
-}
-
-function dateLabel(value: string) {
-  const label = new Intl.DateTimeFormat("zh-TW", {
-    timeZone: DISPLAY_TIME_ZONE,
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(value));
-  // Server and browser can use different invisible spaces here, which React reports as a mismatch.
-  return label.replace(/\s/g, " ");
 }
 
 function initials(name: string) {
@@ -636,13 +625,17 @@ export function InboxClient({
     );
   }
 
+  // Below lg only one pane shows at a time. Search, filters and bulk tools belong to the list: next to
+  // an open conversation they leave a phone no room for the messages and the reply box.
+  const readingOnSmallScreen = mobilePane !== "list";
+
   return (
     <div
       className="ip-card ip-workspace flex h-[calc(100dvh-104px)] flex-col overflow-hidden text-[var(--text-primary)]"
       data-testid="inbox-client"
       data-ready="true"
     >
-      <div className="flex shrink-0 items-center gap-2 border-b border-[var(--ip-border)] bg-white p-3 sm:hidden">
+      <div className={`shrink-0 items-center gap-2 border-b border-[var(--ip-border)] bg-white p-3 sm:hidden ${readingOnSmallScreen ? "hidden" : "flex"}`}>
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">搜尋收件匣對話</span>
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
@@ -667,7 +660,7 @@ export function InboxClient({
           篩選
         </button>
       </div>
-      <div className="border-b border-[var(--ip-border)] bg-[var(--ip-surface-muted)] px-3 py-3 xl:hidden">
+      <div className={`border-b border-[var(--ip-border)] bg-[var(--ip-surface-muted)] px-3 py-3 xl:hidden ${readingOnSmallScreen ? "hidden lg:block" : ""}`}>
         <div className="flex gap-2 overflow-x-auto pb-1">
           <MobileChip active={category === "all" && selectedTagId === "all" && selectedTeamMemberId === "all"} onClick={() => selectCategory("all")}>
             全部
@@ -818,7 +811,11 @@ export function InboxClient({
         </aside>
 
         <div className="flex min-h-0 min-w-0 flex-col">
-          <header className="relative flex shrink-0 flex-wrap items-center gap-2 border-b border-[var(--ip-border)] bg-white px-3 py-3 lg:h-14 lg:flex-nowrap lg:px-5 lg:py-0">
+          <header
+            className={`relative shrink-0 flex-wrap items-center gap-2 border-b border-[var(--ip-border)] bg-white px-3 py-3 lg:flex lg:h-14 lg:flex-nowrap lg:px-5 lg:py-0 ${
+              readingOnSmallScreen ? "hidden" : "flex"
+            }`}
+          >
             <input
               type="checkbox"
               className="mr-1 h-4 w-4 rounded border-[var(--ip-border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -1111,17 +1108,21 @@ export function InboxClient({
             >
               {selected ? (
                 <>
-                  <div className="flex min-h-[58px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--ip-border)] px-4 py-2">
-                    <div className="flex items-center gap-3">
+                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--ip-border)] px-3 py-2 lg:min-h-[58px] lg:flex-wrap lg:px-4">
+                    <div className="flex min-w-0 flex-1 items-center gap-2 lg:flex-none lg:gap-3">
                       <button
                         type="button"
                         onClick={() => setMobilePane("list")}
-                        className="ip-btn ip-btn-secondary ip-btn-sm lg:hidden"
+                        className="shrink-0 rounded-md p-1 text-[var(--text-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] lg:hidden"
+                        aria-label="返回清單"
                         data-testid="inbox-back-to-list"
                       >
-                        返回清單
+                        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                       </button>
                       <Avatar name={selected.contact.displayName} contactId={selected.contact.id} small />
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold lg:hidden" data-testid="inbox-open-contact-name">
+                        {selected.contact.displayName}
+                      </span>
                       <select
                         value={selected.assignedToId || ""}
                         onChange={(event) =>
@@ -1141,17 +1142,17 @@ export function InboxClient({
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
+                      <ChevronDown className="hidden h-4 w-4 text-[var(--text-muted)] lg:block" aria-hidden="true" />
                     </div>
 
-                    <div className="relative ml-auto flex flex-col items-end gap-1 text-[var(--text-secondary)]">
-                      <div className="flex items-center gap-3">
+                    <div className="relative ml-auto flex shrink-0 flex-col items-end gap-1 text-[var(--text-secondary)]">
+                      <div className="flex items-center gap-1 lg:gap-3">
                         <button
                           type="button"
                           disabled
                           aria-disabled="true"
                           aria-describedby="inbox-header-disabled-hint"
-                          className="inline-flex cursor-not-allowed items-center justify-center rounded-md border border-dashed border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-1 text-[var(--text-muted)]"
+                          className="hidden lg:inline-flex cursor-not-allowed items-center justify-center rounded-md border border-dashed border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-1 text-[var(--text-muted)]"
                           title="視訊通話目前暫時停用，因為即時通話服務、權限控管與客服排班流程尚未完成。"
                           aria-label="視訊通話目前暫時停用，因為即時通話服務、權限控管與客服排班流程尚未完成。"
                           data-testid="inbox-video-call-button"
@@ -1197,7 +1198,7 @@ export function InboxClient({
                           disabled
                           aria-disabled="true"
                           aria-describedby="inbox-header-disabled-hint"
-                          className="inline-flex cursor-not-allowed items-center justify-center rounded-md border border-dashed border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-1 text-[var(--text-muted)]"
+                          className="hidden lg:inline-flex cursor-not-allowed items-center justify-center rounded-md border border-dashed border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-1 text-[var(--text-muted)]"
                           title="更多對話操作目前暫時停用，因為批次封存、匯出、轉交與封鎖等操作仍需要完成權限與稽核紀錄。"
                           aria-label="更多對話操作目前暫時停用，因為批次封存、匯出、轉交與封鎖等操作仍需要完成權限與稽核紀錄。"
                           data-testid="inbox-more-actions-button"
@@ -1256,7 +1257,7 @@ export function InboxClient({
                     </div>
                   </div>
 
-                  <div className="border-b border-[var(--ip-border)] px-5 py-3">
+                  <div className="hidden border-b border-[var(--ip-border)] px-5 py-3 lg:block">
                     <div className="inline-flex items-center gap-2 border-b-2 border-[var(--primary)] pb-2 text-sm font-semibold">
                       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-orange-400 text-[10px] text-white">
                         IG
@@ -1301,7 +1302,7 @@ export function InboxClient({
                             ) : null}
                             <p className="whitespace-pre-wrap">{message.text || "空白訊息"}</p>
                             <p className="mt-1 text-right text-[11px] text-[var(--text-muted)]" suppressHydrationWarning>
-                              {dateLabel(message.createdAt)}
+                              {formatDateTimeLabel(message.createdAt)}
                             </p>
                           </div>
                         </div>
@@ -1314,7 +1315,7 @@ export function InboxClient({
                       <button
                         type="button"
                         onClick={() => setActiveTab("reply")}
-                        className={`px-3 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${activeTab === "reply" ? "border-b-2 border-[var(--primary)] text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
+                        className={`px-3 py-2 text-sm lg:py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${activeTab === "reply" ? "border-b-2 border-[var(--primary)] text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
                         aria-pressed={activeTab === "reply"}
                       >
                         回覆
@@ -1322,22 +1323,22 @@ export function InboxClient({
                       <button
                         type="button"
                         onClick={() => setActiveTab("note")}
-                        className={`px-3 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${activeTab === "note" ? "border-b-2 border-[var(--primary)] text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
+                        className={`px-3 py-2 text-sm lg:py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${activeTab === "note" ? "border-b-2 border-[var(--primary)] text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
                         aria-pressed={activeTab === "note"}
                       >
                         備註
                       </button>
                     </div>
-                    <div className="p-4">
+                    <div className="p-3 lg:p-4">
                       <textarea
                         value={text}
                         onChange={(event) => updateDraft(event.target.value)}
-                        className="h-20 w-full resize-none rounded-md border border-transparent bg-white px-2 py-2 text-sm outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
+                        className="h-14 w-full resize-none lg:h-20 rounded-md border border-transparent bg-white px-2 py-2 text-sm outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
                         placeholder={activeTab === "reply" ? "在這裡回覆" : "輸入內部備註"}
                         data-testid="inbox-composer-textarea"
                       />
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-3 text-[var(--text-secondary)]">
+                        <div className="flex items-center gap-1 text-[var(--text-secondary)] lg:gap-3">
                           <ComposerIconButton label="表情符號" onClick={appendEmoji} icon={<Smile className="h-5 w-5" />} />
                           <ComposerIconButton
                             label="圖片上傳"
@@ -1367,7 +1368,7 @@ export function InboxClient({
                         </button>
                       </div>
                       {!text.trim() ? (
-                        <p id="inbox-composer-disabled-reason" className="mt-2 text-xs leading-5 text-[var(--text-secondary)]" data-testid="inbox-composer-disabled-reason">
+                        <p id="inbox-composer-disabled-reason" className="sr-only text-xs leading-5 text-[var(--text-secondary)] lg:not-sr-only lg:mt-2" data-testid="inbox-composer-disabled-reason">
                           {composerDisabledReason}
                         </p>
                       ) : null}
@@ -1793,10 +1794,10 @@ function ContactPanel({
         <p className={`mt-4 text-sm font-medium ${consentState.tone}`}>{consentState.label}</p>
         <p className="mt-1 text-xs text-[var(--text-muted)]">訂閱狀態管理將在聯絡人詳情頁完成，這裡先維持唯讀摘要。</p>
         <p className="mt-2 text-sm text-[var(--text-secondary)]">
-          最近來訊：{selected.contact.lastInboundAt ? dateLabel(selected.contact.lastInboundAt) : "尚無"}
+          最近來訊：{selected.contact.lastInboundAt ? formatDateTimeLabel(selected.contact.lastInboundAt) : "尚無"}
         </p>
         <InstagramProfileFacts metadata={selected.contact.metadataJson} />
-        <p className="mt-1 text-sm font-medium text-[var(--teal-dark)]">
+        <p className="mt-1 break-all text-sm font-medium text-[var(--teal-dark)]">
           {selected.contact.username ? `@${selected.contact.username}` : selected.contact.displayName}
         </p>
         <Link

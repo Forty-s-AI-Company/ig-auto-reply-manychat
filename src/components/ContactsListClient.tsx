@@ -556,9 +556,9 @@ export function ContactsListClient({
                     <span className={`ip-badge ${contact.consentStatus === "opted_in" ? "ip-badge-success" : ""}`}>{contact.consentLabel}</span>
                   </td>
                   <td className="px-4 py-4">
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex min-w-32 flex-wrap gap-1">
                       {contact.tags.map((tag) => (
-                        <span key={tag.id} className="rounded-full px-2 py-1 text-xs text-white" style={{ backgroundColor: tag.color }}>
+                        <span key={tag.id} title={tag.name} className="max-w-40 truncate rounded-full px-2 py-1 text-xs text-white" style={{ backgroundColor: tag.color }}>
                           {tag.name}
                         </span>
                       ))}

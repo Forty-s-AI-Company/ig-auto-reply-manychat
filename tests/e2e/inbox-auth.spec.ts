@@ -315,8 +315,7 @@ test.describe("inbox authenticated smoke", () => {
     }
   });
 
-  test("opens a long conversation at the newest message and follows new ones unless the reader scrolled up", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name.includes("mobile"), "The conversation list and messages are only side by side on desktop.");
+  test("opens a long conversation at the newest message and follows new ones unless the reader scrolled up", async ({ page }) => {
     const db = new PrismaClient({ datasources: { db: { url: process.env.TEST_DATABASE_URL || process.env.DATABASE_URL } } });
     const channel = await db.channel.findFirstOrThrow({ where: { name: "Instagram E2E" } });
     const externalId = `scroll-${loginRunId}`;
@@ -361,6 +360,9 @@ test.describe("inbox authenticated smoke", () => {
       const distanceFromEnd = () => box.evaluate((element) => element.scrollHeight - element.scrollTop - element.clientHeight);
 
       await expect(box.getByText("長對話第 35 則", { exact: true })).toBeInViewport();
+      // On a phone the list tools once squeezed the messages to a sliver and pushed the reply box off screen.
+      expect(await box.evaluate((element) => element.clientHeight)).toBeGreaterThan(200);
+      await expect(page.getByTestId("inbox-composer-textarea")).toBeInViewport({ ratio: 1 });
       await expect
         .poll(() => box.getByAltText("對方傳送的圖片").evaluate((image) => image.getBoundingClientRect().height))
         .toBeGreaterThan(150);
