@@ -69,6 +69,7 @@ https://your-domain.com/api/auth/google/callback
 | `WORKER_CONCURRENCY`   | BullMQ worker 同時處理 job 數，預設 `5`。         |
 | `WORKER_INTERVAL_MS`   | DB fallback polling interval，預設 `5000` ms。    |
 | `WORKER_DB_BATCH_SIZE` | DB fallback 每次處理 job 數，預設 `10`。          |
+| `JOB_MAX_OVERDUE_HOURS` | job 逾期超過幾小時就不再送出，預設 `24`。        |
 
 ### Telegram
 

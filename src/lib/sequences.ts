@@ -39,6 +39,15 @@ export async function subscribeContactToSequence(input: {
     },
   });
 
+  // Re-subscribing restarts the sequence; a job left from the earlier run would send it twice.
+  await db.job.deleteMany({
+    where: {
+      workspaceId: input.workspaceId,
+      type: "sequence_send",
+      status: "queued",
+      payloadJson: { path: ["subscriptionId"], equals: subscription.id },
+    },
+  });
   await enqueueJob({
     workspaceId: input.workspaceId,
     type: "sequence_send",
