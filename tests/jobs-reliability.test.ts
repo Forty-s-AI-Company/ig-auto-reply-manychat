@@ -245,7 +245,7 @@ describe("worker cron", () => {
     expect(crons).toContainEqual({ path: "/api/cron/worker", schedule: "* * * * *" });
   });
 
-  it("drains several batches in one run without polling old comments", async () => {
+  it("drains several batches in one run and polls comments", async () => {
     vi.stubEnv("CRON_SECRET", "test-cron-secret");
     const { workspaceId } = await seed();
     await db.job.createMany({
@@ -256,7 +256,7 @@ describe("worker cron", () => {
 
     expect(await response.json()).toMatchObject({ ok: true, processed: 5 });
     expect(await db.job.count({ where: { status: "completed" } })).toBe(5);
-    expect(commentSync).not.toHaveBeenCalled();
+    expect(commentSync).toHaveBeenCalled();
   });
 
   it("rejects callers without the cron secret", async () => {

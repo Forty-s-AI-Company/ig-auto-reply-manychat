@@ -18,9 +18,8 @@ export async function GET(request: Request) {
   let processed = 0;
   let batch: number;
   do {
-    // Comments arrive through the Meta webhook. Polling here would reply to every older
-    // unseen comment on the selected posts, so only the long-running worker does it.
-    batch = await processDueJobs(limit, { syncComments: false });
+    // Also polls Instagram comments: Meta only sends comment webhooks after App Review.
+    batch = await processDueJobs(limit);
     processed += batch;
   } while (batch === limit && Date.now() - startedAt < TIME_BUDGET_MS);
 

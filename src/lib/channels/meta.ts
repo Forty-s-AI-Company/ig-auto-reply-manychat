@@ -386,7 +386,7 @@ export function getMetaRecipientId(message: MetaInboundMessage) {
   return message.payload.recipient?.id || "";
 }
 
-export function getMetaCommentRecipientId(comment: MetaCommentEvent) {
+export function getMetaCommentRecipientId(comment: Pick<MetaCommentEvent, "instagramBusinessAccountId">) {
   return comment.instagramBusinessAccountId;
 }
 
@@ -432,7 +432,7 @@ export async function findMetaChannelForInbound(message: MetaInboundMessage) {
   );
 }
 
-export async function findMetaChannelForComment(comment: MetaCommentEvent) {
+export async function findMetaChannelForComment(comment: Pick<MetaCommentEvent, "instagramBusinessAccountId">) {
   const recipientId = getMetaCommentRecipientId(comment);
   if (!recipientId) return null;
 

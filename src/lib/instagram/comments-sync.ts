@@ -45,6 +45,11 @@ type ProcessResult =
 
 let lastSyncAt = 0;
 
+const GRAPH_TIMEOUT_MS = 10_000;
+const RECENT_MEDIA_LIMIT = 10;
+// Comments older than this are left alone, so recovering from an outage does not message people late.
+const MAX_COMMENT_AGE_MS = 24 * 60 * 60 * 1000;
+
 function graphVersion() {
   return process.env.META_GRAPH_API_VERSION || "v25.0";
 }
@@ -80,10 +85,13 @@ function asRecord(value: unknown) {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
-function postMatches(mediaId: string, config: Record<string, unknown>) {
+function matchesEveryPost(config: Record<string, unknown>) {
   const mode = String(config.postSelectionMode || "specific");
-  if (mode === "all" || mode === "continue" || mode === "next") return true;
-  return !config.selectedPostId || String(config.selectedPostId) === mediaId;
+  return mode === "all" || mode === "continue" || mode === "next" || !config.selectedPostId;
+}
+
+function postMatches(mediaId: string, config: Record<string, unknown>) {
+  return matchesEveryPost(config) || String(config.selectedPostId) === mediaId;
 }
 
 async function getUsableChannelToken(channel: Pick<Channel, "id" | "configJson">) {
@@ -124,7 +132,7 @@ async function fetchMediaComments(input: {
   url.searchParams.set("limit", "50");
   url.searchParams.set("access_token", accessToken);
 
-  const response = await fetch(url, { cache: "no-store" });
+  const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(GRAPH_TIMEOUT_MS) });
   const data = (await response.json().catch(() => ({}))) as GraphCommentResponse;
   if (!response.ok || data.error) {
     const trace = data.error?.fbtrace_id ? ` fbtrace_id=${data.error.fbtrace_id}` : "";
@@ -144,7 +152,7 @@ async function ensureInstagramChannelEnabled(channel: Channel) {
 
 export async function processInstagramCommentEvent(
   comment: MetaCommentEvent,
-  input?: { channel?: Channel; workspaceId?: string },
+  input?: { channel?: Channel; workspaceId?: string; commentedAt?: Date },
 ): Promise<ProcessResult> {
   const db = getDb();
   const configuredChannel = input?.channel || (await findMetaChannelForComment(comment));
@@ -170,12 +178,37 @@ export async function processInstagramCommentEvent(
     include: { steps: { orderBy: { order: "asc" } } },
   });
   const matchedAutomation = automations.find((automation) => {
+    // When polling, skip comments written before the automation was last saved or turned on:
+    // enabling one must not message everybody who ever commented.
+    if (input?.commentedAt && input.commentedAt < automation.updatedAt) return false;
     const config = asRecord(automation.triggerConfigJson);
     return triggerScopeAllows(config, "comment") && postMatches(comment.mediaId, config) && keywordMatches(comment.text, config);
   });
   if (!matchedAutomation) return { status: "ignored", commentId: comment.commentId, reason: "no_matching_automation" };
 
   const config = asRecord(matchedAutomation.triggerConfigJson);
+  // Record the comment first: if a later step fails, the next run must not answer it again.
+  const result = await handleInboundMessage({
+    channelType: comment.channelType,
+    channelName: channel.name,
+    channelId: channel.id,
+    externalId: comment.externalId,
+    displayName: comment.displayName,
+    username: comment.username,
+    text: comment.text,
+    providerMessageId: comment.commentId,
+    payload: comment.payload,
+    metadataJson: {
+      source: "instagram_comment",
+      commentId: comment.commentId,
+      mediaId: comment.mediaId,
+      parentId: comment.parentId,
+      syncSource: "instagram_comments_sync",
+    },
+    workspaceId,
+    skipAutomations: true,
+  });
+
   const actionErrors: string[] = [];
   if (config.autoLike !== false) {
     try {
@@ -192,26 +225,9 @@ export async function processInstagramCommentEvent(
     }
   }
 
-  const result = await handleInboundMessage({
-    channelType: comment.channelType,
-    channelName: channel.name,
-    externalId: comment.externalId,
-    displayName: comment.displayName,
-    username: comment.username,
-    text: comment.text,
-    providerMessageId: comment.commentId,
-    payload: comment.payload,
-    metadataJson: {
-      source: "instagram_comment",
-      commentId: comment.commentId,
-      mediaId: comment.mediaId,
-      parentId: comment.parentId,
-      syncSource: "instagram_comments_sync",
-      actionErrors,
-    },
-    workspaceId,
-    skipAutomations: true,
-  });
+  if (actionErrors.length > 0) {
+    console.warn(`[instagram] comment ${comment.commentId} like/public reply failed: ${actionErrors.join(" | ")}`);
+  }
 
   await executeAutomation({
     automation: matchedAutomation,
@@ -228,71 +244,131 @@ export async function processInstagramCommentEvent(
   };
 }
 
-export async function syncInstagramCommentsFromActiveAutomations() {
-  const db = getDb();
-  const automations = await db.automation.findMany({
-    where: { enabled: true, triggerType: "keyword" },
-    select: { workspaceId: true, triggerConfigJson: true },
-  });
-  const mediaByWorkspace = new Map<string, Set<string>>();
-  for (const automation of automations) {
-    const config = asRecord(automation.triggerConfigJson);
-    const mediaId = typeof config.selectedPostId === "string" ? config.selectedPostId : "";
-    if (!mediaId) continue;
-    const workspaceId = automation.workspaceId || (await getDefaultWorkspaceId());
-    const set = mediaByWorkspace.get(workspaceId) || new Set<string>();
-    set.add(mediaId);
-    mediaByWorkspace.set(workspaceId, set);
+type GraphMediaResponse = { data?: Array<{ id?: string; comments_count?: number }>; error?: { message?: string } };
+
+/** Newest posts that have comments, for automations that apply to every post. */
+async function fetchRecentCommentedMediaIds(channel: Pick<Channel, "id" | "configJson">) {
+  const { config, accessToken } = await getUsableChannelToken(channel);
+  if (!accessToken) throw new Error("Instagram comment sync failed: token is not configured.");
+  const base =
+    config.loginProvider === "instagram"
+      ? `https://graph.instagram.com/${graphVersion()}/me/media`
+      : `https://graph.facebook.com/${graphVersion()}/${config.instagramBusinessAccountId}/media`;
+  const url = new URL(base);
+  url.searchParams.set("fields", "id,comments_count");
+  url.searchParams.set("limit", String(RECENT_MEDIA_LIMIT));
+  url.searchParams.set("access_token", accessToken);
+
+  const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(GRAPH_TIMEOUT_MS) });
+  const data = (await response.json().catch(() => ({}))) as GraphMediaResponse;
+  if (!response.ok || data.error) throw new Error(data.error?.message || "Instagram media request failed.");
+  return (data.data || []).filter((item) => item.id && item.comments_count !== 0).map((item) => String(item.id));
+}
+
+async function syncChannelComments(
+  channel: Channel,
+  workspaceId: string,
+  selectedMediaIds: Set<string>,
+  includeRecentMedia: boolean,
+) {
+  const config = getMetaChannelConfig(channel.configJson);
+  const instagramBusinessAccountId =
+    config.instagramBusinessAccountId || config.instagramOauthUserId || getMetaGlobalInstagramBusinessAccountId();
+
+  // Only the latest connection of an account may answer, or two workspaces would both reply.
+  const current = await findMetaChannelForComment({ instagramBusinessAccountId });
+  if (current && current.id !== channel.id) return [];
+
+  const mediaIds = new Set(selectedMediaIds);
+  if (includeRecentMedia) {
+    for (const mediaId of await fetchRecentCommentedMediaIds(channel)) mediaIds.add(mediaId);
   }
 
   const results: ProcessResult[] = [];
-  for (const [workspaceId, mediaIds] of mediaByWorkspace.entries()) {
-    const channels = await db.channel.findMany({
-      where: { workspaceId, type: "instagram", enabled: true },
-      orderBy: { updatedAt: "desc" },
-    });
-    const channel = channels[0];
-    if (!channel) continue;
+  let firstError: unknown;
+  let readable = 0;
+  for (const mediaId of mediaIds) {
+    let comments: GraphComment[];
+    try {
+      comments = await fetchMediaComments({ mediaId, channel });
+      readable += 1;
+    } catch (error) {
+      // One deleted post, or one owned by another account, must not block the rest.
+      firstError ??= error;
+      continue;
+    }
 
-    const config = getMetaChannelConfig(channel.configJson);
-    const instagramBusinessAccountId =
-      config.instagramBusinessAccountId || config.instagramOauthUserId || getMetaGlobalInstagramBusinessAccountId();
+    for (const item of comments) {
+      const commentId = String(item.id || "");
+      const text = item.text?.trim() || "";
+      const commentedAt = new Date(item.timestamp || "");
+      if (!commentId || !text || Number.isNaN(commentedAt.getTime())) continue;
+      if (Date.now() - commentedAt.getTime() > MAX_COMMENT_AGE_MS) continue;
 
-    for (const mediaId of mediaIds) {
-      const comments = await fetchMediaComments({ mediaId, channel });
-      for (const item of comments) {
-        const commentId = String(item.id || "");
-        const text = item.text?.trim() || "";
-        if (!commentId || !text) continue;
-
-        results.push(
-          await processInstagramCommentEvent(
-            {
-              channelType: "instagram",
-              channelName: channel.name,
-              instagramBusinessAccountId,
-              externalId: item.from?.id || commentId,
-              displayName: item.from?.username || item.username || item.from?.id || commentId,
-              username: item.from?.username || item.username,
-              text,
-              commentId,
-              mediaId,
-              payload: {
-                field: "comments",
-                value: {
-                  id: commentId,
-                  text,
-                  from: item.from,
-                  media: { id: mediaId },
-                },
+      results.push(
+        await processInstagramCommentEvent(
+          {
+            channelType: "instagram",
+            channelName: channel.name,
+            instagramBusinessAccountId,
+            externalId: item.from?.id || commentId,
+            displayName: item.from?.username || item.username || item.from?.id || commentId,
+            username: item.from?.username || item.username,
+            text,
+            commentId,
+            mediaId,
+            payload: {
+              field: "comments",
+              value: {
+                id: commentId,
+                text,
+                from: item.from,
+                media: { id: mediaId },
               },
             },
-            { channel, workspaceId },
-          ),
-        );
+          },
+          { channel, workspaceId, commentedAt },
+        ),
+      );
+    }
+  }
+  if (mediaIds.size > 0 && readable === 0) throw firstError;
+  return results;
+}
+
+/** Without a workspaceId this covers every workspace, which only the background worker may do. */
+export async function syncInstagramCommentsFromActiveAutomations(options: { workspaceId?: string } = {}) {
+  const db = getDb();
+  const automations = await db.automation.findMany({
+    where: { enabled: true, triggerType: "keyword", ...(options.workspaceId ? { workspaceId: options.workspaceId } : {}) },
+    select: { workspaceId: true, triggerConfigJson: true },
+  });
+  const targets = new Map<string, { selectedMediaIds: Set<string>; includeRecentMedia: boolean }>();
+  for (const automation of automations) {
+    const config = asRecord(automation.triggerConfigJson);
+    if (!triggerScopeAllows(config, "comment")) continue;
+    const workspaceId = automation.workspaceId || (await getDefaultWorkspaceId());
+    const target = targets.get(workspaceId) || { selectedMediaIds: new Set<string>(), includeRecentMedia: false };
+    if (matchesEveryPost(config)) target.includeRecentMedia = true;
+    else target.selectedMediaIds.add(String(config.selectedPostId));
+    targets.set(workspaceId, target);
+  }
+
+  const results: ProcessResult[] = [];
+  let firstError: unknown;
+  for (const [workspaceId, target] of targets.entries()) {
+    const channels = await db.channel.findMany({ where: { workspaceId, type: "instagram", enabled: true } });
+    for (const channel of channels) {
+      try {
+        results.push(...(await syncChannelComments(channel, workspaceId, target.selectedMediaIds, target.includeRecentMedia)));
+      } catch (error) {
+        // An expired token in one workspace must not stop the others.
+        firstError ??= error;
+        console.warn(`[instagram] comment sync failed for channel ${channel.id}: ${getSafeInstagramCommentSyncError(error)}`);
       }
     }
   }
+  if (firstError && results.length === 0) throw firstError;
 
   return results;
 }
