@@ -27,7 +27,12 @@ function stringifyMetadata(value: unknown) {
 
 export default async function AdminAuditPage() {
   const user = await requireUser();
-  if (user.role !== "admin") {
+  const workspaceId = await getCurrentWorkspaceId();
+  const membership = await getDb().workspaceUser.findUnique({
+    where: { workspaceId_userId: { workspaceId, userId: user.id } },
+    select: { role: true },
+  });
+  if (membership?.role !== "admin") {
     return (
       <AdminShell title="稽核紀錄">
         <div className="rounded-md border border-[var(--border-soft)] bg-white px-4 py-6 text-sm text-[var(--text-secondary)]">
@@ -37,7 +42,6 @@ export default async function AdminAuditPage() {
     );
   }
 
-  const workspaceId = await getCurrentWorkspaceId();
   const events = await getDb().auditEvent.findMany({
     where: {
       OR: [

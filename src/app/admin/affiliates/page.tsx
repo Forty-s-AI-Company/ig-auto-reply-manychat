@@ -1,6 +1,7 @@
 import { AdminShell } from "@/components/AdminShell";
 import { requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { isPlatformAdmin } from "@/lib/platform-admin";
 
 function formatAffiliateStatus(status: string) {
   const labels: Record<string, string> = {
@@ -32,7 +33,7 @@ function statusClass(status: string) {
 
 export default async function AdminAffiliatesPage() {
   const user = await requireUser();
-  if (user.role !== "admin") {
+  if (!isPlatformAdmin(user)) {
     return (
       <AdminShell title="管理後台">
         <p>僅管理員可查看。</p>
