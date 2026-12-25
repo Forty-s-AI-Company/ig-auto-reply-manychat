@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as deleteData } from "@/app/api/meta/data-deletion/route";
+import DataDeletionPage from "@/app/data-deletion/page";
 import { POST as deauthorize } from "@/app/api/meta/deauthorize/route";
 import { getMetaChannelConfig } from "@/lib/channels/meta";
 import { getDb } from "@/lib/db";
@@ -63,6 +64,16 @@ describe("Meta account callbacks", () => {
     expect(await db.contact.count()).toBe(1);
     expect(await db.message.count()).toBe(1);
     expect(await db.auditEvent.count({ where: { action: "meta_data_deletion_completed", resourceId: body.confirmation_code } })).toBe(1);
+  });
+
+  it("tells the user what a confirmation code led to", async () => {
+    const describePage = async (code: string) =>
+      (await DataDeletionPage({ searchParams: Promise.resolve({ confirmation_code: code }) })).props.description as string;
+    const request = async (userId: string) => (await (await send(deleteData, { user_id: userId })).json()).confirmation_code as string;
+
+    expect(await describePage(await request("user-1"))).toContain("已從 InboxPilot 移除");
+    expect(await describePage(await request("nobody"))).toContain("沒有找到");
+    expect(await describePage("made-up")).toContain("查無這個確認碼");
   });
 
   it("only forgets the tokens when the user removes the app", async () => {

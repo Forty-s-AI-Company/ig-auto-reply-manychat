@@ -12,11 +12,14 @@ async function getDeletionStatus(code: string | string[] | undefined) {
   if (typeof code !== "string" || !code) return "";
   const event = await getDb().auditEvent.findFirst({
     where: { action: "meta_data_deletion_completed", resourceId: code },
-    select: { id: true },
+    select: { metadataJson: true },
   });
-  return event
+  if (!event) return "查無這個確認碼。請確認連結是否完整，或寄信與我們聯絡。";
+
+  const counts = (event.metadataJson || {}) as { channels?: number; connectedAccounts?: number };
+  return counts.channels || counts.connectedAccounts
     ? `刪除要求 ${code} 已完成，與這個 Meta 帳號相關的連接、聯絡人與對話資料已從 InboxPilot 移除。`
-    : "查無這個確認碼。請確認連結是否完整，或寄信與我們聯絡。";
+    : `刪除要求 ${code} 已處理，但沒有找到與這個 Meta 帳號相關的資料。如果你認為仍有資料，請寄信與我們聯絡。`;
 }
 
 export default async function DataDeletionPage({ searchParams }: Props) {
