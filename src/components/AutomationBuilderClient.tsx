@@ -46,7 +46,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AutomationScopeBanner } from "@/components/AutomationScopeBanner";
 import { findUnfilledPlaceholders } from "@/lib/automation/placeholders";
-import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { formatDateTimeLabel } from "@/lib/time-zone";
 import { PageIntro } from "@/components/ui/admin";
 
 type StepType = "send_message" | "add_tag" | "remove_tag" | "wait" | "condition" | "ai_reply" | "set_field";
@@ -1163,14 +1163,7 @@ function toPayload(draft: FlowDraft, nodes: Node<FlowNodeData>[], edges: Edge[])
 
 function formatDateTime(value?: string) {
   if (!value) return "尚未更新";
-  const date = new Date(value);
-  return new Intl.DateTimeFormat("zh-TW", {
-    timeZone: DISPLAY_TIME_ZONE,
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
+  return formatDateTimeLabel(value);
 }
 
 function FlowNode({ id, data, selected }: NodeProps<Node<FlowNodeData>>) {

@@ -9,7 +9,7 @@ describe("Inbox focus affordances", () => {
     expect(source).toContain('data-testid="inbox-assignee-select"');
     expect(source).toContain('data-testid="inbox-select-all-disabled-reason"');
     expect(source).toContain('aria-describedby={selectedVisibleIds.length === 0 ? "inbox-select-all-disabled-reason" : undefined}');
-    expect(source).toContain('<ChevronDown className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />');
+    expect(source).toContain('<ChevronDown className="hidden h-4 w-4 text-[var(--text-muted)] lg:block" aria-hidden="true" />');
     expect(source).toContain('aria-pressed={activeTab === "reply"}');
     expect(source).toContain('aria-pressed={activeTab === "note"}');
     expect(source).toContain("focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]");

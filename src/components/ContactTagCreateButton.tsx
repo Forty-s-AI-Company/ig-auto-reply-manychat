@@ -9,7 +9,7 @@ const PRESET_COLORS = ["#2563eb", "#16a34a", "#f97316", "#dc2626", "#7c3aed", "#
 type CreatedTag = { id: string; name: string; color: string };
 
 type ContactTagCreateButtonProps = {
-  variant?: "icon" | "inline";
+  variant?: "icon" | "inline" | "primary";
   buttonLabel?: string;
   modalDescription?: string;
   onCreated?: (tag: CreatedTag) => void | Promise<void>;
@@ -74,11 +74,11 @@ export function ContactTagCreateButton({
 
   return (
     <>
-      {variant === "inline" ? (
+      {variant !== "icon" ? (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="ip-btn ip-btn-secondary ip-btn-sm"
+          className={variant === "primary" ? "ip-btn ip-btn-primary flex-1 sm:flex-none" : "ip-btn ip-btn-secondary ip-btn-sm"}
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           {buttonLabel}

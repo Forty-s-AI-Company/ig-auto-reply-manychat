@@ -100,6 +100,23 @@ test.describe("simple release smoke", () => {
     await expect(page.locator("body")).toContainText("https://staging.carry-digital-nomad.in.net");
   });
 
+  test("offers no link that the simple release sends back to the dashboard", async ({ page }, testInfo) => {
+    const closed = "/admin /affiliate /ai-settings /billing /broadcasts /knowledge-base /segments /sequences /tags /wallet".split(" ");
+    for (const path of ["/contacts", "/referrals"]) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      const profileMenu = page.getByRole("button", { name: "我的個人檔案" }).filter({ visible: true });
+      await expect(async () => {
+        if (testInfo.project.name.includes("mobile") && !(await profileMenu.count())) {
+          await page.getByRole("button", { name: "開啟選單" }).click({ timeout: 1_000 });
+        }
+        if ((await profileMenu.getAttribute("aria-expanded", { timeout: 1_000 })) !== "true") await profileMenu.click();
+        await expect(page.locator("#inboxpilot-profile-menu")).toBeVisible({ timeout: 1_000 });
+      }).toPass({ timeout: 15_000 });
+      const links = await page.locator("a[href]").evaluateAll((items) => items.map((item) => item.getAttribute("href") || ""));
+      expect(links.filter((href) => closed.some((prefix) => href === prefix || href.startsWith(`${prefix}/`)))).toEqual([]);
+    }
+  });
+
   test("shows Analytics broadcast management as a controlled simple-release feature", async ({ page }) => {
     await gotoAnalyticsWithDevRetry(page);
     await expect(page.locator("body")).toContainText("分析總覽");

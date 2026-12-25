@@ -22,6 +22,8 @@ function getAllowedDevOrigins() {
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: getAllowedDevOrigins(),
+  // The dev tools button floats over page controls, so browser tests turn it off.
+  ...(process.env.HIDE_NEXT_DEV_INDICATOR ? { devIndicators: false as const } : {}),
   images: {
     remotePatterns: [
       {

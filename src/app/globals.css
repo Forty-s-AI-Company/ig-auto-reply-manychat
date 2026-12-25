@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Desktop windows tall enough for the inbox's optional rows; laptops often are not. */
+@custom-variant roomy (@media (min-width: 1024px) and (min-height: 850px));
+
 :root {
   --primary: #19d3d8;
   --primary-hover: #14b8c4;

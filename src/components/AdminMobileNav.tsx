@@ -177,6 +177,7 @@ export function AdminMobileNav({
                 planName={planName}
                 planKey={planKey}
                 isAdmin={isAdmin}
+                releaseChannel={releaseChannel}
               />
             </div>
             <svg
