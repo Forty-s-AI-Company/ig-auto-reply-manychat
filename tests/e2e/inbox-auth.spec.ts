@@ -9,7 +9,7 @@ dotenv.config({ path: ".env.local", override: true, quiet: true });
 const loginRunId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 test.describe("inbox authenticated smoke", () => {
-  test.setTimeout(60_000);
+  test.setTimeout(75_000);
   const adminEmail = process.env.ADMIN_EMAIL?.trim();
   const adminPassword = process.env.ADMIN_PASSWORD;
   const adminName = process.env.ADMIN_NAME?.trim() || "Admin";
@@ -311,6 +311,72 @@ test.describe("inbox authenticated smoke", () => {
       await expect(page.getByTestId("inbox-composer-textarea")).toHaveValue("給 29 的回覆");
     } finally {
       await db.contact.deleteMany({ where: { externalId: { startsWith: prefix } } });
+      await db.$disconnect();
+    }
+  });
+
+  test("opens a long conversation at the newest message and follows new ones unless the reader scrolled up", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name.includes("mobile"), "The conversation list and messages are only side by side on desktop.");
+    const db = new PrismaClient({ datasources: { db: { url: process.env.TEST_DATABASE_URL || process.env.DATABASE_URL } } });
+    const channel = await db.channel.findFirstOrThrow({ where: { name: "Instagram E2E" } });
+    const externalId = `scroll-${loginRunId}`;
+    const contact = await db.contact.create({
+      data: { channelId: channel.id, externalId, displayName: "長對話聯絡人", metadataJson: {} },
+    });
+    const start = Date.now() - 3_600_000;
+    const base = { contactId: contact.id, channelId: channel.id, direction: "inbound" as const, messageType: "text" as const };
+    const conversation = await db.conversation.create({
+      data: {
+        contactId: contact.id,
+        channelId: channel.id,
+        status: "open",
+        lastMessageAt: new Date(),
+        messages: {
+          create: Array.from({ length: 35 }, (_, index) => ({
+            ...base,
+            text: index === 33 ? "[圖片]" : `長對話第 ${index + 1} 則`,
+            payloadJson: index === 33 ? { message: { attachments: [{ type: "image", payload: { url: "https://example.com/a.jpg" } }] } } : {},
+            createdAt: new Date(start + index * 60_000),
+          })),
+        },
+      },
+    });
+    const addMessage = async (text: string) => {
+      await db.message.create({ data: { ...base, conversationId: conversation.id, text, payloadJson: {} } });
+      await db.conversation.update({ where: { id: conversation.id }, data: { lastMessageAt: new Date() } });
+    };
+
+    try {
+      // The picture arrives late and is tall, so it pushes the newest message down after the first scroll.
+      await page.route("**/api/messages/*/image", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1_500));
+        await route.fulfill({
+          contentType: "image/svg+xml",
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="280"><rect width="200" height="280" fill="teal"/></svg>',
+        });
+      });
+      await page.goto("/inbox", { waitUntil: "domcontentloaded" });
+      await page.getByTestId("inbox-conversation-row").filter({ hasText: "長對話聯絡人" }).click();
+      const box = page.getByTestId("inbox-messages");
+      const distanceFromEnd = () => box.evaluate((element) => element.scrollHeight - element.scrollTop - element.clientHeight);
+
+      await expect(box.getByText("長對話第 35 則", { exact: true })).toBeInViewport();
+      await expect
+        .poll(() => box.getByAltText("對方傳送的圖片").evaluate((image) => image.getBoundingClientRect().height))
+        .toBeGreaterThan(150);
+      await expect.poll(distanceFromEnd).toBeLessThan(5);
+
+      await addMessage("最新的一則");
+      await expect(box.getByText("最新的一則", { exact: true })).toBeInViewport({ timeout: 25_000 });
+
+      await box.hover();
+      await page.mouse.wheel(0, -900);
+      await expect.poll(distanceFromEnd).toBeGreaterThan(300);
+      await addMessage("往上看時收到的");
+      await expect(box.getByText("往上看時收到的", { exact: true })).toBeAttached({ timeout: 25_000 });
+      expect(await distanceFromEnd()).toBeGreaterThan(300);
+    } finally {
+      await db.contact.deleteMany({ where: { externalId } });
       await db.$disconnect();
     }
   });

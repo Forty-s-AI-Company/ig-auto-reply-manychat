@@ -1265,7 +1265,7 @@ export function InboxClient({
                     </div>
                   </div>
 
-                  <div className="min-h-0 flex-1 overflow-auto px-6 py-5">
+                  <MessageScroller key={selected.id}>
                     <p className="mb-5 text-center text-xs text-[var(--text-muted)]">今天</p>
                     <div className="space-y-4">
                       {selected.messages.map((message) => (
@@ -1307,7 +1307,7 @@ export function InboxClient({
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </MessageScroller>
 
                   <div className="border-t border-[var(--ip-border)] bg-white">
                     <div className="flex border-b border-[var(--border-soft)] px-4">
@@ -1490,6 +1490,44 @@ function ComposerIconButton({
     >
       {icon}
     </button>
+  );
+}
+
+/**
+ * Opens at the newest message and stays there while messages arrive or pictures finish loading,
+ * unless the reader has scrolled up. Give it a key per conversation so each one starts at the end.
+ */
+function MessageScroller({ children }: { children: ReactNode }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const followNewest = useRef(true);
+  const lastTop = useRef(0);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const content = contentRef.current;
+    if (!box || !content) return;
+    const observer = new ResizeObserver(() => {
+      if (followNewest.current) box.scrollTop = box.scrollHeight;
+    });
+    observer.observe(content);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+
+  function trackReader() {
+    const box = boxRef.current;
+    if (!box) return;
+    const nearEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    if (nearEnd) followNewest.current = true;
+    else if (box.scrollTop < lastTop.current) followNewest.current = false;
+    lastTop.current = box.scrollTop;
+  }
+
+  return (
+    <div ref={boxRef} onScroll={trackReader} className="min-h-0 flex-1 overflow-auto px-6 py-5" data-testid="inbox-messages">
+      <div ref={contentRef}>{children}</div>
+    </div>
   );
 }
 
