@@ -209,6 +209,17 @@ export async function processInstagramCommentEvent(
     skipAutomations: true,
   });
 
+  // Two runs can both pass the check above. Only the one that recorded the comment first answers it.
+  const first = await db.message.findFirst({
+    where: { channelId: channel.id, direction: "inbound", providerMessageId: comment.commentId },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { id: true },
+  });
+  if (first && first.id !== result.message.id) {
+    await db.message.delete({ where: { id: result.message.id } });
+    return { status: "duplicated", commentId: comment.commentId };
+  }
+
   const actionErrors: string[] = [];
   if (config.autoLike !== false) {
     try {

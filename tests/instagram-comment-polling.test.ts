@@ -106,6 +106,18 @@ describe("Instagram comment polling", () => {
     expect((await db.automationRun.findFirstOrThrow()).status).toBe("completed");
   });
 
+  it("answers once when two runs overlap", async () => {
+    const { id: workspaceId } = await ensureDefaultWorkspace();
+    await createChannel(workspaceId);
+    await createAutomation(workspaceId);
+    commentsByMedia["post-1"] = [customerComment("c1")];
+
+    await Promise.all([syncInstagramCommentsFromActiveAutomations(), syncInstagramCommentsFromActiveAutomations()]);
+
+    expect(directMessages()).toHaveLength(1);
+    expect(await db.message.count({ where: { direction: "inbound" } })).toBe(1);
+  });
+
   it("leaves comments alone that are older than the automation, over a day old, undated or our own", async () => {
     const { id: workspaceId } = await ensureDefaultWorkspace();
     await createChannel(workspaceId);
