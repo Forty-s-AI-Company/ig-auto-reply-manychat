@@ -169,15 +169,17 @@ export default async function ReferralsPage() {
             <div className="px-4 py-6 text-sm leading-6 text-[var(--text-secondary)]">
               <p className="font-semibold text-[var(--text-primary)]">尚無推薦紀錄。</p>
               <p className="mt-1">分享上方推薦連結後，成功註冊的名單會出現在這裡。</p>
-              <p className="mt-1">若你想確認折抵何時可用，可以先到「方案與用量」查看待確認與可用金額。</p>
+              {!simpleRelease ? <p className="mt-1">若你想確認折抵何時可用，可以先到「方案與用量」查看待確認與可用金額。</p> : null}
               <div className="mt-4 grid w-full grid-cols-1 gap-3 sm:w-auto sm:grid-cols-2">
-                <Link
-                  href="/billing"
-                  data-testid="referrals-empty-open-billing"
-                  className="ip-btn ip-btn-secondary"
-                >
-                  查看方案與用量
-                </Link>
+                {!simpleRelease ? (
+                  <Link
+                    href="/billing"
+                    data-testid="referrals-empty-open-billing"
+                    className="ip-btn ip-btn-secondary"
+                  >
+                    查看方案與用量
+                  </Link>
+                ) : null}
                 {!simpleRelease ? (
                   <Link
                     href="/wallet"

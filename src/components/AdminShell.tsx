@@ -113,6 +113,7 @@ export async function AdminShell({
               planName={entitlement.planName}
               planKey={entitlement.planKey}
               isAdmin={isAdmin}
+              releaseChannel={releaseChannel}
             />
           </div>
         </div>

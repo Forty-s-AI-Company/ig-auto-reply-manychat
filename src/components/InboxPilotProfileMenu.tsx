@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BarChart3, Bot, ChevronDown, CircleHelp, CreditCard, KeyRound, Loader2, LogOut, Settings, Shield, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { isFullOnlyAppPath, type ReleaseChannel } from "@/lib/release-mode";
 
 type InboxPilotProfileMenuProps = {
   name?: string | null;
@@ -11,9 +12,12 @@ type InboxPilotProfileMenuProps = {
   planName?: string;
   planKey?: string;
   isAdmin?: boolean;
+  releaseChannel?: ReleaseChannel;
 };
 
-export function InboxPilotProfileMenu({ name, email, avatarUrl, planName = "Trial", planKey = "trial", isAdmin = false }: InboxPilotProfileMenuProps) {
+export function InboxPilotProfileMenu({ name, email, avatarUrl, planName = "Trial", planKey = "trial", isAdmin = false, releaseChannel = "full" }: InboxPilotProfileMenuProps) {
+  // The simple release sends these pages back to the dashboard, so do not offer them there.
+  const canOpen = (href: string) => releaseChannel === "full" || !isFullOnlyAppPath(href);
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState("zh-TW");
   const [logoutError, setLogoutError] = useState("");
@@ -80,12 +84,11 @@ export function InboxPilotProfileMenu({ name, email, avatarUrl, planName = "Tria
               <p className="text-xs font-medium text-[var(--text-secondary)]">目前方案</p>
               <div className="mt-1 flex items-center justify-between gap-3">
                 <p className="min-w-0 truncate text-sm font-semibold text-[var(--text-primary)]">{planName}</p>
-                <Link
-                  href="/billing"
-                  className="ip-btn ip-btn-primary ip-btn-sm shrink-0"
-                >
-                  {planActionLabel}
-                </Link>
+                {canOpen("/billing") ? (
+                  <Link href="/billing" className="ip-btn ip-btn-primary ip-btn-sm shrink-0">
+                    {planActionLabel}
+                  </Link>
+                ) : null}
               </div>
             </div>
           </div>
@@ -94,16 +97,20 @@ export function InboxPilotProfileMenu({ name, email, avatarUrl, planName = "Tria
             <p className="px-4 py-2 text-xs font-medium text-[var(--text-muted)]">帳號與工作區</p>
             <MenuLink href="/profile" icon={<UserRound className="h-4 w-4" />} label="管理個人檔案" />
             <MenuLink href="/channels" icon={<Settings className="h-4 w-4" />} label="設定" />
-            <MenuLink href="/billing" icon={<CreditCard className="h-4 w-4" />} label="方案與用量" />
+            {canOpen("/billing") ? <MenuLink href="/billing" icon={<CreditCard className="h-4 w-4" />} label="方案與用量" /> : null}
             <MenuLink href="/analytics" icon={<BarChart3 className="h-4 w-4" />} label="分析報表" />
           </div>
 
           <div className="border-t border-[var(--border-soft)] py-2">
             <p className="px-4 py-2 text-xs font-medium text-[var(--text-muted)]">設定與支援</p>
-            <MenuLink href="/ai-settings" icon={<Bot className="h-4 w-4" />} label="AI 設定" />
-            <MenuLink href="/ai-settings" icon={<KeyRound className="h-4 w-4" />} label="API 與模型設定" />
-            {isAdmin ? <MenuLink href="/admin/invoices" icon={<CreditCard className="h-4 w-4" />} label="帳單退款處理" /> : null}
-            <MenuLink href="/admin/audit" icon={<Shield className="h-4 w-4" />} label="登入與稽核紀錄" />
+            {canOpen("/ai-settings") ? (
+              <>
+                <MenuLink href="/ai-settings" icon={<Bot className="h-4 w-4" />} label="AI 設定" />
+                <MenuLink href="/ai-settings" icon={<KeyRound className="h-4 w-4" />} label="API 與模型設定" />
+              </>
+            ) : null}
+            {isAdmin && canOpen("/admin/invoices") ? <MenuLink href="/admin/invoices" icon={<CreditCard className="h-4 w-4" />} label="帳單退款處理" /> : null}
+            {canOpen("/admin/audit") ? <MenuLink href="/admin/audit" icon={<Shield className="h-4 w-4" />} label="登入與稽核紀錄" /> : null}
             <MenuLink href="/help-center" icon={<CircleHelp className="h-4 w-4" />} label="說明中心" />
           </div>
 

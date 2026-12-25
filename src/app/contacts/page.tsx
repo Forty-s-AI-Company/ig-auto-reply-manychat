@@ -4,6 +4,7 @@ import { getSelectedInstagramChannelId, inboxChannelWhere } from "@/lib/account-
 import { requireUser } from "@/lib/auth";
 import { publicChannelSelect } from "@/lib/channels/public";
 import { getDb } from "@/lib/db";
+import { getCurrentReleaseChannel } from "@/lib/release-mode";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
@@ -92,6 +93,7 @@ export default async function ContactsPage({
         workspaceContactCount={workspaceContactCount}
         isChannelScoped={Boolean(selectedChannelId)}
         hasConnectedInstagram={connectedInstagramChannels > 0}
+        canManageTags={(await getCurrentReleaseChannel()) === "full"}
         q={q}
         status={status}
         tagId={tagId}

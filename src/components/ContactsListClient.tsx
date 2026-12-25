@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Filter, Plus, Search, Tags, Users, X } from "lucide-react";
+import { Filter, Search, Tags, Users, X } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ContactTagCreateButton } from "@/components/ContactTagCreateButton";
@@ -36,6 +36,7 @@ type ContactsListClientProps = {
   workspaceContactCount: number;
   isChannelScoped: boolean;
   hasConnectedInstagram: boolean;
+  canManageTags: boolean;
   q: string;
   status: string;
   tagId: string;
@@ -67,6 +68,7 @@ export function ContactsListClient({
   workspaceContactCount,
   isChannelScoped,
   hasConnectedInstagram,
+  canManageTags,
   q,
   status,
   tagId,
@@ -349,10 +351,7 @@ export function ContactsListClient({
               篩選
               {status || tagId ? <span className="ip-badge ip-badge-info">已套用</span> : null}
             </button>
-            <Link href="/tags" className="ip-btn ip-btn-primary flex-1 sm:flex-none">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              新增標籤
-            </Link>
+            <ContactTagCreateButton variant="primary" modalDescription="建立後可以套用到聯絡人，也能用來篩選名單。" />
             <button
               type="button"
               onClick={() => {
@@ -636,9 +635,11 @@ export function ContactsListClient({
                                 </Link>
                               ),
                             )}
-                            <Link href="/tags" className="ip-btn ip-btn-secondary">
-                              前往標籤管理
-                            </Link>
+                            {canManageTags ? (
+                              <Link href="/tags" className="ip-btn ip-btn-secondary">
+                                前往標籤管理
+                              </Link>
+                            ) : null}
                           </div>
                           {!hasActiveFilters ? (
                             <p className="mt-3 text-xs leading-5 text-[var(--text-muted)]">
