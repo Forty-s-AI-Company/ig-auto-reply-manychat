@@ -183,7 +183,8 @@ function evaluateCondition(input: {
     return candidates.some((item) => normalizedText.includes(item.toLowerCase()));
   }
 
-  if (source === "inboundText" || source === "commentText") {
+  // Templates name the source after their trigger; all of them mean the text that came in.
+  if (["inboundText", "commentText", "storyReply", "liveComment"].includes(source)) {
     return textMatches(input.inboundText);
   }
 
