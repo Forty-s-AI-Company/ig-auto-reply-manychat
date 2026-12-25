@@ -214,6 +214,7 @@ export function InboxClient({
   const [notice, setNotice] = useState<InboxNotice | null>(null);
   const [mobilePane, setMobilePane] = useState<MobilePane>("list");
   const [hasMore, setHasMore] = useState(initialConversations.length >= PAGE_SIZE);
+  const loadedCount = useRef(initialConversations.length);
   const [loadingMore, setLoadingMore] = useState(false);
   /** The conversation on screen when the selected one is hidden by a filter. */
   const [fallbackId, setFallbackId] = useState("");
@@ -370,8 +371,17 @@ export function InboxClient({
   }, [applyInBackground, shownId]);
 
   useEffect(() => {
+    loadedCount.current = conversations.length;
+  }, [conversations.length]);
+
+  useEffect(() => {
     function poll() {
-      if (document.visibilityState === "visible") void applyInBackground(() => fetchConversations({}));
+      if (document.visibilityState !== "visible") return;
+      const hadFullPage = loadedCount.current >= PAGE_SIZE;
+      void applyInBackground(() => fetchConversations({})).then((latest) => {
+        // The first list can be a few seconds old and short; a full page means older ones may exist.
+        if (!hadFullPage && latest && latest.length >= PAGE_SIZE) setHasMore(true);
+      });
     }
     const timer = window.setInterval(poll, POLL_INTERVAL_MS);
     document.addEventListener("visibilitychange", poll);
@@ -1257,7 +1267,7 @@ export function InboxClient({
                     </div>
                   </div>
 
-                  <div className="hidden border-b border-[var(--ip-border)] px-5 py-3 lg:block">
+                  <div className="hidden border-b border-[var(--ip-border)] px-5 py-3 roomy:block">
                     <div className="inline-flex items-center gap-2 border-b-2 border-[var(--primary)] pb-2 text-sm font-semibold">
                       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-orange-400 text-[10px] text-white">
                         IG
@@ -1315,7 +1325,7 @@ export function InboxClient({
                       <button
                         type="button"
                         onClick={() => setActiveTab("reply")}
-                        className={`px-3 py-2 text-sm lg:py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${activeTab === "reply" ? "border-b-2 border-[var(--primary)] text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
+                        className={`px-3 py-2 text-sm roomy:py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${activeTab === "reply" ? "border-b-2 border-[var(--primary)] text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
                         aria-pressed={activeTab === "reply"}
                       >
                         回覆
@@ -1323,17 +1333,17 @@ export function InboxClient({
                       <button
                         type="button"
                         onClick={() => setActiveTab("note")}
-                        className={`px-3 py-2 text-sm lg:py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${activeTab === "note" ? "border-b-2 border-[var(--primary)] text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
+                        className={`px-3 py-2 text-sm roomy:py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${activeTab === "note" ? "border-b-2 border-[var(--primary)] text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
                         aria-pressed={activeTab === "note"}
                       >
                         備註
                       </button>
                     </div>
-                    <div className="p-3 lg:p-4">
+                    <div className="p-3 roomy:p-4">
                       <textarea
                         value={text}
                         onChange={(event) => updateDraft(event.target.value)}
-                        className="h-14 w-full resize-none lg:h-20 rounded-md border border-transparent bg-white px-2 py-2 text-sm outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
+                        className="h-14 w-full resize-none roomy:h-20 rounded-md border border-transparent bg-white px-2 py-2 text-sm outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
                         placeholder={activeTab === "reply" ? "在這裡回覆" : "輸入內部備註"}
                         data-testid="inbox-composer-textarea"
                       />
@@ -1368,7 +1378,7 @@ export function InboxClient({
                         </button>
                       </div>
                       {!text.trim() ? (
-                        <p id="inbox-composer-disabled-reason" className="sr-only text-xs leading-5 text-[var(--text-secondary)] lg:not-sr-only lg:mt-2" data-testid="inbox-composer-disabled-reason">
+                        <p id="inbox-composer-disabled-reason" className="sr-only text-xs leading-5 text-[var(--text-secondary)] roomy:not-sr-only roomy:mt-2" data-testid="inbox-composer-disabled-reason">
                           {composerDisabledReason}
                         </p>
                       ) : null}
