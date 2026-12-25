@@ -166,13 +166,15 @@ function latestAt(conversation: Conversation) {
 }
 
 function dateLabel(value: string) {
-  return new Intl.DateTimeFormat("zh-TW", {
+  const label = new Intl.DateTimeFormat("zh-TW", {
     timeZone: DISPLAY_TIME_ZONE,
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
-  }).format(new Date(value)).replace(/\s/g, " ");
+  }).format(new Date(value));
+  // Server and browser can use different invisible spaces here, which React reports as a mismatch.
+  return label.replace(/\s/g, " ");
 }
 
 function initials(name: string) {
