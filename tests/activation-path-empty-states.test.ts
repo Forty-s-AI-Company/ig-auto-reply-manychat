@@ -21,10 +21,17 @@ describe("new-user activation empty states", () => {
     expect(inboxSource).toContain('data-testid={conversations.length === 0 ? "inbox-empty-onboarding" : "inbox-filter-empty"}');
     expect(inboxSource).toContain("還沒有任何對話");
     expect(inboxSource).toContain("先連接 Instagram 帳號");
-    expect(inboxSource).toContain('data-testid="inbox-empty-connect-instagram"');
+    expect(inboxSource).toContain('"inbox-empty-connect-instagram"');
     expect(inboxSource).toContain('data-testid="inbox-empty-open-dashboard"');
     expect(inboxSource).toContain('data-testid="inbox-empty-manage-tags"');
     expect(inboxSource).toContain("目前沒有符合條件的對話。");
+  });
+
+  it("does not tell a workspace with a connected account to connect Instagram again", () => {
+    expect(inboxPageSource).toContain("hasConnectedInstagram={connectedInstagramChannels > 0}");
+    expect(inboxPageSource).toContain('channel.count({ where: { workspaceId, type: "instagram", enabled: true } })');
+    expect(inboxSource).toContain('href={hasConnectedInstagram ? "/automations" : "/channels/connect"}');
+    expect(inboxSource).toContain("Instagram 已連接。");
   });
 
   it("keeps post-connect Inbox icon actions accessible", () => {

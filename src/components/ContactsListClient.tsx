@@ -35,6 +35,7 @@ type ContactsListClientProps = {
   filteredContactCount: number;
   workspaceContactCount: number;
   isChannelScoped: boolean;
+  hasConnectedInstagram: boolean;
   q: string;
   status: string;
   tagId: string;
@@ -65,6 +66,7 @@ export function ContactsListClient({
   filteredContactCount,
   workspaceContactCount,
   isChannelScoped,
+  hasConnectedInstagram,
   q,
   status,
   tagId,
@@ -104,6 +106,7 @@ export function ContactsListClient({
     activeFilterLabels,
     isChannelScoped,
     workspaceContactCount,
+    hasConnectedInstagram,
   });
   const batchTagDisabledReason =
     tags.length === 0

@@ -175,6 +175,7 @@ export function InboxClient({
   contactFields,
   currentUserId,
   allowSequenceSubscription,
+  hasConnectedInstagram,
 }: {
   initialConversations: Conversation[];
   tags: Tag[];
@@ -182,6 +183,7 @@ export function InboxClient({
   contactFields: ContactFieldDefinition[];
   currentUserId: string;
   allowSequenceSubscription: boolean;
+  hasConnectedInstagram: boolean;
 }) {
   const [conversations, setConversations] = useState(initialConversations);
   const [fieldDefinitions, setFieldDefinitions] = useState(contactFields);
@@ -953,15 +955,17 @@ export function InboxClient({
                       <>
                         <p className="font-semibold text-[#111827]">還沒有任何對話</p>
                         <p className="mt-2 text-xs leading-5">
-                          先連接 Instagram 帳號；收到第一則私訊或留言同步後，這裡會顯示可回覆、備註、指派與加標籤的對話。
+                          {hasConnectedInstagram
+                            ? "Instagram 已連接。收到新的私訊或留言後，對話會出現在這裡；你可以用另一個 IG 帳號傳一則私訊來測試。"
+                            : "先連接 Instagram 帳號；收到第一則私訊或留言同步後，這裡會顯示可回覆、備註、指派與加標籤的對話。"}
                         </p>
                         <div className="mt-4 flex flex-wrap gap-2">
                           <Link
-                            href="/channels/connect"
-                            data-testid="inbox-empty-connect-instagram"
+                            href={hasConnectedInstagram ? "/automations" : "/channels/connect"}
+                            data-testid={hasConnectedInstagram ? "inbox-empty-open-automations" : "inbox-empty-connect-instagram"}
                             className="inline-flex h-9 items-center justify-center rounded-md bg-[#006fe6] px-3 text-xs font-semibold text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
                           >
-                            連接 Instagram
+                            {hasConnectedInstagram ? "設定自動回覆" : "連接 Instagram"}
                           </Link>
                           <Link
                             href="/dashboard"
