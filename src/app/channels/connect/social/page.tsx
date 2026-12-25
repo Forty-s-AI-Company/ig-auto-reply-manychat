@@ -11,6 +11,7 @@ import { getInboxPilotDeploymentEnv } from "@/lib/deployment-env";
 import { listOAuthProviders } from "@/lib/oauth/registry";
 import { isSimpleRelease } from "@/lib/release-mode";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 const providerCopy = {
   "meta-instagram": {
@@ -87,6 +88,7 @@ function findSyncedChannels(
 
 function formatTime(value: Date) {
   return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: DISPLAY_TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

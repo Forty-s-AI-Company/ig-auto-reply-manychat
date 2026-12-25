@@ -14,6 +14,7 @@ import { getMetaChannelConfig } from "@/lib/channels/meta";
 import { getSafeInstagramProfileRefreshError } from "@/lib/channels/instagram-profile-errors";
 import { getDb } from "@/lib/db";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 type Props = {
   searchParams?: Promise<{
@@ -68,6 +69,7 @@ function formatDate(value?: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: DISPLAY_TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

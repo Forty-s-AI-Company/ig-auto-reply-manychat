@@ -27,6 +27,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ContactTagCreateButton } from "@/components/ContactTagCreateButton";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 type Tag = { id: string; name: string; color: string };
 type TeamMember = { id: string; name: string; email: string };
@@ -144,11 +145,12 @@ function buildReplySuggestion(conversation: Conversation) {
 function latestAt(conversation: Conversation) {
   const value = conversation.messages[conversation.messages.length - 1]?.createdAt;
   if (!value) return "";
-  return new Intl.DateTimeFormat("zh-TW", { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+  return new Intl.DateTimeFormat("zh-TW", { timeZone: DISPLAY_TIME_ZONE, hour: "2-digit", minute: "2-digit" }).format(new Date(value));
 }
 
 function dateLabel(value: string) {
   return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: DISPLAY_TIME_ZONE,
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",

@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { getReferralDashboard } from "@/lib/billing/referral-service";
 import { formatTwd } from "@/lib/billing";
 import { isSimpleRelease } from "@/lib/release-mode";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 function referralStatusLabel(status: string) {
   return (
@@ -18,7 +19,7 @@ function referralStatusLabel(status: string) {
 }
 
 function formatReferralDate(date: Date) {
-  return new Intl.DateTimeFormat("zh-TW", { dateStyle: "medium" }).format(date);
+  return new Intl.DateTimeFormat("zh-TW", { timeZone: DISPLAY_TIME_ZONE, dateStyle: "medium" }).format(date);
 }
 
 export default async function ReferralsPage() {

@@ -46,6 +46,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AutomationScopeBanner } from "@/components/AutomationScopeBanner";
 import { findUnfilledPlaceholders } from "@/lib/automation/placeholders";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 type StepType = "send_message" | "add_tag" | "remove_tag" | "wait" | "condition" | "ai_reply" | "set_field";
 type TriggerType = "keyword" | "new_contact" | "manual" | "webhook";
@@ -1162,13 +1163,13 @@ function toPayload(draft: FlowDraft, nodes: Node<FlowNodeData>[], edges: Edge[])
 function formatDateTime(value?: string) {
   if (!value) return "尚未更新";
   const date = new Date(value);
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const hour24 = date.getHours();
-  const period = hour24 < 12 ? "上午" : "下午";
-  const hour12 = String(hour24 % 12 || 12).padStart(2, "0");
-  const minute = String(date.getMinutes()).padStart(2, "0");
-  return `${month}/${day} ${period}${hour12}:${minute}`;
+  return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: DISPLAY_TIME_ZONE,
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
 }
 
 function FlowNode({ id, data, selected }: NodeProps<Node<FlowNodeData>>) {

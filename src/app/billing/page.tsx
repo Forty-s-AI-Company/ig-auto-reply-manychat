@@ -10,10 +10,11 @@ import { requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getPayuniGatewayStatus } from "@/lib/payuni";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 function formatDate(date?: Date | null) {
   if (!date) return "-";
-  return new Intl.DateTimeFormat("zh-TW", { dateStyle: "medium" }).format(date);
+  return new Intl.DateTimeFormat("zh-TW", { timeZone: DISPLAY_TIME_ZONE, dateStyle: "medium" }).format(date);
 }
 
 function invoiceStatusLabel(status: string) {
