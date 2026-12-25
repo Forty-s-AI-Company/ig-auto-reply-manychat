@@ -1,3 +1,4 @@
+import { exchangeForLongLivedInstagramToken } from "@/lib/channels/instagram-token";
 import type { OAuthProvider, TokenResult } from "@/lib/oauth/types";
 import { getLegacyMetaCallbackUrl } from "@/lib/oauth/utils";
 
@@ -88,19 +89,8 @@ async function exchangeCodeForToken(request: Request, code: string) {
     throw new Error(shortToken.error_message || "Instagram OAuth token 交換失敗。");
   }
 
-  const longTokenUrl = new URL("https://graph.instagram.com/access_token");
-  longTokenUrl.searchParams.set("grant_type", "ig_exchange_token");
-  longTokenUrl.searchParams.set("client_secret", appSecret);
-  longTokenUrl.searchParams.set("access_token", shortToken.access_token);
-
-  const longTokenResponse = await fetch(longTokenUrl, { cache: "no-store" });
-  const longToken = await readJson<InstagramTokenResponse>(longTokenResponse);
-
-  return {
-    accessToken: longToken.access_token || shortToken.access_token,
-    userId: String(shortToken.user_id || ""),
-    expiresAt: new Date(Date.now() + (longToken.expires_in || shortToken.expires_in || 3600) * 1000),
-  };
+  const longToken = await exchangeForLongLivedInstagramToken(shortToken.access_token, appSecret);
+  return { ...longToken, userId: String(shortToken.user_id || "") };
 }
 
 async function getInstagramProfile(accessToken: string) {

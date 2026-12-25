@@ -9,6 +9,7 @@ type InstagramTokenResponse = {
   expires_in?: number;
   error?: {
     message?: string;
+    code?: number;
     fbtrace_id?: string;
   };
 };
@@ -23,6 +24,26 @@ export function isInstagramTokenRefreshable(config: MetaChannelConfig) {
   const expiresAt = new Date(config.userTokenExpiresAt).getTime();
   if (!Number.isFinite(expiresAt)) return true;
   return expiresAt - Date.now() <= REFRESH_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+}
+
+/**
+ * The login returns a token that dies within about an hour; this swaps it for a 60-day one.
+ * Meta only accepts GET here. Throws instead of falling back: a short-lived token looks connected
+ * at first, then DMs, comments and replies stop without any sign in the app.
+ */
+export async function exchangeForLongLivedInstagramToken(shortLivedToken: string, appSecret: string) {
+  const url = new URL("https://graph.instagram.com/access_token");
+  url.searchParams.set("grant_type", "ig_exchange_token");
+  url.searchParams.set("client_secret", appSecret);
+  url.searchParams.set("access_token", shortLivedToken);
+
+  const response = await fetch(url, { cache: "no-store" });
+  const data = (await response.json().catch(() => ({}))) as InstagramTokenResponse;
+  if (!response.ok || data.error || !data.access_token || !data.expires_in) {
+    console.error(`[instagram] long-lived token exchange failed: http_${response.status} code_${data.error?.code ?? "none"}`);
+    throw new Error("無法取得 Instagram 的長期授權，這次沒有完成連接。請稍後再試一次。");
+  }
+  return { accessToken: data.access_token, expiresAt: new Date(Date.now() + data.expires_in * 1000) };
 }
 
 export async function refreshInstagramLongLivedToken(config: MetaChannelConfig): Promise<MetaChannelConfig> {
