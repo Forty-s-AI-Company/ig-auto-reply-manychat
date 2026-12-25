@@ -40,3 +40,16 @@ Marketing pages may use heavier weights and larger headings, but display trackin
 Dashboard pages should use dense but readable spacing: 20-24px page gutters, 12-20px card gaps, and clear section grouping. Use grid for metric layouts and two-column dashboard sections, but avoid nested cards where a simple list or table would scan better.
 
 Marketing pages should make the product visible in the first viewport, but the visual system should favor real product screens and concrete Instagram workflows over abstract decorative bubbles. Long lists of features should be chunked into 3-5 meaningful groups. Mobile layouts need explicit overflow handling for large headings, tables, and recent-message rows.
+
+## 6. Admin UI Rules
+
+Every signed-in page is built from the same pieces. Do not add page-local colours, radii, shadows or button styles.
+
+- **Shell:** `AdminShell` renders the sidebar, the page name (the only `h1`) and, for grouped pages, the tab row. Groups live in `src/lib/admin-nav.ts`; add a new sub-page there so its tab and sidebar highlight work.
+- **Page opening:** `PageIntro` from `src/components/ui/admin.tsx`: one description, optional badges, actions on the right. It never repeats the page name. Inbox and Contacts are full-height work areas (`ip-workspace`) and skip it.
+- **Pieces:** `ip-card`, `ip-panel` (inset), `ip-empty`, `ip-btn` with `-primary`, `-secondary`, `-danger`, `-danger-outline` and `-sm`, `ip-badge` with `-info`, `-success`, `-warning`, `-danger`, `ip-input`, `StatCard`.
+- **Colour:** use the CSS variables in `globals.css`. Text on cyan is always `--ip-on-primary`, never white. Links use `--teal-dark`.
+- **Layout:** `space-y-5` between sections; lists on the left, the create or edit form on the right at 380px.
+- **Pop-up pages** (OAuth windows) use `ChannelConnectionShell`.
+
+`tests/admin-ui-consistency.test.ts` fails when an admin file brings back a colour from the old palettes.

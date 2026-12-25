@@ -277,7 +277,7 @@ test.describe("authenticated route smoke", () => {
     const segmentName = `Playwright 分群確認 ${testInfo.project.name} ${Date.now()}`;
 
     await page.goto("/segments", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "受眾分群" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "分眾名單" })).toBeVisible();
 
     await expect(page.getByTestId("segments-save-button")).toBeEnabled();
     await page.locator('input[name="segment-name"]').fill("");
@@ -306,7 +306,7 @@ test.describe("authenticated route smoke", () => {
 
   test("shows Settings IA with focused social platform controls", async ({ page }) => {
     await page.goto("/channels", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("h1").filter({ hasText: "社群平台" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "社群平台", exact: true })).toBeVisible();
     expect(await page.locator('a[href="/billing"]').count()).toBeGreaterThan(0);
     expect(await page.locator('a[href="/ai-settings"]').count()).toBeGreaterThan(0);
     expect(await page.locator('a[href="/channels"]').count()).toBeGreaterThan(0);
