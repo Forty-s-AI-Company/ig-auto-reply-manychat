@@ -2,6 +2,7 @@ import type { MetaChannelConfig } from "@/lib/channels/meta";
 import { getSafeChannelActionMessage } from "@/lib/channels/channel-action-feedback";
 import { getMetaChannelConfig, toPrismaJson } from "@/lib/channels/meta";
 import { getDb } from "@/lib/db";
+import { subscribeInstagramLoginWebhooks } from "@/lib/instagram/webhook-subscription";
 
 type InstagramTokenResponse = {
   access_token?: string;
@@ -48,6 +49,29 @@ export async function refreshInstagramLongLivedToken(config: MetaChannelConfig):
   };
 }
 
+/**
+ * Repeating the subscription is harmless. Doing it daily covers accounts connected before the
+ * login flow subscribed them, and earlier attempts that failed.
+ */
+async function keepWebhooksSubscribed(
+  channel: { id: string; workspaceId: string | null },
+  config: MetaChannelConfig,
+  results: { webhooksSubscribed: number; webhooksFailed: number },
+) {
+  const accessToken = config.userAccessToken || config.pageAccessToken;
+  const instagramUserId = config.instagramBusinessAccountId || config.instagramOauthUserId;
+  if (!accessToken || !instagramUserId || !channel.workspaceId) return;
+
+  const subscribed = await subscribeInstagramLoginWebhooks({
+    workspaceId: channel.workspaceId,
+    channelId: channel.id,
+    instagramUserId,
+    accessToken,
+  });
+  if (subscribed) results.webhooksSubscribed += 1;
+  else results.webhooksFailed += 1;
+}
+
 export async function refreshDueInstagramTokens() {
   const db = getDb();
   const channels = await db.channel.findMany({
@@ -61,13 +85,20 @@ export async function refreshDueInstagramTokens() {
     skipped: 0,
     refreshed: 0,
     failed: 0,
+    webhooksSubscribed: 0,
+    webhooksFailed: 0,
     failures: [] as Array<{ channelId: string; channelName: string; reason: string }>,
   };
 
   for (const channel of channels) {
     const config = getMetaChannelConfig(channel.configJson);
-    if (config.loginProvider !== "instagram" || !isInstagramTokenRefreshable(config)) {
+    if (config.loginProvider !== "instagram") {
       results.skipped += 1;
+      continue;
+    }
+    if (!isInstagramTokenRefreshable(config)) {
+      results.skipped += 1;
+      await keepWebhooksSubscribed(channel, config, results);
       continue;
     }
 
@@ -78,6 +109,7 @@ export async function refreshDueInstagramTokens() {
         data: { configJson: toPrismaJson(refreshed) },
       });
       results.refreshed += 1;
+      await keepWebhooksSubscribed(channel, refreshed, results);
     } catch (error) {
       results.failed += 1;
       results.failures.push({
