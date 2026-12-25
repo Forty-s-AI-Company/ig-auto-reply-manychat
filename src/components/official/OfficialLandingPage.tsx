@@ -67,7 +67,7 @@ const copy = {
     features: [
       {
         title: "留言轉私訊",
-        body: "選擇指定貼文或全部貼文，當關鍵字命中時，自動按讚、回覆留言並送出 IG 私訊。",
+        body: "選擇指定貼文或全部貼文，當關鍵字命中時，自動回覆留言並送出 IG 私訊。",
       },
       {
         title: "視覺化 Flow Builder",
@@ -99,7 +99,7 @@ const copy = {
     steps: [
       ["建立免費帳號", "註冊後立即進入中文工作台。"],
       ["連接 Instagram", "透過 Meta 授權連接你的專業帳號。"],
-      ["發布自動化", "設定關鍵字、延遲、按讚與回覆流程。"],
+      ["發布自動化", "設定關鍵字、延遲與回覆流程。"],
     ],
     faqTitle: "常見問題",
     faqs: [
@@ -191,7 +191,7 @@ const copy = {
     steps: [
       ["Create your account", "Start in the workspace immediately."],
       ["Connect Instagram", "Authorize your professional account through Meta."],
-      ["Launch automation", "Set keywords, delays, likes, and reply flows."],
+      ["Launch automation", "Set keywords, delays, and reply flows."],
     ],
     faqTitle: "Frequently asked questions",
     faqs: [

@@ -108,7 +108,7 @@ const copy = {
         },
         {
           title: "指定貼文活動自動化",
-          message: "針對特定貼文或 Reels 設定關鍵字、公開回覆、按讚與私訊內容。",
+          message: "針對特定貼文或 Reels 設定關鍵字、公開回覆與私訊內容。",
           label: "指定貼文活動",
           header: "Campaign Post",
           avatar: "BC",
@@ -357,7 +357,7 @@ const copy = {
       check: "Check It Out",
       tabs: [
         { title: "Auto-DM from comments and tag the source", message: "Trigger a DM from comment keywords, tag the campaign source, and send high-intent leads into the inbox.", label: "Comment-triggered DMs and tags", header: "Comment-to-DM", avatar: "DM", lines: ["Detect comment keyword", "Send campaign DM", "Tag source and intent"] },
-        { title: "Selected post automation", message: "Set keywords, public replies, likes, and DM content for a specific post or Reel.", label: "Selected post campaign", header: "Campaign Post", avatar: "BC", lines: ["Choose a post", "Set keywords", "Track triggered leads"] },
+        { title: "Selected post automation", message: "Set keywords, public replies, and DM content for a specific post or Reel.", label: "Selected post campaign", header: "Campaign Post", avatar: "BC", lines: ["Choose a post", "Set keywords", "Track triggered leads"] },
         { title: "Automate common questions", message: "Use saved replies and flow conditions for pricing, course info, links, and repeated questions.", label: "FAQ flows", header: "FAQ Flow", avatar: "FAQ", lines: ["Use saved replies", "Match keywords", "Handoff when needed"] },
         { title: "Start sales conversations instantly", message: "Ask a few qualifying questions, then route high-intent customers to your team.", label: "Start sales conversations instantly", header: "Sales Flow", avatar: "SALE", lines: ["Ask qualifying questions", "Recommend a plan", "Tag high-intent leads"] },
         { title: "Send first-DM welcomes", message: "When a conversation starts, send brand context, useful links, and the next action.", label: "Send welcome messages", header: "Welcome", avatar: "HI", lines: ["Identify new conversation", "Send welcome content", "Guide the next step"] },

@@ -192,7 +192,7 @@ const emptyDraft: FlowDraft = {
   selectedPostLabel: "選擇指定貼文或 Reels",
   delayEnabled: true,
   delaySeconds: 3,
-  autoLike: true,
+  autoLike: false,
   publicReplyEnabled: true,
   publicReplyText: "私訊傳給你囉✨請記得追蹤我，以免收不到訊息！",
 };
@@ -331,7 +331,7 @@ const canvaSingleReplyDraft: FlowDraft = {
   selectedPostLabel: "選擇貼文或 Reels",
   delayEnabled: false,
   delaySeconds: 0,
-  autoLike: true,
+  autoLike: false,
   publicReplyEnabled: true,
   publicReplyText: "私訊傳給你囉，請記得追蹤我，以免收不到訊息！",
 };
@@ -1409,16 +1409,23 @@ function StepConfigEditor({
             />
             延遲後再執行自動化
           </label>
-          <label className="flex items-center gap-2 rounded-md border border-zinc-200 p-3 text-sm text-zinc-700">
-            <input
-              type="checkbox"
-              checked={draft.autoLike}
-              onChange={(event) => onDraftChange({ ...draft, autoLike: event.target.checked })}
-              data-testid="trigger-auto-like"
-            />
-            <Heart className="h-4 w-4 text-rose-500" />
-            自動幫符合條件的留言按讚
-          </label>
+          <div className="rounded-md border border-zinc-200 p-3 text-sm text-zinc-500">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={false}
+                disabled
+                readOnly
+                aria-describedby="trigger-auto-like-reason"
+                data-testid="trigger-auto-like"
+              />
+              <Heart className="h-4 w-4 text-zinc-400" />
+              自動幫符合條件的留言按讚
+            </label>
+            <p id="trigger-auto-like-reason" className="mt-1 text-xs leading-5">
+              Meta 不開放以 Instagram 登入連結的帳號自動按讚，因此暫不提供。公開回覆與私訊不受影響。
+            </p>
+          </div>
           <label className="flex items-center gap-2 rounded-md border border-zinc-200 p-3 text-sm text-zinc-700">
             <input
               type="checkbox"
