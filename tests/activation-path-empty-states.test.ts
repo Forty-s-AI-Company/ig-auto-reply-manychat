@@ -46,10 +46,10 @@ describe("new-user activation empty states", () => {
 
   it("keeps Contacts empty-state CTAs keyboard-visible", () => {
     expect(contactsSource).toContain('data-testid={action.testId}');
-    expect(contactsSource).toContain("focus-visible:ring-[#006fe6]");
+    expect(contactsSource).toContain("focus-visible:ring-[var(--primary)]");
     expect(contactsSource).toContain("前往標籤管理");
-    expect(contactsSource).toContain("flex min-h-[calc(100vh-100px)] overflow-hidden");
-    expect(contactsSource).toContain("flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap");
+    expect(contactsSource).toContain("ip-workspace flex overflow-hidden");
+    expect(contactsSource).toContain("flex w-full flex-wrap items-center gap-2 xl:w-auto");
     expect(contactsSource).toContain('data-testid="contacts-create-segment-button"');
   });
 
@@ -65,10 +65,10 @@ describe("new-user activation empty states", () => {
   });
 
   it("keeps Social connect actions keyboard-visible and decorative icons quiet", () => {
-    expect(socialConnectSource).toContain("focus-visible:ring-[#006fe6]");
-    expect(socialConnectSource).toContain("focus-visible:ring-[#b54708]");
+    expect(socialConnectSource).toContain("focus-visible:ring-[var(--primary)]");
+    expect(socialConnectSource).toContain("focus-visible:ring-amber-500");
     expect(socialConnectSource).toContain('<Icon className="h-5 w-5" aria-hidden="true" />');
     expect(socialConnectSource).toContain('<AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />');
-    expect(socialConnectSource).toContain('<Link2 className="h-4 w-4 text-[#006fe6]" aria-hidden="true" />');
+    expect(socialConnectSource).toContain('<Link2 className="h-4 w-4 text-[var(--teal-dark)]" aria-hidden="true" />');
   });
 });

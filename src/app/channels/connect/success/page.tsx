@@ -42,14 +42,14 @@ export default async function ChannelConnectionSuccessPage({ searchParams }: Pro
         <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-green-50">
           <CheckCircle2 className="h-8 w-8 text-green-600" />
         </div>
-        <h2 className="text-2xl font-bold leading-tight text-[#17191c]">
+        <h2 className="text-xl font-semibold text-[var(--text-primary)]">
           {accountName} 已成功連接
         </h2>
-        <p className="mt-4 text-base leading-7 text-[#596170]">
+        <p className="mt-4 text-sm leading-6 text-[var(--text-secondary)]">
           {connectedCount > 1 ? `已連接 ${connectedCount} 個帳號到自動回覆平台。` : "你的帳號已經成功連接到自動回覆平台。"}
         </p>
         {channel ? (
-          <div className="mt-6 rounded-lg border border-[#d7dbe0] bg-white p-4">
+          <div className="ip-card mt-6 p-4">
             <div className="flex items-center gap-3">
               {config.instagramProfilePictureUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -59,16 +59,16 @@ export default async function ChannelConnectionSuccessPage({ searchParams }: Pro
                   className="h-12 w-12 rounded-full object-cover"
                 />
               ) : (
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#eef6ff] text-sm font-semibold text-[#006fe6]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--primary-soft)] text-sm font-semibold text-[var(--teal-dark)]">
                   IG
                 </div>
               )}
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#17191c]">{config.instagramName || accountName}</p>
-                <p className="mt-1 text-xs text-[#596170]">
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{config.instagramName || accountName}</p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
                   {config.instagramUsername ? `@${config.instagramUsername}` : "未讀取到 Instagram 使用者名稱"}
                 </p>
-                <p className="mt-1 text-xs text-[#98a2b3]">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   {config.pageName ? `綁定粉專：${config.pageName}` : config.loginProvider === "instagram" ? "登入方式：Instagram OAuth" : "登入方式：Meta Page Login（舊流程）"}
                 </p>
               </div>
@@ -82,13 +82,13 @@ export default async function ChannelConnectionSuccessPage({ searchParams }: Pro
         <div className="mt-8 grid gap-3">
           <Link
             href="/channels#instagram"
-            className="flex h-11 w-full items-center justify-center rounded-md border border-[#d0d5dd] bg-white px-4 text-sm font-bold text-[#17191c] hover:bg-[#f9fafb]"
+            className="ip-btn ip-btn-secondary w-full"
           >
             前往設定檢查綁定
           </Link>
           <Link
             href="/channels/connect/social"
-            className="flex h-11 w-full items-center justify-center rounded-md bg-[#006fe6] px-4 text-sm font-bold text-white hover:bg-[#005fd0]"
+            className="ip-btn ip-btn-primary w-full"
           >
             回到社群帳號連接
           </Link>

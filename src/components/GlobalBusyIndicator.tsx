@@ -109,11 +109,11 @@ export function GlobalBusyIndicator() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[100]">
-      <div className="h-1 overflow-hidden bg-[#dbeafe]">
-        <div className="inboxpilot-progress-bar h-full w-1/2 bg-[#006fe6]" />
+      <div className="h-1 overflow-hidden bg-[var(--primary-soft)]">
+        <div className="inboxpilot-progress-bar h-full w-1/2 bg-[var(--primary)]" />
       </div>
       <div
-        className="fixed bottom-4 right-4 rounded-md border border-[#d7dbe0] bg-white px-4 py-3 text-sm font-medium text-[#344054] shadow-[0_14px_34px_rgba(16,24,40,0.16)]"
+        className="fixed bottom-4 right-4 rounded-md border border-[var(--ip-border)] bg-white px-4 py-3 text-sm font-medium text-[var(--text-body)] shadow-[0_14px_34px_rgba(16,24,40,0.16)]"
         role="status"
         aria-live="polite"
       >

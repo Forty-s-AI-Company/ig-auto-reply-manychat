@@ -20,7 +20,7 @@ describe("analytics empty state CTA", () => {
   it("keeps analytics CTAs keyboard-visible and stable for smoke tests", () => {
     expect(source).toContain('data-testid="analytics-state-banner-action"');
     expect(source).toContain('data-testid="analytics-broadcast-open"');
-    expect(source).toContain("focus-visible:ring-2 focus-visible:ring-[var(--primary)]");
+    expect(source).toContain("ip-btn");
     expect(source).toContain('<Compass className="h-4 w-4" aria-hidden="true" />');
     expect(source).toContain('<Megaphone className="h-4 w-4" aria-hidden="true" />');
   });

@@ -34,8 +34,8 @@ describe("referral and affiliate MVP UX guards", () => {
     expect(source).toContain('data-testid="referrals-open-billing"');
     expect(source).toContain("快速前往");
     expect(source).toContain("grid w-full grid-cols-1 gap-2 sm:w-auto sm:grid-cols-2");
-    expect(source).toContain("inline-flex h-8 items-center justify-center rounded-md border border-[var(--border-soft)] bg-white px-3");
-    expect(source).toContain("focus-visible:ring-2 focus-visible:ring-[var(--primary)]");
+    expect(source).toContain("ip-btn ip-btn-secondary ip-btn-sm");
+    expect(source).toContain("ip-btn");
     expect(source).toContain("若你想確認折抵何時可用");
     expect(source).toContain('data-testid="referrals-empty-open-billing"');
     expect(source).toContain('data-testid="referrals-empty-open-wallet"');
@@ -44,7 +44,7 @@ describe("referral and affiliate MVP UX guards", () => {
     expect(source).toContain("名稱");
     expect(source).toContain("Email");
     expect(source).toContain("建立時間");
-    expect(source).toContain("inline-flex w-fit rounded-full border border-[var(--border-soft)] bg-[var(--ip-surface-muted)]");
+    expect(source).toContain("ip-badge");
     expect(source).toContain("formatReferralDate");
     expect(source).toContain("break-all");
     expect(source).not.toContain("<span>{item.status}</span>");
@@ -75,7 +75,7 @@ describe("referral and affiliate MVP UX guards", () => {
     expect(source).toContain('aria-describedby="affiliate-apply-disabled-reason"');
     expect(source).toContain('id="affiliate-apply-disabled-reason"');
     expect(source).toContain("title={applyHelp}");
-    expect(source).toContain("focus-visible:ring-2 focus-visible:ring-[var(--primary)]");
+    expect(source).toContain("ip-btn");
     expect(source).not.toContain("現金分潤後續開放");
     expect(source).not.toContain("現金提領後續開放");
     expect(source).not.toContain("重新開啟現金分潤");

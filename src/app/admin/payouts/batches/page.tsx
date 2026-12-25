@@ -6,6 +6,7 @@ import { formatTwd } from "@/lib/billing";
 import { getDb } from "@/lib/db";
 import { isPlatformAdmin } from "@/lib/platform-admin";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { EmptyState, PageIntro } from "@/components/ui/admin";
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("zh-TW", {
@@ -38,7 +39,7 @@ export default async function AdminPayoutBatchesPage() {
   if (!isPlatformAdmin(user)) {
     return (
       <AdminShell title="管理後台">
-        <p>僅管理員可查看。</p>
+        <EmptyState>僅管理員可查看。</EmptyState>
       </AdminShell>
     );
   }
@@ -50,7 +51,8 @@ export default async function AdminPayoutBatchesPage() {
 
   return (
     <AdminShell title="分潤對帳批次">
-      <div className="space-y-4">
+      <div className="space-y-5">
+        <PageIntro description="把已核准的受控分潤整理成對帳批次，並匯出 CSV 供內部核對。" />
         <AdminPayoutBatchCreateForm />
 
         <section className="ip-dashboard-card overflow-hidden">

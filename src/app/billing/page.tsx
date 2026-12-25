@@ -11,6 +11,7 @@ import { getDb } from "@/lib/db";
 import { getPayuniGatewayStatus } from "@/lib/payuni";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { Badge, PageIntro } from "@/components/ui/admin";
 
 function formatDate(date?: Date | null) {
   if (!date) return "-";
@@ -41,11 +42,11 @@ function paymentStatusLabel(status: string) {
 }
 
 function statusBadgeClass(status: string) {
-  if (status === "paid") return "border-green-200 bg-green-50 text-green-700";
+  if (status === "paid") return "ip-badge-success";
   if (status === "failed" || status === "refunded" || status === "void" || status === "canceled") {
-    return "border-red-200 bg-red-50 text-red-700";
+    return "ip-badge-danger";
   }
-  return "border-amber-200 bg-amber-50 text-amber-800";
+  return "ip-badge-warning";
 }
 
 function progress(used: number, limit: number) {
@@ -56,14 +57,14 @@ function progress(used: number, limit: number) {
 function ProgressBar({ label, used, limit }: { label: string; used: number; limit: number }) {
   const percent = progress(used, limit);
   return (
-    <div className="rounded-lg border border-[var(--border-soft)] bg-white p-4">
+    <div className="ip-card p-4">
       <div className="flex justify-between text-sm">
         <span className="text-[var(--text-secondary)]">{label}</span>
         <span className={percent >= 100 ? "text-red-700" : percent >= 80 ? "text-amber-700" : "text-[var(--text-muted)]"}>
           {used.toLocaleString()} / {limit.toLocaleString()}
         </span>
       </div>
-      <div className="mt-3 h-2 rounded-full bg-[#d9eef1]">
+      <div className="mt-3 h-2 rounded-full bg-[var(--ip-border)]">
         <div className="h-2 rounded-full bg-[var(--primary)]" style={{ width: `${percent}%` }} />
       </div>
     </div>
@@ -159,7 +160,7 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
 
   return (
     <AdminShell title="方案與用量">
-      <div className="space-y-6">
+      <div className="space-y-5">
         {params?.payment === "success" ? (
           <DismissibleNoticeToast title="付款已完成" tone="success">
             帳單與訂閱已更新。
@@ -176,41 +177,47 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
           </DismissibleNoticeToast>
         ) : null}
 
+        <PageIntro
+          description="查看目前方案、用量與帳單，需要時升級方案或加購。"
+          meta={
+            <>
+              <Badge tone={entitlement.usageWarning80 ? "warning" : "success"}>
+                {entitlement.usageWarning80 ? "用量已達 80%，建議加購或升級。" : "用量正常"}
+              </Badge>
+              <Badge tone={payuniStatus.checkoutEnabled ? "info" : "warning"}>
+                {payuniStatus.checkoutEnabled ? "線上付款可用" : "付款服務準備中"}
+              </Badge>
+            </>
+          }
+        />
+
         <section className="ip-dashboard-card p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-sm text-[var(--text-secondary)]">目前方案</p>
-              <h2 className="mt-1 text-3xl font-semibold text-[var(--text-primary)]">{entitlement.planName}</h2>
+              <h2 className="mt-1 text-2xl font-semibold text-[var(--text-primary)]">{entitlement.planName}</h2>
               <p className="mt-2 text-sm text-[var(--text-muted)]">
                 {activeSubscription?.currentPeriodEnd ? `本期到 ${formatDate(activeSubscription.currentPeriodEnd)}` : "尚未建立付費訂閱"}
               </p>
             </div>
-            <div className="grid gap-2 text-sm sm:text-right">
-              <span className="rounded-md border border-[var(--border-soft)] bg-[var(--ip-surface-muted)] px-4 py-2 font-medium text-[var(--text-primary)]">
-                {entitlement.usageWarning80 ? "用量已達 80%，建議加購或升級。" : "用量正常"}
-              </span>
-              <span className="rounded-md border border-amber-200 bg-amber-50 px-4 py-2 font-medium text-amber-800">
-                {payuniStatus.checkoutEnabled ? "線上付款可用" : "付款服務準備中"}
-              </span>
-            </div>
           </div>
-          <div className="mt-4 rounded-lg border border-cyan-200 bg-cyan-50 p-4 text-sm leading-6 text-cyan-950">
+          <div className="mt-4 rounded-lg border border-[#b6eef2] bg-[var(--primary-soft)] p-4 text-sm leading-6 text-[var(--deep-teal)]">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="font-semibold text-cyan-950">安全付款說明</p>
-                <p className="mt-1 max-w-3xl text-cyan-900">
+                <p className="font-semibold text-[var(--deep-teal)]">安全付款說明</p>
+                <p className="mt-1 max-w-3xl text-[var(--deep-teal)]">
                   信用卡資料、OTP 與 3D 驗證只會在 PayUNI 頁面完成；InboxPilot 只接收付款結果與帳單狀態，不會保存卡號。
                 </p>
               </div>
-              <span className="rounded-full border border-cyan-200 bg-white px-3 py-1 text-xs font-semibold text-cyan-800">
+              <span className="ip-badge ip-badge-info">
                 付款資料不由 InboxPilot 保存
               </span>
             </div>
             <div className="mt-3 grid gap-2 md:grid-cols-2">
-              <p className="rounded-md border border-cyan-100 bg-white px-3 py-2 text-cyan-900">
+              <p className="rounded-md border border-[#b6eef2] bg-white px-3 py-2 text-[var(--deep-teal)]">
                 付款完成後，系統會自動更新方案、發票與折抵狀態。
               </p>
-              <p className="rounded-md border border-cyan-100 bg-white px-3 py-2 text-cyan-900">
+              <p className="rounded-md border border-[#b6eef2] bg-white px-3 py-2 text-[var(--deep-teal)]">
                 若付款後沒有立即更新，請保留訂單資訊並聯絡我們協助核對。
               </p>
             </div>
@@ -227,13 +234,13 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
               <div className="grid grid-cols-1 gap-2 sm:inline-grid sm:grid-cols-2">
                 <Link
                   href="/referrals"
-                  className="inline-flex h-8 items-center justify-center rounded-md border border-[var(--border-soft)] bg-white px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                  className="ip-btn ip-btn-secondary ip-btn-sm"
                 >
                   查看推薦活動
                 </Link>
                 <Link
                   href="/wallet"
-                  className="inline-flex h-8 items-center justify-center rounded-md border border-[var(--border-soft)] bg-white px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                  className="ip-btn ip-btn-secondary ip-btn-sm"
                 >
                   查看折抵明細
                 </Link>
@@ -269,9 +276,9 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
                 <article
                   key={plan.key}
                   data-current-plan={isCurrentPlan ? "true" : "false"}
-                  className={`relative flex h-full flex-col rounded-lg border bg-white p-5 ${
+                  className={`ip-card relative flex h-full flex-col p-5 ${
                     isCurrentPlan
-                      ? "border-emerald-300 shadow-[0_0_0_1px_rgba(16,185,129,0.28)]"
+                      ? "border-green-300 shadow-[0_0_0_1px_rgba(16,185,129,0.28)]"
                       : plan.key === "pro"
                         ? "border-[var(--primary)] shadow-[0_0_0_1px_rgba(25,211,216,0.35)]"
                         : "border-[var(--border-soft)]"
@@ -279,17 +286,17 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
                 >
                   <div className="absolute -top-3 left-4 flex flex-wrap gap-2">
                     {isCurrentPlan ? (
-                      <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                      <span className="ip-badge ip-badge-success">
                         使用中
                       </span>
                     ) : null}
                     {!isCurrentPlan && plan.key === "pro" ? (
-                      <span className="rounded-full bg-[var(--primary)] px-3 py-1 text-xs font-bold text-[#063a3d]">
+                      <span className="ip-badge ip-badge-info">
                         最多人升級
                       </span>
                     ) : null}
                   </div>
-                  <h3 className="text-lg font-semibold text-[var(--text-primary)]">{plan.name}</h3>
+                  <h3 className="text-base font-semibold text-[var(--text-primary)]">{plan.name}</h3>
                   <p className="mt-1 min-h-[60px] text-sm leading-6 text-[var(--text-secondary)]">{plan.description}</p>
                   <div className="mt-4 flex items-end gap-1">
                     <p className="text-2xl font-bold text-[var(--text-primary)]">{plan.customSales ? "客製" : formatTwd(plan.priceMonthly || 0)}</p>
@@ -308,7 +315,7 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
                         checkoutDisabledReason ||
                         (payuniStatus.checkoutEnabled ? "將前往 PayUNI 安全付款頁。" : undefined)
                       }
-                      className="w-full rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-[#063a3d] hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[var(--ip-surface-muted)] disabled:text-[var(--text-muted)]"
+                      className="ip-btn ip-btn-primary w-full"
                     >
                       {isCurrentPlan ? "目前使用中" : checkoutButtonLabel(plan, payuniStatus)}
                     </button>
@@ -328,7 +335,7 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
           </div>
 
           {agencyPlan ? (
-            <article className="rounded-lg border border-[var(--border-soft)] bg-white p-5">
+            <article className="ip-card p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="max-w-3xl">
                   <p className="text-sm font-semibold text-[var(--text-secondary)]">客製合作</p>
@@ -363,16 +370,16 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
         <section className="ip-dashboard-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-semibold text-[var(--text-primary)]">加量包</h3>
+              <h3 className="text-base font-semibold text-[var(--text-primary)]">加量包</h3>
               <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
                 加量包價格目前只提供規格與預算規劃參考；線上購買尚未開放，避免在 checkout、entitlement 疊加與退款沖回規則完成前產生誤扣款。
               </p>
             </div>
-            <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600">
+            <span className="ip-badge">
               尚未開放線上購買
             </span>
           </div>
-          <div className="mt-4 rounded-md border border-dashed border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+          <div className="ip-empty mt-4">
             目前只支援方案訂閱付款。加量包尚未開放的原因是三個流程還沒一起完成：
             checkout 建單、付款成功後自動寫入 entitlement，以及退款 / 作廢後的額度沖回。
           </div>
@@ -386,7 +393,7 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
                   disabled
                   aria-disabled="true"
                   title="加量包線上購買尚未開放，需等用量疊加、退款與發票規則完成後才會啟用。"
-                  className="mt-3 inline-flex cursor-not-allowed rounded-md border border-[var(--border-soft)] bg-white px-3 py-2 text-xs font-semibold text-[var(--text-muted)]"
+                  className="ip-btn ip-btn-secondary ip-btn-sm mt-3"
                 >
                   尚未開放購買
                 </button>
@@ -404,7 +411,7 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
           </div>
         <section className="ip-dashboard-card overflow-hidden">
           <div className="border-b border-[var(--border-soft)] px-4 py-4">
-            <h3 className="font-semibold text-[var(--text-primary)]">發票紀錄</h3>
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">發票紀錄</h3>
             <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
               發票狀態會以中文顯示；若發生退款，推薦折抵會依規則取消或沖回，不會留下看不懂的系統狀態。
             </p>
@@ -429,7 +436,7 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
                 <RecordField
                   label="狀態"
                   value={
-                    <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${statusBadgeClass(invoice.status)}`}>
+                    <span className={`ip-badge ${statusBadgeClass(invoice.status)}`}>
                       {invoiceStatusLabel(invoice.status)}
                     </span>
                   }
@@ -450,7 +457,7 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
 
         <section className="ip-dashboard-card overflow-hidden">
           <div className="border-b border-[var(--border-soft)] px-4 py-4">
-            <h3 className="font-semibold text-[var(--text-primary)]">最近付款訂單</h3>
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">最近付款訂單</h3>
             <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
               這裡會顯示最近建立的付款訂單與付款結果，方便對照發票與推薦折抵是否同步更新。
             </p>
@@ -476,7 +483,7 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
                 <RecordField
                   label="付款狀態"
                   value={
-                    <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${statusBadgeClass(order.status)}`}>
+                    <span className={`ip-badge ${statusBadgeClass(order.status)}`}>
                       {paymentStatusLabel(order.status)}
                     </span>
                   }

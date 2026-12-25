@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PageIntro } from "@/components/ui/admin";
 
 export function MockTesterClient() {
   const [externalId, setExternalId] = useState("mock-user-1");
@@ -37,14 +38,9 @@ export function MockTesterClient() {
   }
 
   return (
-    <div className="max-w-2xl space-y-4">
-      <div>
-        <h2 className="text-2xl font-semibold text-[var(--text-primary)]">模擬測試</h2>
-        <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
-          本機模擬 inbound webhook，會建立聯絡人、對話、訊息，並觸發自動化流程。
-        </p>
-      </div>
-      <section className="space-y-4 rounded-lg border border-[var(--border-soft)] bg-white p-5">
+    <div className="space-y-5">
+      <PageIntro description="本機模擬 inbound webhook，會建立聯絡人、對話、訊息，並觸發自動化流程。" />
+      <section className="ip-card max-w-2xl space-y-4 p-5">
         <label className="block text-sm font-medium text-[var(--text-secondary)]" htmlFor="mock-external-id">
           外部 ID
           <input
@@ -83,7 +79,7 @@ export function MockTesterClient() {
           type="button"
           onClick={send}
           disabled={sending}
-          className="inline-flex h-10 items-center rounded-md bg-[var(--primary)] px-4 text-sm font-semibold text-[#063a3d] hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-wait disabled:bg-[var(--ip-surface-muted)] disabled:text-[var(--text-muted)]"
+          className="ip-btn ip-btn-primary"
         >
           {sending ? "送出中…" : "送出模擬訊息"}
         </button>

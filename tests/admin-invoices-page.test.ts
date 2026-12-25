@@ -27,7 +27,7 @@ describe("admin invoices refund UI", () => {
     expect(pageSource).toContain("paymentStatusLabel");
     expect(pageSource).toContain("付款失敗");
     expect(pageSource).toContain("狀態待確認");
-    expect(pageSource).toContain("返回分潤審核");
+    expect(readFileSync("src/lib/admin-nav.ts", "utf8")).toContain('label: "分潤審核", href: "/admin/payouts"');
     expect(pageSource).toContain("表格可左右滑動查看付款紀錄、折抵與操作");
     expect(pageSource).toContain("break-all");
     expect(pageSource).not.toContain("latestOrder.status}</p>");

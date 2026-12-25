@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { PageIntro } from "@/components/ui/admin";
 
 type SequenceStep = {
   id: string;
@@ -252,19 +253,16 @@ export function SequencesClient({
   }
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="space-y-5">
+      <PageIntro description="序列列表：安排多封延遲訊息，例如歡迎、提醒、成交追蹤。" />
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
       <section className="space-y-3">
-        <div className="rounded-lg border border-[#d7dbe0] bg-white p-4">
-          <h2 className="text-lg font-semibold text-[#111827]">序列列表</h2>
-          <p className="mt-1 text-sm text-[#667085]">用來安排多封延遲訊息，例如歡迎、提醒、成交追蹤。</p>
-        </div>
-
         {sequences.map((sequence) => (
-          <article key={sequence.id} className="rounded-lg border border-[#d7dbe0] bg-white p-4">
+          <article key={sequence.id} className="ip-card p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="font-semibold text-[#111827]">{sequence.name}</h3>
-                <p className="mt-1 text-sm text-[#667085]">
+                <h3 className="text-base font-semibold text-[var(--text-primary)]">{sequence.name}</h3>
+                <p className="mt-1 text-sm text-[var(--text-secondary)]">
                   {sequence.enabled ? "已啟用" : "已停用"} · {sequence.steps.length} 個步驟 · 訂閱中 {sequence.activeSubscriptionCount || 0}
                 </p>
               </div>
@@ -272,14 +270,14 @@ export function SequencesClient({
                 <button
                   type="button"
                   onClick={() => editSequence(sequence)}
-                  className="rounded-md border border-[#d7dbe0] px-3 py-2 text-sm text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                  className="ip-btn ip-btn-secondary"
                 >
                   編輯
                 </button>
                 <button
                   type="button"
                   onClick={() => setDeleteTargetId(sequence.id)}
-                  className="rounded-md border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2"
+                  className="ip-btn ip-btn-danger-outline"
                 >
                   刪除
                 </button>
@@ -287,7 +285,7 @@ export function SequencesClient({
             </div>
             <div className="mt-4 space-y-2">
               {sequence.steps.map((step) => (
-                <div key={step.id} className="rounded-md bg-[#f8fafc] px-3 py-2 text-sm text-[#4b5563]">
+                <div key={step.id} className="rounded-md bg-[var(--ip-surface-muted)] px-3 py-2 text-sm text-[var(--text-body)]">
                   第 {step.order} 封 · 延遲 {step.delaySeconds} 秒：{step.messageJson.text || ""}
                 </div>
               ))}
@@ -298,25 +296,25 @@ export function SequencesClient({
         {sequences.length === 0 ? (
           <div
             data-testid="sequences-empty-state"
-            className="rounded-lg border border-dashed border-[#d7dbe0] bg-[#f8fafc] p-6 text-sm text-[#667085]"
+            className="ip-empty"
           >
-            <p className="text-base font-semibold text-[#111827]">尚未建立序列。</p>
+            <p className="text-base font-semibold text-[var(--text-primary)]">尚未建立序列。</p>
             <p className="mt-2 leading-6">
               可以先建立第一個培養流程，再把聯絡人加入序列；如果目前還沒有聯絡人，先回收件匣或聯絡人完成第一筆名單。
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
               <button
                 type="button"
                 onClick={focusSequenceEditor}
                 data-testid="sequences-empty-create-cta"
-                className="inline-flex h-9 items-center justify-center rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                className="ip-btn ip-btn-primary"
               >
                 建立第一個序列
               </button>
               <Link
                 href="/contacts"
                 data-testid="sequences-empty-open-contacts"
-                className="inline-flex h-9 items-center justify-center rounded-md border border-[#d7dbe0] bg-white px-3 text-sm font-medium text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                className="ip-btn ip-btn-secondary"
               >
                 前往聯絡人
               </Link>
@@ -333,7 +331,7 @@ export function SequencesClient({
                 ? "border-red-200 bg-red-50 text-red-700"
                 : messageTone === "warning"
                   ? "border-amber-200 bg-amber-50 text-amber-800"
-                  : "border-[#d7dbe0] bg-white text-[#344054]"
+                  : "border-[var(--ip-border)] bg-white text-[var(--text-body)]"
             }`}
             role={messageTone === "danger" ? "alert" : "status"}
             aria-live="polite"
@@ -342,14 +340,14 @@ export function SequencesClient({
           </p>
         ) : null}
 
-        <section id="sequence-editor-card" className="rounded-lg border border-[#d7dbe0] bg-white p-4">
+        <section id="sequence-editor-card" className="ip-card p-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-semibold text-[#111827]">{editingSequenceId ? "編輯序列" : "建立序列"}</h2>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">{editingSequenceId ? "編輯序列" : "建立序列"}</h2>
             {editingSequenceId ? (
               <button
                 type="button"
                 onClick={resetDraft}
-                className="rounded-md text-xs text-[#667085] hover:text-[#344054] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                className="rounded-md text-xs text-[var(--text-secondary)] hover:text-[var(--text-body)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
               >
                 取消
               </button>
@@ -357,7 +355,7 @@ export function SequencesClient({
           </div>
           <div className="mt-4 space-y-3">
             <label className="block text-sm">
-              <span className="mb-1 block text-[#667085]">名稱</span>
+              <span className="mb-1 block text-[var(--text-secondary)]">名稱</span>
               <input
                 ref={nameInputRef}
                 name="sequenceName"
@@ -369,18 +367,18 @@ export function SequencesClient({
                 onChangeCapture={syncNameFromInput}
                 onInput={syncNameFromInput}
                 onInputCapture={syncNameFromInput}
-                className="w-full rounded-md border border-[#d7dbe0] px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                 data-testid="sequence-name-input"
               />
             </label>
-            <label className="flex items-center gap-2 text-sm text-[#344054]">
+            <label className="flex items-center gap-2 text-sm text-[var(--text-body)]">
               <input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />
               啟用序列
             </label>
             {steps.map((step, index) => (
-              <div key={index} className="rounded-md border border-[#d7dbe0] p-3">
+              <div key={index} className="rounded-md border border-[var(--ip-border)] p-3">
                 <div className="mb-2 flex items-center justify-between">
-                  <p className="text-sm font-medium text-[#111827]">第 {index + 1} 封</p>
+                  <p className="text-sm font-medium text-[var(--text-primary)]">第 {index + 1} 封</p>
                   {steps.length > 1 ? (
                     <button
                       type="button"
@@ -393,7 +391,7 @@ export function SequencesClient({
                   ) : null}
                 </div>
                 <label className="block text-sm">
-                  <span className="mb-1 block text-[#667085]">延遲秒數</span>
+                  <span className="mb-1 block text-[var(--text-secondary)]">延遲秒數</span>
                   <input
                     type="number"
                     min="0"
@@ -401,21 +399,21 @@ export function SequencesClient({
                     inputMode="numeric"
                     value={step.delaySeconds}
                     onChange={(event) => updateStep(index, { delaySeconds: event.target.value })}
-                    className="w-full rounded-md border border-[#d7dbe0] px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                    className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                   />
                 </label>
                 <label className="mt-2 block text-sm">
-                  <span className="mb-1 block text-[#667085]">訊息</span>
+                  <span className="mb-1 block text-[var(--text-secondary)]">訊息</span>
                   <textarea
                     name={`sequence-step-message-${index}`}
                     value={step.text}
                     onChange={(event) => updateStep(index, { text: event.target.value })}
-                    className="h-24 w-full resize-none rounded-md border border-[#d7dbe0] px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                    className="h-24 w-full resize-none rounded-md border border-[var(--ip-border)] px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                   />
                 </label>
               </div>
             ))}
-            <button type="button" onClick={addStep} className="w-full rounded-md border border-[#d7dbe0] px-3 py-2 text-sm text-[#344054] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2">
+            <button type="button" onClick={addStep} className="ip-btn ip-btn-secondary w-full">
               新增步驟
             </button>
             <button
@@ -424,29 +422,29 @@ export function SequencesClient({
               disabled={!canSaveSequence}
               title={saveDisabledReason || undefined}
               aria-describedby={!canSaveSequence ? "sequence-save-disabled-reason" : undefined}
-              className="w-full rounded-md bg-[#006fe6] px-4 py-2 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="ip-btn ip-btn-primary w-full"
               data-testid="sequence-save-button"
             >
               {editingSequenceId ? "更新序列" : "建立序列"}
             </button>
             {!canSaveSequence ? (
-              <p id="sequence-save-disabled-reason" className="text-xs leading-5 text-[#667085]">
+              <p id="sequence-save-disabled-reason" className="text-xs leading-5 text-[var(--text-secondary)]">
                 {saveDisabledReason}
               </p>
             ) : null}
           </div>
         </section>
 
-        <section className="rounded-lg border border-[#d7dbe0] bg-white p-4">
-          <h2 className="font-semibold text-[#111827]">訂閱聯絡人</h2>
+        <section className="ip-card p-4">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">訂閱聯絡人</h2>
           <div className="mt-4 space-y-3">
             <label className="block text-sm">
-              <span className="mb-1 block text-[#667085]">序列</span>
+              <span className="mb-1 block text-[var(--text-secondary)]">序列</span>
               <select
                 value={selectedSequenceId}
                 name="sequence-subscribe-sequence"
                 onChange={(event) => setSelectedSequenceId(event.target.value)}
-                className="w-full rounded-md border border-[#d7dbe0] px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                 data-testid="sequence-subscribe-sequence-select"
               >
                 <option value="">選擇序列</option>
@@ -456,12 +454,12 @@ export function SequencesClient({
               </select>
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-[#667085]">聯絡人</span>
+              <span className="mb-1 block text-[var(--text-secondary)]">聯絡人</span>
               <select
                 value={selectedContactId}
                 name="sequence-subscribe-contact"
                 onChange={(event) => setSelectedContactId(event.target.value)}
-                className="w-full rounded-md border border-[#d7dbe0] px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                 data-testid="sequence-subscribe-contact-select"
               >
                 <option value="">選擇聯絡人</option>
@@ -476,13 +474,13 @@ export function SequencesClient({
               disabled={Boolean(subscribeDisabledReason)}
               title={subscribeDisabledReason || undefined}
               aria-describedby={subscribeDisabledReason ? "sequence-subscribe-disabled-reason" : undefined}
-              className="w-full rounded-md bg-[#006fe6] px-4 py-2 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="ip-btn ip-btn-primary w-full"
               data-testid="sequence-subscribe-button"
             >
               加入序列
             </button>
             {subscribeDisabledReason ? (
-              <p id="sequence-subscribe-disabled-reason" className="text-xs leading-5 text-[#667085]">
+              <p id="sequence-subscribe-disabled-reason" className="text-xs leading-5 text-[var(--text-secondary)]">
                 {subscribeDisabledReason}
               </p>
             ) : null}
@@ -490,19 +488,20 @@ export function SequencesClient({
               <Link
                 href="/contacts"
                 data-testid="sequence-subscribe-open-contacts"
-                className="inline-flex text-xs font-medium text-[#087f95] hover:text-[#0b4a6f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                className="inline-flex text-xs font-medium text-[var(--teal-dark)] hover:text-[var(--deep-teal)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
               >
                 先前往聯絡人整理名單
               </Link>
             ) : null}
             {selectedSequence ? (
-              <p className="text-xs leading-5 text-[#667085]">
+              <p className="text-xs leading-5 text-[var(--text-secondary)]">
                 目前選取：{selectedSequence.name}。加入後，worker 會依每個步驟的延遲時間建立排程訊息。
               </p>
             ) : null}
           </div>
         </section>
       </aside>
+      </div>
       {deleteTargetId ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="presentation">
           <div
@@ -512,17 +511,17 @@ export function SequencesClient({
             data-testid="sequence-delete-dialog"
             className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-lg border border-red-200 bg-white p-5 shadow-xl"
           >
-            <h2 id="sequence-delete-title" className="text-base font-semibold text-[#111827]">
+            <h2 id="sequence-delete-title" className="text-base font-semibold text-[var(--text-primary)]">
               確認刪除序列？
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#475467]">
+            <p className="mt-2 text-sm leading-6 text-[var(--text-body)]">
               刪除後，這個序列的步驟與後續訂閱排程會一併移除。若只是暫停發送，請改用「停用序列」再儲存。
             </p>
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => setDeleteTargetId("")}
-                className="rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-sm font-medium text-[#344054] transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                className="ip-btn ip-btn-secondary"
               >
                 取消
               </button>
@@ -530,7 +529,7 @@ export function SequencesClient({
                 type="button"
                 onClick={() => deleteSequence(deleteTargetId)}
                 data-testid="sequence-confirm-delete"
-                className="rounded-md border border-red-700 bg-red-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2"
+                className="ip-btn ip-btn-danger"
               >
                 確認刪除
               </button>
@@ -567,17 +566,17 @@ function SequenceStepRemoveDialog({
         data-testid="sequence-step-remove-dialog"
         className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-lg border border-red-200 bg-white p-5 shadow-xl"
       >
-        <h2 id="sequence-step-remove-title" className="text-base font-semibold text-[#111827]">
+        <h2 id="sequence-step-remove-title" className="text-base font-semibold text-[var(--text-primary)]">
           移除序列步驟？
         </h2>
-        <p className="mt-2 text-sm leading-6 text-[#475467]">
+        <p className="mt-2 text-sm leading-6 text-[var(--text-body)]">
           你即將從目前草稿移除第 {stepOrder} 封訊息。這只會先修改草稿，按下「建立序列」或「更新序列」後才會套用。
         </p>
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-sm font-medium text-[#344054] transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+            className="ip-btn ip-btn-secondary"
           >
             取消
           </button>
@@ -585,7 +584,7 @@ function SequenceStepRemoveDialog({
             type="button"
             onClick={onConfirm}
             data-testid="sequence-step-confirm-remove"
-            className="rounded-md border border-red-700 bg-red-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2"
+            className="ip-btn ip-btn-danger"
           >
             確認移除
           </button>

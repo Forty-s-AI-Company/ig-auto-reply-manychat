@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Clock, Gift, Home, Inbox, Settings, Sparkles, Users } from "lucide-react";
 import { cookies } from "next/headers";
 import { AdminMobileNav } from "@/components/AdminMobileNav";
+import { AdminSectionTabs } from "@/components/AdminSectionTabs";
 import { AdminSidebarLink } from "@/components/AdminSidebarLink";
 import { InboxPilotAccountDropdown } from "@/components/InboxPilotAccountDropdown";
 import { InboxPilotLogo } from "@/components/InboxPilotLogo";
@@ -143,13 +144,16 @@ export async function AdminShell({
                 planName={entitlement.planName}
                 planKey={entitlement.planKey}
               />
-              <h1 className="truncate text-[24px] font-semibold text-[var(--ip-text)]">{title}</h1>
+              <h1 className="truncate text-xl font-semibold text-[var(--ip-text)]">{title}</h1>
             </div>
             <div className="hidden justify-self-center sm:block">{headerCenter}</div>
             <div className="justify-self-end">{headerRight}</div>
           </div>
         </header>
-        <main className="ip-main-content w-full px-5 py-5 lg:px-6">{children}</main>
+        <main className="ip-main-content w-full px-4 py-5 lg:px-6">
+          <AdminSectionTabs isAdmin={isAdmin} releaseChannel={releaseChannel} />
+          {children}
+        </main>
       </div>
     </div>
   );

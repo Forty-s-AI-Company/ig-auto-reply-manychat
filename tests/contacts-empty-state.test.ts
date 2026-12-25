@@ -100,14 +100,14 @@ describe("contacts empty state", () => {
     expect(source).toContain('aria-label="關閉篩選"');
     expect(source).toContain("data-testid=\"contacts-filter-status\"");
     expect(source).toContain("data-testid=\"contacts-filter-tag\"");
-    expect(source).toContain("focus-visible:ring-[#006fe6]");
+    expect(source).toContain("focus-visible:ring-[var(--primary)]");
     expect(source).toContain("data-testid=\"contacts-batch-add-tag\"");
     expect(source).toContain("data-testid=\"contacts-batch-remove-tag\"");
     expect(source).toContain("取消選取");
-    expect(source).toContain("rounded-sm font-semibold text-[#111827]");
+    expect(source).toContain("rounded-sm font-semibold text-[var(--text-primary)]");
     expect(source).toContain('aria-label="選取全部聯絡人"');
     expect(source).toContain('aria-label={`選取 ${contact.displayName}`}');
-    expect(source).toContain("h-4 w-4 rounded border-[#d7dbe0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2");
+    expect(source).toContain("h-4 w-4 rounded border-[var(--ip-border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2");
     expect(source).toContain('data-testid="contacts-table-scroll-area"');
     expect(source).toContain("overflow-x-auto overflow-y-auto");
   });
@@ -135,7 +135,7 @@ describe("contacts empty state", () => {
     expect(source).toContain('<X className="h-4 w-4" aria-hidden="true" />');
     expect(source).toContain("mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end");
     expect(source).toContain('data-testid="contacts-confirm-create-segment"');
-    expect(source).toContain("focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2");
+    expect(source).toContain("focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2");
   });
 
   it("keeps the contact tag creation dialog accessible and keyboard-visible", () => {
@@ -145,7 +145,7 @@ describe("contacts empty state", () => {
     expect(source).toContain('aria-modal="true"');
     expect(source).toContain('aria-label="選擇標籤顏色"');
     expect(source).toContain('role="alert"');
-    expect(source).toContain("focus-visible:ring-[#006fe6]");
+    expect(source).toContain("focus-visible:ring-[var(--primary)]");
     expect(source).toContain("使用顏色");
   });
 });

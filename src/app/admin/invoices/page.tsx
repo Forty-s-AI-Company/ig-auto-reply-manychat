@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AdminShell } from "@/components/AdminShell";
 import { AdminInvoiceRefundButton } from "@/components/AdminInvoiceRefundButton";
 import { requireUser } from "@/lib/auth";
@@ -6,6 +5,7 @@ import { formatTwd } from "@/lib/billing";
 import { getDb } from "@/lib/db";
 import { isPlatformAdmin } from "@/lib/platform-admin";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { EmptyState, PageIntro } from "@/components/ui/admin";
 
 function formatDate(value?: Date | null) {
   if (!value) return "尚未記錄";
@@ -31,9 +31,9 @@ function invoiceStatusLabel(status: string) {
 }
 
 function statusClass(status: string) {
-  if (status === "paid") return "border-green-200 bg-green-50 text-green-700";
-  if (status === "failed" || status === "refunded" || status === "void") return "border-red-200 bg-red-50 text-red-700";
-  return "border-amber-200 bg-amber-50 text-amber-800";
+  if (status === "paid") return "ip-badge-success";
+  if (status === "failed" || status === "refunded" || status === "void") return "ip-badge-danger";
+  return "ip-badge-warning";
 }
 
 function paymentStatusLabel(status: string) {
@@ -51,7 +51,7 @@ export default async function AdminInvoicesPage() {
   if (!isPlatformAdmin(user)) {
     return (
       <AdminShell title="管理後台">
-        <p>僅管理員可查看。</p>
+        <EmptyState>僅管理員可查看。</EmptyState>
       </AdminShell>
     );
   }
@@ -71,29 +71,17 @@ export default async function AdminInvoicesPage() {
   });
 
   return (
-    <AdminShell
-      title="帳單退款處理"
-      headerRight={
-        <Link
-          href="/admin/payouts"
-          className="inline-flex h-10 items-center rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
-        >
-          返回分潤審核
-        </Link>
-      }
-    >
-      <section className="ip-dashboard-card overflow-hidden">
-        <div className="border-b border-[var(--border-soft)] px-4 py-4">
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">帳單退款與折抵沖回</h2>
-          <p className="mt-1 max-w-3xl text-sm leading-6 text-[var(--text-secondary)]">
-            這是內部受控操作。標記退款只會更新 InboxPilot 帳單狀態，並執行推薦折抵取消 / 沖回；它不會自動向 PayUNI 發起退款。
-            實際退款仍需依 PayUNI 後台與客服流程人工確認。
-          </p>
+    <AdminShell title="帳單退款處理">
+      <div className="space-y-5">
+      <PageIntro
+        description="帳單退款與折抵沖回。這是內部受控操作：標記退款只會更新 InboxPilot 帳單狀態，並執行推薦折抵取消 / 沖回；它不會自動向 PayUNI 發起退款。實際退款仍需依 PayUNI 後台與客服流程人工確認。"
+        note={
           <p className="mt-2 text-xs leading-5 text-[var(--text-muted)] sm:hidden">
             表格可左右滑動查看付款紀錄、折抵與操作。
           </p>
-        </div>
-
+        }
+      />
+      <section className="ip-dashboard-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1080px] text-left text-sm">
             <thead className="border-b border-[var(--border-soft)] bg-[var(--ip-surface-muted)] text-[var(--text-secondary)]">
@@ -130,7 +118,7 @@ export default async function AdminInvoicesPage() {
                     <td className="px-4 py-3 font-semibold text-[var(--text-primary)]">{formatTwd(invoice.totalAmount)}</td>
                     <td className="px-4 py-3 text-[var(--text-secondary)]">{formatTwd(invoice.creditUsedAmount)}</td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${statusClass(invoice.status)}`}>
+                      <span className={`ip-badge ${statusClass(invoice.status)}`}>
                         {invoiceStatusLabel(invoice.status)}
                       </span>
                     </td>
@@ -168,6 +156,7 @@ export default async function AdminInvoicesPage() {
           </table>
         </div>
       </section>
+      </div>
     </AdminShell>
   );
 }

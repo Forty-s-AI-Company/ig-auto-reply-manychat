@@ -4,6 +4,7 @@ import { CalendarClock, Eye, Megaphone, Send, Trash2, Users } from "lucide-react
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { PageIntro, StatCard } from "@/components/ui/admin";
 
 type BroadcastItem = {
   id: string;
@@ -216,17 +217,17 @@ export function BroadcastsClient({
 
   return (
     <div className="space-y-5">
+      <PageIntro description="選擇標籤或分眾，撰寫訊息，先建立草稿再預覽發送名單。" />
       <section className="grid gap-3 md:grid-cols-3">
-        <Metric icon={<Megaphone className="h-5 w-5" />} label="草稿" value={totals.draft} />
-        <Metric icon={<CalendarClock className="h-5 w-5" />} label="排程中" value={totals.queued} />
-        <Metric icon={<Users className="h-5 w-5" />} label="已送達事件" value={totals.sent} />
+        <StatCard icon={<Megaphone className="h-5 w-5" />} label="草稿" value={totals.draft} />
+        <StatCard icon={<CalendarClock className="h-5 w-5" />} label="排程中" value={totals.queued} />
+        <StatCard icon={<Users className="h-5 w-5" />} label="已送達事件" value={totals.sent} />
       </section>
 
-      <section className="grid gap-5 xl:grid-cols-[360px_1fr]">
-        <div className="ip-dashboard-card p-5">
+      <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="ip-dashboard-card p-5 xl:order-2">
           <div>
-            <h2 className="text-lg font-semibold text-[var(--text-primary)]">新增廣播活動</h2>
-            <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">選擇標籤或分眾，撰寫訊息，先建立草稿再預覽發送名單。</p>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">新增廣播活動</h2>
           </div>
           {quotaBlockReason ? (
             <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900" role="status" data-testid="broadcast-quota-blocked">
@@ -282,7 +283,7 @@ export function BroadcastsClient({
               onClick={createBroadcast}
               aria-describedby={!canSubmit ? "broadcast-create-disabled-reason" : undefined}
               title={createDisabledReason || "建立廣播草稿"}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[var(--primary)] px-4 text-sm font-semibold text-[#063a3d] transition hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="ip-btn ip-btn-primary w-full"
             >
               <Megaphone className="h-4 w-4" aria-hidden="true" />
               建立草稿
@@ -310,7 +311,7 @@ export function BroadcastsClient({
 
         <div className="ip-dashboard-card overflow-hidden">
           <div className="border-b border-[var(--border-soft)] px-5 py-4">
-            <h2 className="text-lg font-semibold text-[var(--text-primary)]">活動列表</h2>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">活動列表</h2>
           </div>
           <div className="divide-y divide-[var(--border-soft)]">
             {broadcasts.map((item) => {
@@ -320,8 +321,8 @@ export function BroadcastsClient({
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-semibold text-[var(--text-primary)]">{item.name}</h3>
-                        <span className="rounded-full bg-[var(--ip-surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">{statusLabel(item.status)}</span>
+                        <h3 className="text-base font-semibold text-[var(--text-primary)]">{item.name}</h3>
+                        <span className="ip-badge">{statusLabel(item.status)}</span>
                       </div>
                       <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--text-secondary)]">{getMessageText(item.messageJson)}</p>
                       <div className="mt-3 flex flex-wrap gap-3 text-xs text-[var(--text-muted)]">
@@ -379,7 +380,7 @@ export function BroadcastsClient({
               );
             })}
             {broadcasts.length === 0 ? (
-              <div className="p-8 text-center text-sm text-[var(--text-muted)]">尚未建立廣播活動。先從左側建立一個草稿。</div>
+              <div className="p-8 text-center text-sm text-[var(--text-secondary)]">尚未建立廣播活動。先建立一個草稿。</div>
             ) : null}
           </div>
         </div>
@@ -406,7 +407,7 @@ export function BroadcastsClient({
                 type="button"
                 onClick={() => setDeleteTarget(null)}
                 disabled={busyId === deleteTarget.id}
-                className="rounded-md border border-[var(--border)] bg-white px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="ip-btn ip-btn-secondary"
               >
                 取消
               </button>
@@ -415,7 +416,7 @@ export function BroadcastsClient({
                 onClick={() => deleteBroadcast(deleteTarget.id)}
                 disabled={busyId === deleteTarget.id}
                 data-testid="broadcast-confirm-delete"
-                className="rounded-md border border-red-700 bg-red-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="ip-btn ip-btn-danger"
               >
                 {busyId === deleteTarget.id ? "刪除中..." : "確認刪除"}
               </button>
@@ -423,20 +424,6 @@ export function BroadcastsClient({
           </div>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-function Metric({ icon, label, value }: { icon: ReactNode; label: string; value: number }) {
-  return (
-    <div className="ip-dashboard-card flex items-center gap-4 p-4">
-      <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[var(--primary-soft)] text-[var(--teal-dark)]" aria-hidden="true">
-        {icon}
-      </span>
-      <div>
-        <p className="text-sm text-[var(--text-secondary)]">{label}</p>
-        <p className="text-2xl font-semibold text-[var(--text-primary)]">{value}</p>
-      </div>
     </div>
   );
 }
@@ -468,10 +455,10 @@ function IconButton({
   danger?: boolean;
 }) {
   const className = primary
-    ? "bg-[var(--primary)] text-[#063a3d] border-[var(--primary)]"
+    ? "ip-btn-primary"
     : danger
-      ? "border-red-200 bg-red-50 text-red-700"
-      : "border-[var(--border)] bg-white text-[var(--text-secondary)]";
+      ? "ip-btn-danger-outline"
+      : "ip-btn-secondary";
   return (
     <button
       type="button"
@@ -479,7 +466,7 @@ function IconButton({
       onClick={onClick}
       title={disabledReason || label}
       aria-label={disabledReason ? `${label}：${disabledReason}` : label}
-      className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`ip-btn ${className}`}
     >
       <span aria-hidden="true">{icon}</span>
       {label}

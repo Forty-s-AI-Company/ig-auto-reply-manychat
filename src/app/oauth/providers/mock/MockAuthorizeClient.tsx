@@ -36,15 +36,15 @@ export function MockAuthorizeClient({ state }: MockAuthorizeClientProps) {
   }
 
   return (
-    <div className="space-y-4 rounded-lg border border-[#d7dbe0] bg-white p-6">
+    <div className="ip-card space-y-4 p-6">
       <div>
-        <h2 className="text-lg font-semibold text-[#17191c]">Mock OAuth Provider</h2>
-        <p className="mt-2 text-sm leading-6 text-[#596170]">
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">Mock OAuth Provider</h2>
+        <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
           這是本地測試用的假 provider。它會完整走 popup、state、callback、postMessage 流程，但不會碰外部平台。
         </p>
       </div>
 
-      <div className="rounded-md border border-[#d7dbe0] bg-[#f8fafc] p-4 text-sm text-[#344054]">
+      <div className="rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-4 text-sm text-[var(--text-body)]">
         <p>測試帳號：Mock Workspace Owner</p>
         <p className="mt-1 font-mono text-xs">providerAccountId = mock-user-001</p>
       </div>
@@ -54,14 +54,14 @@ export function MockAuthorizeClient({ state }: MockAuthorizeClientProps) {
           type="button"
           onClick={approve}
           disabled={busy}
-          className="flex h-11 items-center justify-center rounded-md bg-[#006fe6] px-4 text-sm font-semibold text-white hover:bg-[#005fd0] disabled:opacity-60"
+          className="ip-btn ip-btn-primary"
         >
           {busy ? "授權中..." : "同意授權"}
         </button>
         <button
           type="button"
           onClick={reject}
-          className="flex h-11 items-center justify-center rounded-md border border-[#d0d5dd] bg-white px-4 text-sm font-semibold text-[#17191c] hover:bg-[#f9fafb]"
+          className="ip-btn ip-btn-secondary"
         >
           取消
         </button>

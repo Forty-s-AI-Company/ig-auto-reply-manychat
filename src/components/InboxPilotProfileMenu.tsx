@@ -56,7 +56,7 @@ export function InboxPilotProfileMenu({ name, email, avatarUrl, planName = "Tria
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-[#b8dadd] hover:bg-white/8 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19d3d8] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sidebar-bg-dark)]"
+        className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-[#b8dadd] hover:bg-white/8 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sidebar-bg-dark)]"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
       >
@@ -66,23 +66,23 @@ export function InboxPilotProfileMenu({ name, email, avatarUrl, planName = "Tria
       </button>
 
       {open ? (
-        <div id={menuId} className="absolute bottom-full left-0 z-50 mb-2 max-h-[min(620px,calc(100vh-92px))] w-full overflow-y-auto rounded-md border border-[#d7dbe0] bg-white shadow-xl">
+        <div id={menuId} className="absolute bottom-full left-0 z-50 mb-2 max-h-[min(620px,calc(100vh-92px))] w-full overflow-y-auto rounded-md border border-[var(--ip-border)] bg-white shadow-xl">
           <div className="flex items-center gap-3 p-4">
             <ProfileAvatar avatarUrl={avatarUrl} displayName={displayName} size="lg" />
             <div className="min-w-0">
-              <p className="truncate text-base font-semibold text-[#111827]">{displayName}</p>
-              <p className="truncate text-xs text-[#667085]">{displayEmail}</p>
+              <p className="truncate text-base font-semibold text-[var(--text-primary)]">{displayName}</p>
+              <p className="truncate text-xs text-[var(--text-secondary)]">{displayEmail}</p>
             </div>
           </div>
 
-          <div className="border-t border-[#edf0f2] p-4">
-            <div className="rounded-md border border-[#d7dbe0] bg-[#f8fafc] p-3">
-              <p className="text-xs font-medium text-[#667085]">目前方案</p>
+          <div className="border-t border-[var(--border-soft)] p-4">
+            <div className="rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-3">
+              <p className="text-xs font-medium text-[var(--text-secondary)]">目前方案</p>
               <div className="mt-1 flex items-center justify-between gap-3">
-                <p className="min-w-0 truncate text-sm font-semibold text-[#111827]">{planName}</p>
+                <p className="min-w-0 truncate text-sm font-semibold text-[var(--text-primary)]">{planName}</p>
                 <Link
                   href="/billing"
-                  className="shrink-0 rounded-md bg-[#19d3d8] px-2.5 py-1.5 text-xs font-semibold text-[#063a3d] hover:bg-[#11bfc4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f8f96] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f8fafc]"
+                  className="ip-btn ip-btn-primary ip-btn-sm shrink-0"
                 >
                   {planActionLabel}
                 </Link>
@@ -90,16 +90,16 @@ export function InboxPilotProfileMenu({ name, email, avatarUrl, planName = "Tria
             </div>
           </div>
 
-          <div className="border-t border-[#edf0f2] py-2">
-            <p className="px-4 py-2 text-xs font-medium text-[#98a2b3]">帳號與工作區</p>
+          <div className="border-t border-[var(--border-soft)] py-2">
+            <p className="px-4 py-2 text-xs font-medium text-[var(--text-muted)]">帳號與工作區</p>
             <MenuLink href="/profile" icon={<UserRound className="h-4 w-4" />} label="管理個人檔案" />
             <MenuLink href="/channels" icon={<Settings className="h-4 w-4" />} label="設定" />
             <MenuLink href="/billing" icon={<CreditCard className="h-4 w-4" />} label="方案與用量" />
             <MenuLink href="/analytics" icon={<BarChart3 className="h-4 w-4" />} label="分析報表" />
           </div>
 
-          <div className="border-t border-[#edf0f2] py-2">
-            <p className="px-4 py-2 text-xs font-medium text-[#98a2b3]">設定與支援</p>
+          <div className="border-t border-[var(--border-soft)] py-2">
+            <p className="px-4 py-2 text-xs font-medium text-[var(--text-muted)]">設定與支援</p>
             <MenuLink href="/ai-settings" icon={<Bot className="h-4 w-4" />} label="AI 設定" />
             <MenuLink href="/ai-settings" icon={<KeyRound className="h-4 w-4" />} label="API 與模型設定" />
             {isAdmin ? <MenuLink href="/admin/invoices" icon={<CreditCard className="h-4 w-4" />} label="帳單退款處理" /> : null}
@@ -107,14 +107,14 @@ export function InboxPilotProfileMenu({ name, email, avatarUrl, planName = "Tria
             <MenuLink href="/help-center" icon={<CircleHelp className="h-4 w-4" />} label="說明中心" />
           </div>
 
-          <div className="border-t border-[#edf0f2] p-4">
-            <label className="flex items-center justify-between gap-3 text-sm text-[#667085]">
+          <div className="border-t border-[var(--border-soft)] p-4">
+            <label className="flex items-center justify-between gap-3 text-sm text-[var(--text-secondary)]">
               語言
               <select
                 name="interfaceLanguage"
                 value={language}
                 onChange={(event) => setLanguage(event.target.value)}
-                className="h-9 flex-1 rounded-md border border-[#d7dbe0] bg-white px-3 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19d3d8]"
+                className="h-9 flex-1 rounded-md border border-[var(--ip-border)] bg-white px-3 text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 aria-label="選擇介面語言"
                 aria-describedby="profile-language-help"
               >
@@ -126,7 +126,7 @@ export function InboxPilotProfileMenu({ name, email, avatarUrl, planName = "Tria
             </label>
           </div>
 
-          <div className="border-t border-[#edf0f2] py-2">
+          <div className="border-t border-[var(--border-soft)] py-2">
             {logoutError ? (
               <p className="mx-4 mb-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs leading-5 text-red-700" role="alert">
                 {logoutError}
@@ -136,7 +136,7 @@ export function InboxPilotProfileMenu({ name, email, avatarUrl, planName = "Tria
               type="button"
               onClick={logout}
               disabled={loggingOut}
-              className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-[#4b5563] hover:bg-[#f2f4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19d3d8] focus-visible:ring-inset disabled:cursor-wait disabled:text-[#98a2b3]"
+              className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-[var(--text-body)] hover:bg-[var(--ip-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-inset disabled:cursor-wait disabled:text-[var(--text-muted)]"
             >
               {loggingOut ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <LogOut className="h-4 w-4" aria-hidden="true" />}
               {loggingOut ? "登出中…" : "登出"}
@@ -174,8 +174,8 @@ function ProfileAvatar({ avatarUrl, displayName, size }: { avatarUrl?: string | 
 
 function MenuLink({ href, icon, label }: { href: string; icon?: React.ReactNode; label: string }) {
   return (
-    <Link href={href} className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-[#4b5563] hover:bg-[#f2f4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19d3d8] focus-visible:ring-inset">
-      <span className="shrink-0 text-[#667085]" aria-hidden="true">{icon}</span>
+    <Link href={href} className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-[var(--text-body)] hover:bg-[var(--ip-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-inset">
+      <span className="shrink-0 text-[var(--text-secondary)]" aria-hidden="true">{icon}</span>
       <span className="min-w-0 flex-1">{label}</span>
     </Link>
   );

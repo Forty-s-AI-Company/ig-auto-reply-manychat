@@ -22,6 +22,7 @@ import { isSimpleRelease } from "@/lib/release-mode";
 import { getServerCache } from "@/lib/server-cache";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { PageIntro, StatCard } from "@/components/ui/admin";
 
 function directionLabel(direction: string) {
   return { inbound: "用戶訊息", outbound: "自動回覆" }[direction] || direction;
@@ -180,30 +181,29 @@ export default async function DashboardPage({
             {`本功能${params.feature ? `（${gatedFeatureLabels[params.feature] || params.feature}）` : ""}在目前版本尚未開放。若您是白名單測試用戶或想體驗完整版，請使用我們的 Staging 測試站台：`}
             <a
               href="https://staging.carry-digital-nomad.in.net"
-              className="font-semibold text-[#0057b8] underline underline-offset-2"
+              className="font-semibold text-[var(--teal-dark)] underline underline-offset-2"
             >
               https://staging.carry-digital-nomad.in.net
             </a>
           </DismissibleNoticeToast>
         ) : null}
-        <section className="grid gap-5 xl:grid-cols-[1fr_340px]">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-[var(--teal-dark)]">營運總覽</p>
-                <h2 className="mt-1 text-2xl font-semibold text-[var(--text-primary)]">今天需要注意的訊息與流程</h2>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Link href="/inbox" className="inline-flex h-10 items-center gap-2 rounded-md border border-[var(--border)] bg-white px-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2">
+        <PageIntro
+          description="營運總覽：今天需要注意的訊息與流程。"
+          actions={
+            <>
+                <Link href="/inbox" className="ip-btn ip-btn-secondary">
                   <Inbox className="h-4 w-4" aria-hidden="true" />
                   查看收件匣
                 </Link>
-                <Link href={primaryDashboardAction.href} className="inline-flex h-10 items-center gap-2 rounded-md bg-[var(--primary)] px-3 text-sm font-semibold text-[#063a3d] hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2">
+                <Link href={primaryDashboardAction.href} className="ip-btn ip-btn-primary">
                   <PrimaryDashboardActionIcon className="h-4 w-4" aria-hidden="true" />
                   {primaryDashboardAction.label}
                 </Link>
-              </div>
-            </div>
+            </>
+          }
+        />
+        <section className="grid items-start gap-5 xl:grid-cols-[1fr_340px]">
+          <div className="space-y-5">
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {[
                 { label: "聯絡人", value: contacts, icon: Users },
@@ -213,18 +213,43 @@ export default async function DashboardPage({
               ].map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.label} className="ip-dashboard-card p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="text-sm font-medium text-[var(--text-secondary)]">{item.label}</p>
-                      <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[var(--primary-soft)]">
-                        <Icon className="h-4 w-4 text-[var(--teal-dark)]" />
-                      </span>
-                    </div>
-                    <p className="mt-3 text-3xl font-semibold leading-none text-[var(--text-primary)]">{item.value}</p>
-                  </div>
+                  <StatCard key={item.label} label={item.label} value={item.value} icon={<Icon className="h-4 w-4" aria-hidden="true" />} />
                 );
               })}
             </div>
+            <section>
+              <div className="mb-3 flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-semibold text-[var(--text-primary)]">快速建立自動化</h3>
+                  <p className="text-sm text-[var(--text-secondary)]">先把最常用的 IG 自動回覆流程做好。</p>
+                </div>
+                <Link href="/automations" className="rounded-md text-sm font-semibold text-[var(--teal-dark)] hover:text-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2">
+                  查看全部
+                </Link>
+              </div>
+              <div className="grid gap-4 md:grid-cols-3">
+                {visibleQuickAutomations.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.title}
+                      href={item.href}
+                      className="ip-dashboard-card p-5 transition hover:-translate-y-0.5 hover:border-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                    >
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--primary-soft)]">
+                        <Icon className="h-6 w-6 text-[var(--teal-dark)]" />
+                      </div>
+                      <h4 className="mt-4 font-semibold text-[var(--text-primary)]">{item.title}</h4>
+                      <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{item.description}</p>
+                      <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--teal-dark)]">
+                        {item.label}
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </p>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
           </div>
 
           <div className="ip-dashboard-card p-5">
@@ -252,14 +277,14 @@ export default async function DashboardPage({
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
                   href="/channels/connect"
-                  className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--teal-dark)] hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                  className="ip-btn ip-btn-secondary"
                 >
                   <PlugZap className="h-4 w-4" aria-hidden="true" />
                   {connectedInstagramChannels > 0 ? "管理 IG 連線" : "連接 Instagram"}
                 </Link>
                 <Link
                   href="/inbox"
-                  className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                  className="ip-btn ip-btn-secondary"
                 >
                   <Inbox className="h-4 w-4" aria-hidden="true" />
                   查看目前帳號的收件匣
@@ -293,7 +318,7 @@ export default async function DashboardPage({
                 <Link
                   key={step.title}
                   href={step.href}
-                  className="flex items-center justify-between rounded-md border border-[var(--border-soft)] bg-white px-3 py-2 text-sm hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                  className="flex items-center justify-between rounded-md border border-[var(--border-soft)] bg-white px-3 py-2 text-sm transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                 >
                   <span className={step.done ? "text-[var(--text-muted)] line-through" : "text-[var(--text-primary)]"}>
                     {step.title}
@@ -309,44 +334,10 @@ export default async function DashboardPage({
           </div>
         </section>
 
-        <section>
-          <div className="mb-3 flex items-center justify-between">
-            <div>
-              <h3 className="text-lg font-semibold text-[var(--text-primary)]">快速建立自動化</h3>
-              <p className="text-sm text-[var(--text-secondary)]">先把最常用的 IG 自動回覆流程做好。</p>
-            </div>
-            <Link href="/automations" className="rounded-md text-sm font-semibold text-[var(--teal-dark)] hover:text-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2">
-              查看全部
-            </Link>
-          </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {visibleQuickAutomations.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.title}
-                  href={item.href}
-                  className="ip-dashboard-card p-5 transition hover:-translate-y-0.5 hover:border-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--primary-soft)]">
-                    <Icon className="h-6 w-6 text-[var(--teal-dark)]" />
-                  </div>
-                  <h4 className="mt-4 font-semibold text-[var(--text-primary)]">{item.title}</h4>
-                  <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{item.description}</p>
-                  <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--teal-dark)]">
-                    {item.label}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </p>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
         <section className="grid gap-5 lg:grid-cols-2">
           <div className="ip-dashboard-card overflow-hidden">
             <div className="border-b border-[var(--border-soft)] px-4 py-3">
-              <h3 className="font-semibold text-[var(--text-primary)]">最近訊息</h3>
+              <h3 className="text-base font-semibold text-[var(--text-primary)]">最近訊息</h3>
             </div>
             <div className="divide-y divide-[var(--border-soft)]">
               {recentMessages.map((message) => (
@@ -367,7 +358,7 @@ export default async function DashboardPage({
                   <Link
                     href={recentMessagesEmptyState.href}
                     data-testid="dashboard-recent-messages-empty-cta"
-                    className="mt-4 inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--teal-dark)] hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                    className="ip-btn ip-btn-secondary mt-4"
                   >
                     {recentMessagesEmptyState.label}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -388,7 +379,7 @@ export default async function DashboardPage({
 
           <div className="ip-dashboard-card overflow-hidden">
             <div className="border-b border-[var(--border-soft)] px-4 py-3">
-              <h3 className="font-semibold text-[var(--text-primary)]">最近自動化</h3>
+              <h3 className="text-base font-semibold text-[var(--text-primary)]">最近自動化</h3>
             </div>
             <div className="divide-y divide-[var(--border-soft)]">
               {recentAutomations.map((automation) => (
@@ -401,7 +392,7 @@ export default async function DashboardPage({
                     <span className="font-medium text-[var(--text-primary)]">{automation.name}</span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs ${
-                        automation.enabled ? "bg-green-50 text-green-700" : "bg-slate-100 text-slate-500"
+                        automation.enabled ? "bg-green-50 text-green-700" : "bg-[var(--ip-surface-hover)] text-[var(--text-secondary)]"
                       }`}
                     >
                       {automation.enabled ? "啟用中" : "已停止"}
@@ -417,7 +408,7 @@ export default async function DashboardPage({
                   <Link
                     href="/automations"
                     data-testid="dashboard-recent-automations-empty-cta"
-                    className="mt-4 inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--teal-dark)] hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                    className="ip-btn ip-btn-secondary mt-4"
                   >
                     建立自動化
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />

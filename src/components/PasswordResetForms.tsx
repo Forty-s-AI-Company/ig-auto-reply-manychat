@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 
-const cardClass = "w-full max-w-md space-y-4 rounded-lg border border-[#d7dbe0] bg-white p-6 shadow-sm";
+const cardClass = "w-full max-w-md space-y-4 rounded-lg border border-[var(--ip-border)] bg-white p-6 shadow-sm";
 const inputClass =
-  "mt-1 w-full rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-[#111827] outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]";
+  "mt-1 w-full rounded-md border border-[var(--ip-border)] bg-white px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]";
 const buttonClass =
-  "w-full rounded-md bg-[#006fe6] px-4 py-2 font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#e5e7eb] disabled:text-[#667085]";
-const linkClass = "text-[#006fe6] hover:text-[#0057b8]";
+  "ip-btn ip-btn-primary w-full";
+const linkClass = "text-[var(--teal-dark)] hover:text-[var(--deep-teal)]";
 
 async function postJson(url: string, body: unknown) {
   try {
@@ -36,7 +36,7 @@ function ErrorMessage({ children }: { children: string }) {
 
 function BackToLogin() {
   return (
-    <p className="text-center text-sm text-[#667085]">
+    <p className="text-center text-sm text-[var(--text-secondary)]">
       <Link href="/login" className={linkClass}>
         返回登入
       </Link>
@@ -62,7 +62,7 @@ export function ForgotPasswordForm({ emailAvailable }: { emailAvailable: boolean
     <form onSubmit={submit} className={cardClass}>
       <h1 className="text-2xl font-semibold">忘記密碼</h1>
       {!emailAvailable ? (
-        <div className="space-y-3 text-sm leading-6 text-[#667085]" data-testid="password-reset-unavailable">
+        <div className="space-y-3 text-sm leading-6 text-[var(--text-secondary)]" data-testid="password-reset-unavailable">
           <p>目前還無法自動寄送重設密碼信。如果您的 Email 是 Google 帳號，可以直接用 Google 登入同一個帳號。</p>
           <p>
             <a href="/api/auth/google/start" className={linkClass}>
@@ -75,15 +75,15 @@ export function ForgotPasswordForm({ emailAvailable }: { emailAvailable: boolean
           </p>
         </div>
       ) : status === "sent" ? (
-        <p className="text-sm leading-6 text-[#344054]" role="status">
+        <p className="text-sm leading-6 text-[var(--text-body)]" role="status">
           如果這個 Email 有註冊帳號，您會在幾分鐘內收到重設連結，30 分鐘內有效。沒收到的話，請檢查垃圾郵件匣。
         </p>
       ) : (
         <>
-          <p className="text-sm text-[#667085]">輸入註冊時使用的 Email，我們會寄一個設定新密碼的連結給您。</p>
+          <p className="text-sm text-[var(--text-secondary)]">輸入註冊時使用的 Email，我們會寄一個設定新密碼的連結給您。</p>
           {error ? <ErrorMessage>{error}</ErrorMessage> : null}
           <label className="block text-sm">
-            <span className="text-[#344054]">電子郵件</span>
+            <span className="text-[var(--text-body)]">電子郵件</span>
             <input
               name="email"
               type="email"
@@ -129,14 +129,14 @@ export function ResetPasswordForm() {
     <form onSubmit={submit} className={cardClass}>
       <h1 className="text-2xl font-semibold">設定新密碼</h1>
       {status === "done" ? (
-        <p className="text-sm text-[#344054]" role="status">
+        <p className="text-sm text-[var(--text-body)]" role="status">
           密碼已更新，請用新密碼登入。
         </p>
       ) : (
         <>
           {error ? <ErrorMessage>{error}</ErrorMessage> : null}
           <label className="block text-sm">
-            <span className="text-[#344054]">新密碼（至少 8 個字元）</span>
+            <span className="text-[var(--text-body)]">新密碼（至少 8 個字元）</span>
             <input
               name="new-password"
               type="password"
@@ -150,7 +150,7 @@ export function ResetPasswordForm() {
             />
           </label>
           <label className="block text-sm">
-            <span className="text-[#344054]">再輸入一次新密碼</span>
+            <span className="text-[var(--text-body)]">再輸入一次新密碼</span>
             <input
               name="confirm-password"
               type="password"

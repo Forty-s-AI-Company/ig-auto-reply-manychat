@@ -12,11 +12,11 @@ type DismissibleNoticeToastProps = {
 };
 
 const toneStyles = {
-  neutral: "border-[#d7dbe2] text-[#344054]",
+  neutral: "border-[var(--ip-border)] text-[var(--text-body)]",
   success: "border-green-200 text-green-900",
   warning: "border-amber-200 text-amber-900",
   danger: "border-red-200 text-red-900",
-  info: "border-cyan-200 text-cyan-950",
+  info: "border-[#b6eef2] text-[var(--deep-teal)]",
 };
 
 export function DismissibleNoticeToast({
@@ -37,14 +37,14 @@ export function DismissibleNoticeToast({
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-[#17191c]">{title}</p>
-          <div className="mt-1 text-[#344054]">{children}</div>
+          <p className="font-semibold text-[var(--text-primary)]">{title}</p>
+          <div className="mt-1 text-[var(--text-body)]">{children}</div>
         </div>
         <button
           type="button"
           aria-label="關閉提醒"
           onClick={() => setVisible(false)}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#667085] transition hover:bg-[#f2f4f7] hover:text-[#17191c]"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-secondary)] transition hover:bg-[var(--ip-surface-hover)] hover:text-[var(--text-primary)]"
         >
           <X className="h-4 w-4" />
         </button>

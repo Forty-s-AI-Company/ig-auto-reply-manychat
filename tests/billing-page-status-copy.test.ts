@@ -17,11 +17,11 @@ describe("billing page status copy", () => {
     expect(source).toContain("客製方案需要由管理員手動開通；請先聯絡我們確認用量、折抵與付款安排。");
     expect(source).toContain("aria-describedby={checkoutReasonId}");
     expect(source).toContain("id={checkoutReasonId}");
-    expect(source).toContain("focus-visible:ring-2 focus-visible:ring-[var(--primary)]");
+    expect(source).toContain("ip-btn");
     expect(source).toContain("mt-3 flex flex-col gap-2");
     expect(source).toContain("grid grid-cols-1 gap-2 sm:inline-grid sm:grid-cols-2");
     expect(source).toContain("mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4");
-    expect(source).toContain("items-center justify-center rounded-md");
+    expect(source).toContain("ip-btn ip-btn-primary");
     expect(source).toContain("待確認折抵會取消");
     expect(source).toContain("完成上方方案付款後，這裡會顯示發票號碼、折抵金額與付款狀態。");
     expect(source).toContain("建立第一筆付款訂單後，這裡會顯示訂單編號、方案金額與付款狀態。");
@@ -37,8 +37,8 @@ describe("billing page status copy", () => {
     expect(source).toContain("快速前往");
     expect(source).toContain("帳單與付款紀錄");
     expect(source).toContain("下面開始是實際建立過的發票與付款訂單");
-    expect(source).toContain("transition hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2");
-    expect(source).toContain("inline-flex h-8 items-center justify-center rounded-md");
+    expect(source).toContain("<PageIntro");
+    expect(source).toContain("ip-btn ip-btn-secondary ip-btn-sm");
     expect(source).toContain("addonDisplayName");
     expect(source).toContain("對話保留 +180 天");
     expect(source).toContain("+5,000 訊息事件");

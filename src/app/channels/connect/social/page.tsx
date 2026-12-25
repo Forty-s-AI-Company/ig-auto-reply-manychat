@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AlertCircle, Bot, Camera, ExternalLink, FlaskConical, Link2, MessageCircleMore } from "lucide-react";
-import { ChannelConnectionShell, InstagramVisual } from "@/components/ChannelConnectionShell";
+import { AlertCircle, Bot, Camera, ChevronLeft, ExternalLink, FlaskConical, Link2, MessageCircleMore } from "lucide-react";
+import { AdminShell } from "@/components/AdminShell";
 import { OAuthPopupConnectButton } from "@/components/oauth/OAuthPopupConnectButton";
 import { ResyncConnectedAccountButton } from "@/components/oauth/ResyncConnectedAccountButton";
 import { requireUser } from "@/lib/auth";
@@ -12,6 +12,7 @@ import { listOAuthProviders } from "@/lib/oauth/registry";
 import { isSimpleRelease } from "@/lib/release-mode";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { PageIntro } from "@/components/ui/admin";
 
 const providerCopy = {
   "meta-instagram": {
@@ -147,14 +148,17 @@ export default async function SocialConnectPage({ searchParams }: SocialConnectP
     .filter((entry) => entry.uiState.visible);
 
   return (
-    <ChannelConnectionShell
-      title="連接社群帳號"
-      description="從這裡連接 Instagram 帳號，完成授權後會同步到目前工作區的設定。"
-      backHref="/channels/connect"
-      backLabel="返回設定"
-      visual={<InstagramVisual />}
-    >
-      <div className="space-y-6">
+    <AdminShell title="連接社群帳號">
+      <div className="space-y-5">
+        <PageIntro
+          description="從這裡連接 Instagram 帳號，完成授權後會同步到目前工作區的設定。"
+          actions={
+            <Link href="/channels/connect" className="ip-btn ip-btn-secondary">
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              返回設定
+            </Link>
+          }
+        />
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <div className="flex items-start gap-3">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -196,30 +200,30 @@ export default async function SocialConnectPage({ searchParams }: SocialConnectP
           </div>
         ) : null}
 
-        <div className="rounded-lg border border-[#d7dbe0] bg-white p-5">
-          <h2 className="text-lg font-semibold text-[#17191c]">已連接帳號</h2>
-          <p className="mt-2 text-sm text-[#596170]">
+        <div className="ip-card p-5">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">已連接帳號</h2>
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
             目前工作區有 {visibleAccounts.length} 個社群登入連接，以及 {channelSummaries.length} 個 Instagram 帳號。
           </p>
 
           <div className="mt-4 space-y-3">
             {visibleAccounts.length === 0 ? (
               <>
-                <div className="rounded-md border border-dashed border-[#d7dbe0] bg-[#f8fafc] p-4 text-sm text-[#596170]">
+                <div className="ip-empty">
                   還沒有任何社群登入連接。請從下方選擇可用的登入方式開始授權。
                 </div>
                 {channelSummaries.length > 0 ? (
-                  <div className="rounded-md border border-[#d7dbe0] bg-white p-4">
+                  <div className="rounded-md border border-[var(--ip-border)] bg-white p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="text-sm font-semibold text-[#17191c]">目前已綁定的 Instagram 帳號</p>
-                        <p className="mt-1 text-xs text-[#596170]">
+                        <p className="text-sm font-semibold text-[var(--text-primary)]">目前已綁定的 Instagram 帳號</p>
+                        <p className="mt-1 text-xs text-[var(--text-secondary)]">
                           這些帳號已經存在工作區。若懷疑綁錯帳號，可以先解除綁定再重新連接。
                         </p>
                       </div>
                       <Link
                         href="/channels#instagram"
-                        className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-[#006fe6] hover:text-[#005fd0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+                        className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-[var(--teal-dark)] hover:text-[var(--deep-teal)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                       >
                         前往設定檢查
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -229,19 +233,19 @@ export default async function SocialConnectPage({ searchParams }: SocialConnectP
                       {channelSummaries.map((channel) => (
                         <div
                           key={channel.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#f8fafc] px-3 py-2"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[var(--ip-surface-muted)] px-3 py-2"
                         >
                           <div>
-                            <p className="text-sm font-medium text-[#17191c]">{channel.name}</p>
-                            <p className="mt-1 text-xs text-[#596170]">
+                            <p className="text-sm font-medium text-[var(--text-primary)]">{channel.name}</p>
+                            <p className="mt-1 text-xs text-[var(--text-secondary)]">
                               {channel.instagramUsername ? `@${channel.instagramUsername}` : "未讀取到使用者名稱"}
                             </p>
                           </div>
                           <span
                             className={
                               channel.enabled
-                                ? "rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700"
-                                : "rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600"
+                                ? "ip-badge ip-badge-success"
+                                : "ip-badge"
                             }
                           >
                             {channel.enabled ? "已啟用" : "未啟用"}
@@ -257,38 +261,38 @@ export default async function SocialConnectPage({ searchParams }: SocialConnectP
                 const syncedChannels = findSyncedChannels(account, channelSummaries);
 
                 return (
-                  <div key={account.id} className="rounded-md border border-[#d7dbe0] bg-[#f8fafc] p-4">
+                  <div key={account.id} className="rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#17191c]">{account.displayName}</p>
-                        <p className="mt-1 text-xs text-[#596170]">
+                        <p className="text-sm font-semibold text-[var(--text-primary)]">{account.displayName}</p>
+                        <p className="mt-1 text-xs text-[var(--text-secondary)]">
                           {account.provider}
                           {account.username ? ` · @${account.username}` : ""}
                           {` · ${account.providerAccountId}`}
                         </p>
-                        <p className="mt-1 text-xs text-[#98a2b3]">連接時間：{formatTime(account.connectedAt)}</p>
+                        <p className="mt-1 text-xs text-[var(--text-muted)]">連接時間：{formatTime(account.connectedAt)}</p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">已連接</span>
+                        <span className="ip-badge ip-badge-success">已連接</span>
                         {(account.provider === "meta-instagram" || account.provider === "meta-facebook") && (
                           <ResyncConnectedAccountButton accountId={account.id} />
                         )}
                       </div>
                     </div>
 
-                    <div className="mt-4 rounded-md border border-[#d7dbe0] bg-white p-3">
-                      <div className="flex items-center gap-2 text-sm font-medium text-[#17191c]">
-                        <Link2 className="h-4 w-4 text-[#006fe6]" aria-hidden="true" />
+                    <div className="mt-4 rounded-md border border-[var(--ip-border)] bg-white p-3">
+                      <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
+                        <Link2 className="h-4 w-4 text-[var(--teal-dark)]" aria-hidden="true" />
                         同步到 Instagram 帳號
                       </div>
 
                       {syncedChannels.length > 0 ? (
                         <div className="mt-3 space-y-2">
                           {syncedChannels.map((channel) => (
-                            <div key={channel.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#f8fafc] px-3 py-2">
+                            <div key={channel.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[var(--ip-surface-muted)] px-3 py-2">
                               <div>
-                                <p className="text-sm font-medium text-[#17191c]">{channel.name}</p>
-                                <p className="mt-1 text-xs text-[#596170]">
+                                <p className="text-sm font-medium text-[var(--text-primary)]">{channel.name}</p>
+                                <p className="mt-1 text-xs text-[var(--text-secondary)]">
                                   帳號 ID：{channel.id}
                                   {channel.instagramUsername ? ` · @${channel.instagramUsername}` : ""}
                                 </p>
@@ -296,8 +300,8 @@ export default async function SocialConnectPage({ searchParams }: SocialConnectP
                               <span
                                 className={
                                   channel.enabled
-                                    ? "rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700"
-                                    : "rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600"
+                                    ? "ip-badge ip-badge-success"
+                                    : "ip-badge"
                                 }
                               >
                                 {channel.enabled ? "已啟用" : "未啟用"}
@@ -306,17 +310,17 @@ export default async function SocialConnectPage({ searchParams }: SocialConnectP
                           ))}
                         </div>
                       ) : (
-                        <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-[#b54708]">
+                        <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-800">
                           <p>目前還沒有找到對應的 Instagram 帳號。這通常代表這筆授權尚未完成同步，或目前登入方式不會直接建立可用帳號。</p>
                           <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
                             <Link
                               href="/channels#instagram"
-                              className="inline-flex items-center gap-1 rounded-sm font-medium text-[#9a3412] hover:text-[#7c2d12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b54708] focus-visible:ring-offset-2"
+                              className="inline-flex items-center gap-1 rounded-sm font-medium text-amber-800 hover:text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                             >
                               前往設定檢查綁定狀態
                               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
-                            <span className="text-[#b54708]">如果是 Meta / Instagram 帳號，請嘗試重新同步或重新連接一次。</span>
+                            <span className="text-amber-800">如果是 Meta / Instagram 帳號，請嘗試重新同步或重新連接一次。</span>
                           </div>
                         </div>
                       )}
@@ -328,7 +332,7 @@ export default async function SocialConnectPage({ searchParams }: SocialConnectP
           </div>
         </div>
 
-        <div className="grid gap-4">
+        <div className="grid gap-4 lg:grid-cols-2">
           {visibleProviders.map(({ provider, uiState }) => {
             const copy = providerCopy[provider.id];
             const Icon = copy.icon;
@@ -339,22 +343,22 @@ export default async function SocialConnectPage({ searchParams }: SocialConnectP
               provider.id === "meta-instagram" ? "重新登入 IG 後連接" : provider.id === "meta-facebook" ? "重新授權粉專" : "";
 
             return (
-              <div key={provider.id} className="rounded-lg border border-[#d7dbe0] bg-white p-5">
+              <div key={provider.id} className="ip-card p-5">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[#eef6ff] text-[#006fe6]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[var(--primary-soft)] text-[var(--teal-dark)]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-base font-semibold text-[#17191c]">{copy.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-[#596170]">{copy.description}</p>
+                    <h3 className="text-base font-semibold text-[var(--text-primary)]">{copy.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{copy.description}</p>
                     {isMetaProvider ? (
-                      <div className="mt-3 rounded-md bg-[#f8fafc] p-3 text-xs leading-6 text-[#596170]">
+                      <div className="mt-3 rounded-md bg-[var(--ip-surface-muted)] p-3 text-xs leading-6 text-[var(--text-secondary)]">
                         <p>若目前瀏覽器已登入別的 Meta / Instagram 帳號，請先切換帳號後再授權。</p>
                         <p>綁錯帳號時，可到設定解除綁定，再回來重新連接。</p>
                       </div>
                     ) : null}
                     {!uiState.enabled ? (
-                      <div id={disabledReasonId} className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-[#b54708]">
+                      <div id={disabledReasonId} className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-800">
                         {uiState.disabledReason}
                       </div>
                     ) : null}
@@ -363,7 +367,7 @@ export default async function SocialConnectPage({ searchParams }: SocialConnectP
                         <OAuthPopupConnectButton
                           provider={provider.id}
                           href={authorizeHref.primary}
-                          className="inline-flex h-11 items-center justify-center rounded-md bg-[#006fe6] px-4 text-sm font-semibold text-white hover:bg-[#005fd0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+                          className="ip-btn ip-btn-primary"
                         >
                           連接帳號
                         </OAuthPopupConnectButton>
@@ -373,7 +377,7 @@ export default async function SocialConnectPage({ searchParams }: SocialConnectP
                           disabled
                           aria-disabled="true"
                           aria-describedby={disabledReasonId}
-                          className="inline-flex h-11 cursor-not-allowed items-center justify-center rounded-md border border-[#d0d5dd] bg-[#f3f4f6] px-4 text-sm font-semibold text-[#98a2b3]"
+                          className="ip-btn ip-btn-secondary"
                         >
                           {provider.id === "mock" ? "僅限本機 / QA 使用" : "目前不可連接"}
                         </button>
@@ -382,7 +386,7 @@ export default async function SocialConnectPage({ searchParams }: SocialConnectP
                         <OAuthPopupConnectButton
                           provider={provider.id}
                           href={authorizeHref.secondary}
-                          className="inline-flex h-11 items-center justify-center rounded-md border border-[#d0d5dd] bg-white px-4 text-sm font-semibold text-[#17191c] hover:bg-[#f9fafb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+                          className="ip-btn ip-btn-secondary"
                         >
                           {secondaryLabel}
                         </OAuthPopupConnectButton>
@@ -395,6 +399,6 @@ export default async function SocialConnectPage({ searchParams }: SocialConnectP
           })}
         </div>
       </div>
-    </ChannelConnectionShell>
+    </AdminShell>
   );
 }

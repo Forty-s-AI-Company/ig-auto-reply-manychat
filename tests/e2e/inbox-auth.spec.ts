@@ -291,7 +291,7 @@ test.describe("inbox authenticated smoke", () => {
       await expect(row("剛傳訊息的人")).toBeVisible({ timeout: 25_000 });
       await expect(page.getByTestId("inbox-conversation-row").first()).toContainText("剛傳訊息的人");
       await expect(page.getByTestId("inbox-composer-textarea")).toHaveValue("寫到一半的回覆");
-      await expect(row("E2E 測試聯絡人 A").first()).toHaveClass(/bg-\[#f2f4f7\]/);
+      await expect(row("E2E 測試聯絡人 A").first()).toHaveClass(/bg-\[var\(--ip-surface-hover\)\]/);
 
       await expect(row("舊對話 30")).toHaveCount(0);
       await page.getByTestId("inbox-load-older").click();
@@ -307,7 +307,7 @@ test.describe("inbox authenticated smoke", () => {
       await page.getByTestId("inbox-composer-textarea").pressSequentially("給 29 的回覆");
       await search.fill("");
       await expect(row("E2E 測試聯絡人 A").first()).toBeVisible();
-      await expect(row("舊對話 29")).toHaveClass(/bg-\[#f2f4f7\]/);
+      await expect(row("舊對話 29")).toHaveClass(/bg-\[var\(--ip-surface-hover\)\]/);
       await expect(page.getByTestId("inbox-composer-textarea")).toHaveValue("給 29 的回覆");
     } finally {
       await db.contact.deleteMany({ where: { externalId: { startsWith: prefix } } });

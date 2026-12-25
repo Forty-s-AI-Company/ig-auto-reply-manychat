@@ -23,7 +23,7 @@ export function SignupUnlockForm() {
 
   return (
     <form onSubmit={submit} className="mt-3 flex flex-wrap items-end gap-3">
-      <label className="min-w-0 flex-1 text-sm text-[#344054]">
+      <label className="min-w-0 flex-1 text-sm text-[var(--text-body)]">
         對方註冊用的 Email
         <input
           type="email"
@@ -31,18 +31,18 @@ export function SignupUnlockForm() {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="mt-1 w-full rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-[#111827] outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]"
+          className="mt-1 w-full rounded-md border border-[var(--ip-border)] bg-white px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
         />
       </label>
       <button
         type="submit"
         disabled={saving}
-        className="rounded-md bg-[#006fe6] px-4 py-2 text-sm font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#e5e7eb] disabled:text-[#667085]"
+        className="ip-btn ip-btn-primary"
       >
         {saving ? "解鎖中…" : "再給 5 次機會"}
       </button>
       {message ? (
-        <p className="w-full text-sm text-[#344054]" role="status" data-testid="signup-unlock-message">
+        <p className="w-full text-sm text-[var(--text-body)]" role="status" data-testid="signup-unlock-message">
           {message}
         </p>
       ) : null}

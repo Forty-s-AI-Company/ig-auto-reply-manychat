@@ -78,7 +78,7 @@ export function ContactTagCreateButton({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#d7dbe0] bg-white px-2.5 text-xs font-medium text-[#344054] transition hover:bg-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#006fe6] focus:ring-offset-2"
+          className="ip-btn ip-btn-secondary ip-btn-sm"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           {buttonLabel}
@@ -89,7 +89,7 @@ export function ContactTagCreateButton({
           onClick={() => setIsOpen(true)}
           aria-label={buttonLabel}
           title={buttonLabel}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#667085] transition hover:bg-[#e4e7ec] hover:text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#006fe6] focus:ring-offset-2"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-secondary)] transition hover:bg-[var(--ip-surface-hover)] hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:ring-offset-2"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -102,29 +102,29 @@ export function ContactTagCreateButton({
           aria-labelledby="create-contact-tag-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 px-4"
         >
-          <div className="w-full max-w-sm rounded-lg border border-[#d7dbe0] bg-white p-5 shadow-xl">
+          <div className="w-full max-w-sm rounded-lg border border-[var(--ip-border)] bg-white p-5 shadow-xl">
             <div className="mb-4">
-              <h2 id="create-contact-tag-title" className="text-base font-semibold text-[#111827]">
+              <h2 id="create-contact-tag-title" className="text-base font-semibold text-[var(--text-primary)]">
                 新增標籤
               </h2>
-              <p className="mt-1 text-sm text-[#667085]">{modalDescription}</p>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">{modalDescription}</p>
             </div>
 
             <form onSubmit={createTag} className="space-y-4">
-              <label className="block text-sm font-medium text-[#344054]">
+              <label className="block text-sm font-medium text-[var(--text-body)]">
                 新標籤名稱
                 <input
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   maxLength={40}
                   autoFocus
-                  className="mt-1 h-10 w-full rounded-md border border-[#d7dbe0] px-3 text-sm text-[#111827] outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]"
+                  className="mt-1 h-10 w-full rounded-md border border-[var(--ip-border)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
                   placeholder="例如：VIP、待追蹤"
                 />
               </label>
 
               <div>
-                <label className="block text-sm font-medium text-[#344054]" htmlFor="contact-tag-color">
+                <label className="block text-sm font-medium text-[var(--text-body)]" htmlFor="contact-tag-color">
                   顏色
                 </label>
                 <div className="mt-2 flex items-center gap-2">
@@ -133,7 +133,7 @@ export function ContactTagCreateButton({
                     type="color"
                     value={color}
                     onChange={(event) => setColor(event.target.value)}
-                    className="h-10 w-12 cursor-pointer rounded-md border border-[#d7dbe0] bg-white p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+                    className="h-10 w-12 cursor-pointer rounded-md border border-[var(--ip-border)] bg-white p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                     aria-label="選擇標籤顏色"
                   />
                   <div className="flex flex-wrap gap-2">
@@ -143,10 +143,10 @@ export function ContactTagCreateButton({
                         type="button"
                         onClick={() => setColor(preset)}
                         aria-label={`使用顏色 ${preset}`}
-                        className="h-7 w-7 rounded-full border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+                        className="h-7 w-7 rounded-full border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                         style={{
                           backgroundColor: preset,
-                          borderColor: color === preset ? "#111827" : "transparent",
+                          borderColor: color === preset ? "var(--text-primary)" : "transparent",
                         }}
                       />
                     ))}
@@ -165,14 +165,14 @@ export function ContactTagCreateButton({
                   type="button"
                   onClick={closeDialog}
                   disabled={isSaving || isPending}
-                  className="h-9 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="ip-btn ip-btn-secondary"
                 >
                   取消
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving || isPending}
-                  className="h-9 rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="ip-btn ip-btn-primary"
                 >
                   {isSaving || isPending ? "儲存中" : "建立標籤"}
                 </button>

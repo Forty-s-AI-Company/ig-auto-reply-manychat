@@ -32,9 +32,9 @@ const decisionCopy: Record<
     warning: "請先確認申請人、金額與受控聯盟資格都已人工核對完成。",
     endpoint: (payoutId) => `/api/admin/payouts/${payoutId}/approve`,
     buttonClassName:
-      "bg-[var(--primary)] text-[#063a3d] hover:bg-[var(--primary-hover)] focus-visible:ring-[var(--primary)]",
+      "bg-[var(--primary)] text-[var(--ip-on-primary)] hover:bg-[var(--primary-hover)] focus-visible:ring-[var(--primary)]",
     confirmClassName:
-      "border-[var(--primary)] bg-[var(--primary)] text-[#063a3d] hover:bg-[var(--primary-hover)] focus-visible:ring-[var(--primary)]",
+      "border-[var(--primary)] bg-[var(--primary)] text-[var(--ip-on-primary)] hover:bg-[var(--primary-hover)] focus-visible:ring-[var(--primary)]",
   },
   reject: {
     buttonLabel: "退回申請",
@@ -102,7 +102,7 @@ export function AdminPayoutDecisionButtons({ payoutId, affiliateLabel, amountLab
               setMessage(null);
             }}
             disabled={isSubmitting}
-            className={`inline-flex h-8 items-center rounded-md px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${decisionCopy[key].buttonClassName}`}
+            className={`ip-btn ip-btn-sm ${decisionCopy[key].buttonClassName}`}
           >
             {decisionCopy[key].buttonLabel}
           </button>
@@ -125,23 +125,23 @@ export function AdminPayoutDecisionButtons({ payoutId, affiliateLabel, amountLab
             aria-modal="true"
             aria-labelledby={`payout-decision-title-${payoutId}`}
             data-testid="admin-payout-decision-dialog"
-            className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-lg border border-[#d7dbe0] bg-white p-5 shadow-xl"
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-lg border border-[var(--ip-border)] bg-white p-5 shadow-xl"
           >
-            <h2 id={`payout-decision-title-${payoutId}`} className="text-base font-semibold text-[#111827]">
+            <h2 id={`payout-decision-title-${payoutId}`} className="text-base font-semibold text-[var(--text-primary)]">
               {copy.title}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#475467]">{copy.description}</p>
-            <dl className="mt-4 grid gap-2 rounded-md border border-[#d7dbe0] bg-[#f8fafc] px-3 py-2 text-xs text-[#475467]">
+            <p className="mt-2 text-sm leading-6 text-[var(--text-body)]">{copy.description}</p>
+            <dl className="mt-4 grid gap-2 rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface-muted)] px-3 py-2 text-xs text-[var(--text-body)]">
               <div className="flex justify-between gap-3">
-                <dt className="font-medium text-[#344054]">申請人</dt>
+                <dt className="font-medium text-[var(--text-body)]">申請人</dt>
                 <dd className="min-w-0 break-words text-right">{affiliateLabel}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="font-medium text-[#344054]">金額</dt>
-                <dd className="font-semibold text-[#111827]">{amountLabel}</dd>
+                <dt className="font-medium text-[var(--text-body)]">金額</dt>
+                <dd className="font-semibold text-[var(--text-primary)]">{amountLabel}</dd>
               </div>
             </dl>
-            <div className="mt-4 rounded-md border border-[#fedf89] bg-[#fffaeb] px-3 py-2 text-xs leading-5 text-[#93370d]">
+            <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
               {copy.warning}
             </div>
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -149,7 +149,7 @@ export function AdminPayoutDecisionButtons({ payoutId, affiliateLabel, amountLab
                 type="button"
                 onClick={() => setDecision(null)}
                 disabled={isSubmitting}
-                className="rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-sm font-medium text-[#344054] transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="ip-btn ip-btn-secondary"
               >
                 取消
               </button>
@@ -158,7 +158,7 @@ export function AdminPayoutDecisionButtons({ payoutId, affiliateLabel, amountLab
                 onClick={submitDecision}
                 disabled={isSubmitting}
                 data-testid="admin-payout-decision-confirm"
-                className={`rounded-md border px-3 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${copy.confirmClassName}`}
+                className={`ip-btn ${copy.confirmClassName}`}
               >
                 {isSubmitting ? "處理中…" : copy.confirmLabel}
               </button>

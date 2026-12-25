@@ -20,15 +20,15 @@ describe("automation disabled UX", () => {
     expect(source).toContain("previewPanelRef.current?.scrollIntoView");
     expect(source).toContain('title="功能即將推出"');
     expect(source).toContain("功能即將推出。");
-    expect(source).toContain('id="automation-delete-title" className="text-lg font-semibold text-zinc-950"');
-    expect(source).toContain('id="automation-node-delete-title" className="text-lg font-semibold text-zinc-950"');
+    expect(source).toContain('id="automation-delete-title" className="text-lg font-semibold text-[var(--text-primary)]"');
+    expect(source).toContain('id="automation-node-delete-title" className="text-lg font-semibold text-[var(--text-primary)]"');
     expect(source).not.toContain("更多操作屬於受控開通功能");
     expect(source).not.toContain("回收桶屬於受控開通功能");
     expect(source).not.toContain('placeholder="搜尋其他自動化…"');
-    expect(source).toContain("hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9]");
-    expect(source).toContain("disabled:cursor-not-allowed disabled:bg-[#d7dbe0]");
-    expect(source).toContain("text-red-600 hover:bg-red-50");
-    expect(source).toContain("disabled:cursor-not-allowed disabled:bg-red-200");
+    expect(source).toContain("ip-btn ip-btn-secondary");
+    expect(source).toContain("ip-btn ip-btn-primary");
+    expect(source).toContain("ip-btn ip-btn-danger-outline");
+    expect(source).toContain('ip-btn ip-btn-danger"');
     expect(source).toContain("mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end");
   });
 

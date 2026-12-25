@@ -8,7 +8,7 @@ export default async function SignupPage() {
   if (user) redirect("/dashboard");
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f5f6f7] px-4 text-[#111827]">
+    <main className="flex min-h-screen items-center justify-center bg-[var(--ip-surface-muted)] px-4 text-[var(--text-primary)]">
       <SignupForm referrerRequired={isReferrerRequired()} />
     </main>
   );
