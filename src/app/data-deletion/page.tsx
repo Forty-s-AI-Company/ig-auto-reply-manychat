@@ -1,16 +1,34 @@
 import { MarketingInfoPage } from "@/components/marketing/MarketingInfoPage";
+import { getDb } from "@/lib/db";
 
 export const metadata = {
   title: "InboxPilot 資料刪除說明",
   description: "InboxPilot 使用者資料刪除申請方式與處理範圍。",
 };
 
-export default function DataDeletionPage() {
+type Props = { searchParams?: Promise<{ confirmation_code?: string | string[] }> };
+
+async function getDeletionStatus(code: string | string[] | undefined) {
+  if (typeof code !== "string" || !code) return "";
+  const event = await getDb().auditEvent.findFirst({
+    where: { action: "meta_data_deletion_completed", resourceId: code },
+    select: { metadataJson: true },
+  });
+  if (!event) return "查無這個確認碼。請確認連結是否完整，或寄信與我們聯絡。";
+
+  const counts = (event.metadataJson || {}) as { channels?: number; connectedAccounts?: number };
+  return counts.channels || counts.connectedAccounts
+    ? `刪除要求 ${code} 已完成，與這個 Meta 帳號相關的連接、聯絡人與對話資料已從 InboxPilot 移除。`
+    : `刪除要求 ${code} 已處理，但沒有找到與這個 Meta 帳號相關的資料。如果你認為仍有資料，請寄信與我們聯絡。`;
+}
+
+export default async function DataDeletionPage({ searchParams }: Props) {
+  const status = await getDeletionStatus((await searchParams)?.confirmation_code);
   return (
     <MarketingInfoPage
       eyebrow="資料刪除"
       title="你可以要求刪除 InboxPilot 保存的個人資料。"
-      description="如果你曾使用 Facebook 或 Instagram 授權登入、連接 Instagram 專業帳號，或在 InboxPilot 建立自動化與對話資料，可以依照本頁 reviewer-safe 流程申請刪除。"
+      description={status || "如果你曾使用 Facebook 或 Instagram 授權登入、連接 Instagram 專業帳號，或在 InboxPilot 建立自動化與對話資料，可以依照本頁 reviewer-safe 流程申請刪除。"}
       ctaLabel="寄信申請刪除"
       ctaHref="mailto:zeroyuanbrothers@gmail.com?subject=InboxPilot%20資料刪除申請"
       sections={[

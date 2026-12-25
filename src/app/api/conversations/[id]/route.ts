@@ -10,7 +10,7 @@ import { getCurrentWorkspaceId } from "@/lib/workspaces";
 type Params = { params: Promise<{ id: string }> };
 
 const conversationInclude = {
-  contact: { include: { tags: { include: { tag: true } } } },
+  contact: { include: { tags: { include: { tag: true } }, fieldValues: { include: { definition: true } } } },
   channel: { select: publicChannelSelect },
   assignedTo: { select: { id: true, name: true, email: true } },
   messages: { orderBy: { createdAt: "asc" as const } },

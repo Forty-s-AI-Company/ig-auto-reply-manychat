@@ -24,9 +24,10 @@ import {
   Video,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ContactTagCreateButton } from "@/components/ContactTagCreateButton";
+import { mergeConversations, oldestActivity } from "@/lib/inbox-merge";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 type Tag = { id: string; name: string; color: string };
@@ -53,6 +54,7 @@ type Conversation = {
   };
   channel: { id: string; type: string; name: string };
   unreadCount?: number;
+  lastMessageAt?: string | null;
   lastReadAt?: string | null;
   messages: {
     id: string;
@@ -94,6 +96,18 @@ const INBOX_CATEGORY_LABELS: Record<InboxCategory, string> = {
   hot: "熱門名單",
   partners: "合作夥伴",
 };
+
+const PAGE_SIZE = 25;
+const POLL_INTERVAL_MS = 15_000;
+
+async function fetchConversations(params: Record<string, string>): Promise<Conversation[] | null> {
+  const response = await fetch(`/api/conversations?${new URLSearchParams({ limit: String(PAGE_SIZE), ...params })}`, {
+    cache: "no-store",
+  }).catch(() => null);
+  if (!response?.ok) return null;
+  const rows = (await response.json()) as Conversation[];
+  return rows.map((conversation) => ({ ...conversation, messages: [...conversation.messages].reverse() }));
+}
 
 function latestMessage(conversation: Conversation) {
   return conversation.messages[conversation.messages.length - 1]?.text || "尚無訊息";
@@ -205,6 +219,13 @@ export function InboxClient({
   const [selectedConversationIds, setSelectedConversationIds] = useState<Set<string>>(() => new Set());
   const [notice, setNotice] = useState<InboxNotice | null>(null);
   const [mobilePane, setMobilePane] = useState<MobilePane>("list");
+  const [hasMore, setHasMore] = useState(initialConversations.length >= PAGE_SIZE);
+  const [loadingMore, setLoadingMore] = useState(false);
+  /** The conversation on screen when the selected one is hidden by a filter. */
+  const [fallbackId, setFallbackId] = useState("");
+  /** Goes up with every local change, so a slower background response cannot overwrite it. */
+  const changeCount = useRef(0);
+  const shownConversationId = useRef("");
 
   const hotTag = tags.find((tag) => tag.name === HOT_TAG);
   const partnerTag = tags.find((tag) => tag.name === PARTNER_TAG);
@@ -250,7 +271,9 @@ export function InboxClient({
         ...conversation,
         messages: [...conversation.messages].reverse(),
       }));
+      changeCount.current += 1;
       setConversations(nextConversations);
+      setHasMore(nextConversations.length >= PAGE_SIZE);
       setSelectedId(nextConversations[0]?.id || "");
       setSelectedConversationIds(new Set());
       setQuery("");
@@ -317,10 +340,62 @@ export function InboxClient({
   const selected = useMemo(
     () =>
       filteredConversations.find((conversation) => conversation.id === selectedId) ||
+      // Never switch to someone else while a reply is being written.
+      (text.trim() ? conversations.find((conversation) => conversation.id === selectedId) : undefined) ||
+      filteredConversations.find((conversation) => conversation.id === fallbackId) ||
       filteredConversations[0] ||
       conversations[0],
-    [filteredConversations, conversations, selectedId],
+    [filteredConversations, conversations, fallbackId, selectedId, text],
   );
+  const shownId = selected?.id || "";
+
+  /** Writing a reply selects the conversation on screen, so it stays the one that gets the reply. */
+  function updateDraft(next: string) {
+    if (shownId) setSelectedId(shownId);
+    setText(next);
+  }
+
+  const applyInBackground = useCallback(async (load: () => Promise<Conversation[] | null>) => {
+    const startedAt = changeCount.current;
+    const incoming = await load();
+    if (!incoming || changeCount.current !== startedAt) return null;
+    // New messages reorder the list; keep showing the same conversation.
+    setFallbackId(shownConversationId.current);
+    setConversations((current) => mergeConversations(current, incoming));
+    return incoming;
+  }, []);
+
+  useEffect(() => {
+    shownConversationId.current = shownId;
+    if (!shownId) return;
+    // The list only includes the latest messages; load the rest of the open conversation.
+    void applyInBackground(async () => {
+      const response = await fetch(`/api/conversations/${shownId}`, { cache: "no-store" }).catch(() => null);
+      return response?.ok ? [(await response.json()) as Conversation] : null;
+    });
+  }, [applyInBackground, shownId]);
+
+  useEffect(() => {
+    function poll() {
+      if (document.visibilityState === "visible") void applyInBackground(() => fetchConversations({}));
+    }
+    const timer = window.setInterval(poll, POLL_INTERVAL_MS);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", poll);
+    };
+  }, [applyInBackground]);
+
+  async function loadOlder() {
+    const before = oldestActivity(conversations);
+    if (!before) return setHasMore(false);
+    setLoadingMore(true);
+    const older = await applyInBackground(() => fetchConversations({ before }));
+    setLoadingMore(false);
+    if (older) setHasMore(older.length >= PAGE_SIZE);
+    else showNotice("danger", "載入更早的對話失敗，請再試一次。");
+  }
   const selectedVisibleIds = useMemo(
     () => filteredConversations.map((conversation) => conversation.id),
     [filteredConversations],
@@ -377,12 +452,12 @@ export function InboxClient({
       return;
     }
     setActiveTab("reply");
-    setText(suggestion.text);
+    updateDraft(suggestion.text);
     showNotice("info", suggestion.reason);
   }
 
   function appendEmoji() {
-    setText((current) => `${current}${current.endsWith(" ") || current.length === 0 ? "" : " "}😊`);
+    updateDraft(`${text}${text.endsWith(" ") || text.length === 0 ? "" : " "}😊`);
     showNotice("success", "已加入表情符號。");
   }
 
@@ -419,6 +494,7 @@ export function InboxClient({
   }
 
   function replaceConversation(updated: Conversation) {
+    changeCount.current += 1;
     setConversations((current) =>
       current.map((conversation) => (conversation.id === updated.id ? updated : conversation)),
     );
@@ -1007,6 +1083,19 @@ export function InboxClient({
                     )}
                   </div>
                 ) : null}
+                {hasMore ? (
+                  <div className="p-3">
+                    <button
+                      type="button"
+                      onClick={() => void loadOlder()}
+                      disabled={loadingMore}
+                      data-testid="inbox-load-older"
+                      className="w-full rounded-md border border-[#d7dbe0] px-3 py-2 text-sm text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:text-[#98a2b3]"
+                    >
+                      {loadingMore ? "載入中…" : "載入更早的對話"}
+                    </button>
+                  </div>
+                ) : null}
               </div>
             </aside>
 
@@ -1229,7 +1318,7 @@ export function InboxClient({
                     <div className="p-4">
                       <textarea
                         value={text}
-                        onChange={(event) => setText(event.target.value)}
+                        onChange={(event) => updateDraft(event.target.value)}
                         className="h-20 w-full resize-none rounded-md border border-transparent bg-white px-2 py-2 text-sm outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]"
                         placeholder={activeTab === "reply" ? "在這裡回覆" : "輸入內部備註"}
                         data-testid="inbox-composer-textarea"
