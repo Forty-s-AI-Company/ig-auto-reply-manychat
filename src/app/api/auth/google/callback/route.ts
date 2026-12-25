@@ -5,7 +5,9 @@ import { getAppUrl } from "@/lib/app-url";
 import { setSessionCookie } from "@/lib/auth";
 import { createUserWorkspaceSubscription } from "@/lib/auth-onboarding";
 import { getDb } from "@/lib/db";
-import { GOOGLE_OAUTH_REFERRAL_COOKIE, GOOGLE_OAUTH_STATE_COOKIE } from "@/lib/google-oauth";
+import { GOOGLE_OAUTH_REFERRAL_COOKIE, GOOGLE_OAUTH_REFERRER_COOKIE, GOOGLE_OAUTH_STATE_COOKIE } from "@/lib/google-oauth";
+import { getClientIp } from "@/lib/security";
+import { checkSignupReferrer, isReferrerRequired } from "@/lib/signup-referrer";
 
 export const runtime = "nodejs";
 
@@ -69,6 +71,8 @@ export async function GET(request: Request) {
   const expectedState = cookieStore.get(GOOGLE_OAUTH_STATE_COOKIE)?.value;
   const referralCode = cookieStore.get(GOOGLE_OAUTH_REFERRAL_COOKIE)?.value || null;
 
+  const referrer = cookieStore.get(GOOGLE_OAUTH_REFERRER_COOKIE)?.value || "";
+  cookieStore.delete(GOOGLE_OAUTH_REFERRER_COOKIE);
   cookieStore.delete(GOOGLE_OAUTH_STATE_COOKIE);
   cookieStore.delete(GOOGLE_OAUTH_REFERRAL_COOKIE);
 
@@ -91,6 +95,14 @@ export async function GET(request: Request) {
         data: { avatarUrl: profile.picture },
         select: { id: true },
       });
+    }
+    if (!existing && isReferrerRequired()) {
+      // Without a referrer this is someone pressing "log in" without an account, not a failed guess.
+      if (!referrer) return NextResponse.redirect(`${appUrl}/login?google_error=referrer_required`);
+      const check = await checkSignupReferrer({ email, referrer, actorIp: getClientIp(request) });
+      if (!check.ok) {
+        return NextResponse.redirect(`${appUrl}/login?google_error=${check.locked ? "referrer_locked" : "referrer_invalid"}`);
+      }
     }
     const user =
       existing ||

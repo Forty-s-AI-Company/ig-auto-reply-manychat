@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getAppUrl } from "@/lib/app-url";
-import { GOOGLE_OAUTH_REFERRAL_COOKIE, GOOGLE_OAUTH_STATE_COOKIE } from "@/lib/google-oauth";
+import { GOOGLE_OAUTH_REFERRAL_COOKIE, GOOGLE_OAUTH_REFERRER_COOKIE, GOOGLE_OAUTH_STATE_COOKIE } from "@/lib/google-oauth";
 
 export const runtime = "nodejs";
 
@@ -38,6 +38,19 @@ export async function GET(request: Request) {
       path: "/",
       maxAge: 10 * 60,
     });
+  }
+
+  const referrer = url.searchParams.get("referrer")?.trim().slice(0, 320);
+  if (referrer) {
+    cookieStore.set(GOOGLE_OAUTH_REFERRER_COOKIE, referrer, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: url.protocol === "https:",
+      path: "/",
+      maxAge: 10 * 60,
+    });
+  } else {
+    cookieStore.delete(GOOGLE_OAUTH_REFERRER_COOKIE);
   }
 
   const params = new URLSearchParams({

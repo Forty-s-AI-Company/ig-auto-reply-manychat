@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 
@@ -32,11 +33,15 @@ function getServerSelectedPlan() {
   return "";
 }
 
-export function SignupForm() {
+export function SignupForm({ referrerRequired = false }: { referrerRequired?: boolean }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [referralCodeInput, setReferralCodeInput] = useState<string | null>(null);
+  const [referrer, setReferrer] = useState("");
+  const [referrerBound, setReferrerBound] = useState(false);
+  const [referrerError, setReferrerError] = useState("");
+  const [checkingReferrer, setCheckingReferrer] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const urlReferralCode = useSyncExternalStore(subscribeToUrlReferral, getUrlReferralCode, getServerUrlReferralCode);
@@ -54,7 +59,32 @@ export function SignupForm() {
         ? "請先輸入 Email。"
         : password.length < 8
           ? "密碼至少需要 8 個字元。"
-          : null;
+          : referrerRequired && !referrerBound
+            ? "請先填寫推薦人並按「確認」。"
+            : null;
+
+  async function confirmReferrer() {
+    if (checkingReferrer) return;
+    if (!trimmedEmail) return setReferrerError("請先填寫上面的 Email，再確認推薦人。");
+    if (!referrer.trim()) return setReferrerError("請輸入推薦人。");
+    setReferrerError("");
+    setCheckingReferrer(true);
+    try {
+      const response = await fetch("/api/auth/signup/referrer", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: trimmedEmail, referrer: referrer.trim() }),
+      });
+      if (response.ok) setReferrerBound(true);
+      else {
+        const data = await response.json().catch(() => ({}));
+        setReferrerError(response.status === 429 ? "嘗試次數過多，請明天再試。" : data.error || "確認失敗，請稍後再試。");
+      }
+    } catch {
+      setReferrerError("無法連線到註冊服務，請稍後再試。");
+    }
+    setCheckingReferrer(false);
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,6 +106,7 @@ export function SignupForm() {
           workspaceName: `${trimmedName || trimmedEmail || "InboxPilot"} Workspace`,
           email: trimmedEmail,
           password,
+          referrer: referrer.trim() || null,
           referralCode: effectiveReferralCode || null,
         }),
       });
@@ -87,16 +118,18 @@ export function SignupForm() {
         return;
       }
 
-      window.location.href = "/dashboard";
+      window.location.assign("/dashboard");
     } catch {
       setError("無法連線到註冊服務，請稍後再試。");
       setSubmitting(false);
     }
   }
 
-  const googleSignupHref = `/api/auth/google/start${
-    effectiveReferralCode ? `?ref=${encodeURIComponent(effectiveReferralCode)}` : ""
-  }`;
+  const googleParams = [
+    effectiveReferralCode ? `ref=${encodeURIComponent(effectiveReferralCode)}` : "",
+    referrerBound ? `referrer=${encodeURIComponent(referrer.trim())}` : "",
+  ].filter(Boolean);
+  const googleSignupHref = `/api/auth/google/start${googleParams.length ? `?${googleParams.join("&")}` : ""}`;
 
   return (
     <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-lg border border-[#d7dbe0] bg-white p-6 shadow-sm">
@@ -119,6 +152,11 @@ export function SignupForm() {
       ) : null}
       <a
         href={googleSignupHref}
+        onClick={(event) => {
+          if (!referrerRequired || referrerBound) return;
+          event.preventDefault();
+          setReferrerError("請先填寫 Email 和推薦人並按「確認」，再使用 Google 建立帳號。");
+        }}
         className="flex w-full items-center justify-center gap-3 rounded-md border border-[#d7dbe0] bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-2"
       >
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#4285f4] text-xs font-bold text-white">G</span>
@@ -165,6 +203,57 @@ export function SignupForm() {
           className="mt-1 w-full rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-2"
         />
       </label>
+      {referrerRequired ? (
+        <div className="text-sm">
+          <label className="block font-medium text-[#475467]" htmlFor="signup-referrer">
+            推薦人
+          </label>
+          <div className="mt-1 flex items-center gap-2">
+            <input
+              id="signup-referrer"
+              name="referrer"
+              value={referrer}
+              readOnly={referrerBound}
+              onChange={(event) => setReferrer(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || referrerBound) return;
+                event.preventDefault();
+                void confirmReferrer();
+              }}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-describedby={referrerError ? "signup-referrer-error" : undefined}
+              className={
+                referrerBound
+                  ? "min-w-0 flex-1 cursor-default border-0 bg-transparent p-0 py-2 text-[#111827] outline-none"
+                  : "min-w-0 flex-1 rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-2"
+              }
+            />
+            {referrerBound ? (
+              <span className="flex shrink-0 items-center gap-1 font-medium text-green-700" role="status" data-testid="signup-referrer-bound">
+                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                綁定成功
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void confirmReferrer()}
+                disabled={checkingReferrer}
+                className="shrink-0 rounded-md border border-[#006fe6] px-4 py-2 font-medium text-[#006fe6] hover:bg-[#eef6ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {checkingReferrer ? "確認中…" : "確認"}
+              </button>
+            )}
+          </div>
+          {referrerError ? (
+            <p id="signup-referrer-error" className="mt-1 text-red-700" role="alert" data-testid="signup-referrer-error">
+              {referrerError}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {!referrerRequired || urlReferralCode ? (
       <label className="block text-sm font-medium text-[#475467]" htmlFor="signup-referral-code">
         推薦碼（選填）
         <input
@@ -182,6 +271,7 @@ export function SignupForm() {
             : "有推薦碼可填在這裡；折抵只能用於方案費，不可提現。"}
         </span>
       </label>
+      ) : null}
       <button
         type="submit"
         disabled={Boolean(signupDisabledReason)}

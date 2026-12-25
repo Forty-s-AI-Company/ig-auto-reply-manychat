@@ -3,7 +3,9 @@ import Image from "next/image";
 import { Camera, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { AdminShell } from "@/components/AdminShell";
 import { requireUser } from "@/lib/auth";
+import { SignupUnlockForm } from "@/components/SignupUnlockForm";
 import { getDb } from "@/lib/db";
+import { isPlatformAdmin } from "@/lib/platform-admin";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
 
 export default async function ProfilePage() {
@@ -96,6 +98,14 @@ export default async function ProfilePage() {
             </section>
           </aside>
         </div>
+
+        {isPlatformAdmin(user) ? (
+          <section className="rounded-lg border border-[#d7dbe0] bg-white p-5" data-testid="signup-unlock">
+            <h3 className="font-semibold text-[#111827]">解鎖註冊</h3>
+            <p className="mt-1 text-sm text-[#667085]">推薦人填錯 5 次的人要隔天才能再試。在這裡輸入 Email，可以馬上再給 5 次機會。</p>
+            <SignupUnlockForm />
+          </section>
+        ) : null}
 
         <section className="rounded-lg border border-[#d7dbe0] bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">

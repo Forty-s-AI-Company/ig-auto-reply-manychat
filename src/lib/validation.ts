@@ -14,11 +14,17 @@ export const passwordResetConfirmSchema = z.object({
   password: z.string().min(8).max(200),
 });
 
+export const signupReferrerSchema = z.object({
+  email: z.string().trim().email().max(320),
+  referrer: z.string().trim().min(1).max(320),
+});
+
 export const signupSchema = z.object({
   name: z.string().min(1).max(80),
   email: z.string().email(),
   password: z.string().min(8).max(200),
   workspaceName: z.string().min(1).max(80),
+  referrer: z.string().max(320).optional().nullable(),
   referralCode: z.string().max(80).optional().nullable(),
 });
 
