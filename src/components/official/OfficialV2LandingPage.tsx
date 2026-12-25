@@ -102,7 +102,7 @@ const copy = {
         "官網文案回到 InboxPilot 真正要交付的 IG 自動化能力，而不是泛用聊天機器人、工具包或跨通路大平台承諾。",
     },
     featureItems: [
-      ["留言觸發 DM", "支援指定貼文、全部貼文、關鍵字條件、延遲觸發、自動按讚與公開回覆。"],
+      ["留言觸發 DM", "支援指定貼文、全部貼文、關鍵字條件、延遲觸發與公開回覆。"],
       ["視覺化 Flow Builder", "訊息、條件、動作、等待、標籤、指派節點，用拖拉方式串成完整對話流程。"],
       ["共享 Inbox", "未指派、指派給我、提醒、標籤、收藏、熱門名單與團隊協作都放在同一個收件匣。"],
       ["回覆素材管理", "常用文字、活動連結、名單標籤與人工接手規則，都能依照 IG 帳號分開管理。"],
@@ -234,7 +234,7 @@ const copy = {
         "The rebuilt v2 is about InboxPilot's real IG automation promise, not generic chatbots, tool bundles, or broad multi-channel claims.",
     },
     featureItems: [
-      ["Comment to DM", "Selected posts, all posts, keyword conditions, delayed triggers, auto-like, and public replies."],
+      ["Comment to DM", "Selected posts, all posts, keyword conditions, delayed triggers, and public replies."],
       ["Visual Flow Builder", "Drag message, condition, action, wait, tag, and assignment nodes into complete paths."],
       ["Shared Inbox", "Unassigned, assigned to me, reminders, tags, favorites, hot leads, and team handoff."],
       ["Reply Asset Management", "Saved replies, campaign links, tags, and handoff rules can be managed per IG account."],

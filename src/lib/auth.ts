@@ -24,7 +24,7 @@ type CachedSessionUser = {
 
 const sessionUserCache = new Map<string, CachedSessionUser>();
 
-function getAuthSecret() {
+export function getAuthSecret() {
   const secret = process.env.AUTH_SECRET || LOCAL_DEV_AUTH_SECRET;
   const isWeakProductionSecret =
     !process.env.AUTH_SECRET ||

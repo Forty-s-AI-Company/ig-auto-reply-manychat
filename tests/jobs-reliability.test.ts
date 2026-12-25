@@ -204,7 +204,7 @@ describe("scheduled job reliability", () => {
         triggerConfigJson: { keywords: ["價格"], match: "contains" },
         steps: {
           create: [
-            { order: 1, type: "wait", configJson: { seconds: 1 } },
+            { order: 1, type: "wait", configJson: { seconds: 60 } },
             { order: 2, type: "condition", configJson: { source: "inboundText", operator: "contains", value: "價格" } },
             { order: 3, type: "send_message", configJson: { text: "報價在這裡" } },
           ],

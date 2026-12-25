@@ -107,6 +107,12 @@ export function LoginForm({ initialError = "" }: { initialError?: string }) {
         />
       </label>
 
+      <div className="text-right text-sm">
+        <Link href="/forgot-password" className="text-[#006fe6] hover:text-[#0057b8]">
+          忘記密碼？
+        </Link>
+      </div>
+
       <button
         type="submit"
         disabled={Boolean(loginDisabledReason)}

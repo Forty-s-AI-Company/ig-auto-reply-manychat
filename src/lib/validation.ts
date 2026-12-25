@@ -5,6 +5,15 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+export const passwordResetRequestSchema = z.object({
+  email: z.string().trim().email().max(320),
+});
+
+export const passwordResetConfirmSchema = z.object({
+  token: z.string().min(1).max(2000),
+  password: z.string().min(8).max(200),
+});
+
 export const signupSchema = z.object({
   name: z.string().min(1).max(80),
   email: z.string().email(),

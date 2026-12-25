@@ -115,6 +115,20 @@ test.describe("public and protected navigation", () => {
     await expect(page.getByTestId("signup-back-to-pricing")).toHaveAttribute("href", "/pricing");
   });
 
+  test("explains password recovery from the login page", async ({ page }) => {
+    await page.goto("/login", { waitUntil: "domcontentloaded" });
+    await page.getByRole("link", { name: "忘記密碼？" }).click();
+    await expect(page).toHaveURL(/\/forgot-password$/);
+    await expect(page.getByRole("heading", { name: "忘記密碼" })).toBeVisible();
+
+    // An incomplete link must not look like it worked.
+    await page.goto("/reset-password", { waitUntil: "domcontentloaded" });
+    await page.getByLabel("新密碼（至少 8 個字元）").fill("new-password");
+    await page.getByLabel("再輸入一次新密碼").fill("new-password");
+    await page.getByRole("button", { name: "儲存新密碼" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "連結不完整" })).toBeVisible();
+  });
+
   test("keeps protected dashboard behind authentication", async ({ page }) => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login/);

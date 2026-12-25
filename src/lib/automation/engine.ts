@@ -26,6 +26,36 @@ function interpolate(text: string) {
   return text.replaceAll("{{demo_link}}", process.env.DEMO_LINK || "https://example.com/demo-download");
 }
 
+/** Queued jobs run once a minute, so a wait of a few seconds would turn into up to a minute. */
+const MAX_INLINE_WAIT_SECONDS = 5;
+
+/** Returns true when the rest of the run was queued for later, false when it can go on now. */
+async function waitOrQueue(input: { runId: string; workspaceId: string; inboundText: string; seconds: number }) {
+  if (!(input.seconds > 0)) return false;
+  if (input.seconds <= MAX_INLINE_WAIT_SECONDS) {
+    await new Promise((resolve) => setTimeout(resolve, input.seconds * 1000));
+    return false;
+  }
+  await enqueueJob({
+    workspaceId: input.workspaceId,
+    type: "automation_continue",
+    status: "queued",
+    runAt: new Date(Date.now() + input.seconds * 1000),
+    payloadJson: { runId: input.runId, inboundText: input.inboundText },
+  });
+  return true;
+}
+
+/** The builder copies the trigger delay into this step; applying both would wait twice. */
+const DELAY_STEP_TITLE = "等待私訊送達";
+
+function triggerDelaySeconds(automation: AutomationWithSteps) {
+  const config = asRecord(automation.triggerConfigJson);
+  if (config.delayEnabled !== true) return 0;
+  if (automation.steps.some((step) => step.type === "wait" && asRecord(step.configJson).title === DELAY_STEP_TITLE)) return 0;
+  return Number(config.delaySeconds) || 0;
+}
+
 async function appendRunLog(runId: string, log: Prisma.JsonObject) {
   const db = getDb();
   const run = await db.automationRun.findUnique({ where: { id: runId } });
@@ -95,16 +125,11 @@ async function runStep(input: {
   }
 
   if (input.step.type === "wait") {
-    const seconds = Math.max(1, Number(config.seconds || 5));
-    await enqueueJob({
-      workspaceId,
-      type: "automation_continue",
-      status: "queued",
-      runAt: new Date(Date.now() + seconds * 1000),
-      payloadJson: { runId: input.runId, inboundText: input.inboundText },
-    });
-    await appendRunLog(input.runId, { step: input.step.order, type: input.step.type, queued: true });
-    return { status: "paused" };
+    const seconds = Number(config.seconds ?? 5) || 0;
+    if (await waitOrQueue({ runId: input.runId, workspaceId, inboundText: input.inboundText, seconds })) {
+      await appendRunLog(input.runId, { step: input.step.order, type: input.step.type, queued: true });
+      return { status: "paused" };
+    }
   }
 
   if (input.step.type === "condition") {
@@ -219,6 +244,15 @@ export async function executeAutomation(input: {
       logsJson: [],
     },
   });
+
+  const seconds = triggerDelaySeconds(input.automation);
+  if (seconds > 0) {
+    const workspaceId = input.automation.workspaceId || (await getDefaultWorkspaceId());
+    if (await waitOrQueue({ runId: run.id, workspaceId, inboundText: input.inboundText, seconds })) {
+      await appendRunLog(run.id, { type: "trigger_delay", queued: true });
+      return run;
+    }
+  }
 
   return continueAutomationRun(run.id, input.inboundText);
 }

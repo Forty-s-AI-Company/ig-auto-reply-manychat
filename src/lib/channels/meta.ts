@@ -269,20 +269,23 @@ export function metaAdapter(type: "instagram" | "messenger"): ChannelAdapter {
   };
 }
 
+/**
+ * Meta only lets accounts connected through a Facebook Page like comments, with the
+ * instagram_manage_engagement permission. Instagram Login has no such API, so skip it there.
+ */
 export async function likeInstagramComment(channelId: string, commentId: string) {
   const config = await getChannelMetaConfig(channelId);
-  const token = config.pageAccessToken || config.userAccessToken || (await getChannelPageAccessToken(channelId));
-  if (!token) throw new Error("Instagram comment like failed: token is not configured.");
+  if (config.loginProvider === "instagram") return null;
 
-  const version = getGraphVersion();
-  const endpoint =
-    config.loginProvider === "instagram"
-      ? `https://graph.instagram.com/${version}/${commentId}/likes`
-      : `https://graph.facebook.com/${version}/${commentId}/likes`;
-  const response = await fetch(endpoint, {
+  const token = config.userAccessToken || config.pageAccessToken || (await getChannelPageAccessToken(channelId));
+  if (!token) throw new Error("Instagram comment like failed: token is not configured.");
+  const accountId = getInstagramBusinessAccountId(config);
+  if (!accountId) throw new Error("Instagram comment like failed: account id is not configured.");
+
+  const response = await fetch(`https://graph.facebook.com/${getGraphVersion()}/${accountId}/likes`, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ access_token: token }),
+    body: new URLSearchParams({ comment_id: commentId, access_token: token }),
   });
   const data = await response.json().catch(() => null);
   if (!response.ok || data?.error) throw new Error(data?.error?.message || "Instagram comment like failed.");
