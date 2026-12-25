@@ -144,6 +144,7 @@ export function AdminMobileNav({
                 selectedWorkspaceId={selectedWorkspaceId}
                 channels={channels}
                 selectedChannelId={selectedChannelId}
+                isAdmin={isAdmin}
               />
             </div>
 

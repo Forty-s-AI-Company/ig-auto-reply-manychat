@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Camera, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { AdminShell } from "@/components/AdminShell";
+import { isAdminView } from "@/lib/admin-view";
 import { requireUser } from "@/lib/auth";
 import { SignupUnlockForm } from "@/components/SignupUnlockForm";
 import { getDb } from "@/lib/db";
@@ -11,6 +12,7 @@ import { PageIntro } from "@/components/ui/admin";
 
 export default async function ProfilePage() {
   const user = await requireUser();
+  const adminView = await isAdminView();
   const workspaceId = await getCurrentWorkspaceId();
   const [teamRole, channels] = await Promise.all([
     getDb().workspaceUser.findFirst({
@@ -66,21 +68,24 @@ export default async function ProfilePage() {
                 <h3 className="text-base font-semibold text-[var(--text-primary)]">登入與安全</h3>
               </div>
               <p className="text-sm leading-6 text-[var(--text-secondary)]">
-                目前支援 Email / 密碼登入與 Google 登入。其他登入方式會在完成安全審查、帳號綁定規則與客服 SOP 後再受控開通。
+                目前支援 Email / 密碼登入與 Google 登入。
               </p>
+              {adminView ? (
+              <span className="ip-soon mt-4" tabIndex={0}>
               <button
                 type="button"
                 disabled
                 aria-disabled="true"
                 aria-describedby="profile-login-provider-disabled-reason"
-                title="新增登入方式需先完成安全審查與帳號綁定規則，暫時不開放操作。"
-                className="ip-btn ip-btn-secondary mt-4"
+                className="ip-btn ip-btn-secondary"
               >
                 新增登入方式受控開通
               </button>
-              <p id="profile-login-provider-disabled-reason" className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">
-                這裡不會假裝 Apple、Telegram 已可直接連接；正式開放前會先完成安全與客服流程。
-              </p>
+              <span id="profile-login-provider-disabled-reason" role="tooltip" className="ip-soon-tip ip-soon-tip-left">
+                需先完成安全審查、帳號綁定規則與客服流程，暫時不開放操作。
+              </span>
+              </span>
+              ) : null}
             </section>
 
             <section className="ip-card p-5">

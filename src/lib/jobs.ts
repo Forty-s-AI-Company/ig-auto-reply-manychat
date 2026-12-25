@@ -2,6 +2,7 @@ import type { Job } from "@prisma/client";
 import { continueAutomationRun } from "@/lib/automation/engine";
 import { runKeywordAutomations, runNewContactAutomations, runWebhookAutomations } from "@/lib/automation/triggers";
 import { getDb } from "@/lib/db";
+import { COMMENT_REPLY_JOB } from "@/lib/instagram/comment-queue";
 import { syncInstagramCommentsFromWorker } from "@/lib/instagram/comments-sync";
 import { findOrCreateOpenConversation, sendOutboundMessage } from "@/lib/messages";
 import { enqueueJob, enqueueJobs, mirrorJobToExternalQueue } from "@/lib/queue";
@@ -342,12 +343,12 @@ export async function processDueJobs(limit = 10, options: { syncComments?: boole
   }
 
   await db.job.updateMany({
-    where: { status: "running", lockedAt: { lt: staleLockCutoff }, attempts: { lt: MAX_JOB_ATTEMPTS } },
+    where: { type: { not: COMMENT_REPLY_JOB }, status: "running", lockedAt: { lt: staleLockCutoff }, attempts: { lt: MAX_JOB_ATTEMPTS } },
     data: { status: "queued", lockedAt: null, lastError: "Job lock timed out and was re-queued." },
   });
 
   const abandonedJobs = await db.job.findMany({
-    where: { status: "running", lockedAt: { lt: staleLockCutoff }, attempts: { gte: MAX_JOB_ATTEMPTS } },
+    where: { type: { not: COMMENT_REPLY_JOB }, status: "running", lockedAt: { lt: staleLockCutoff }, attempts: { gte: MAX_JOB_ATTEMPTS } },
     take: limit,
   });
   for (const job of abandonedJobs) {
@@ -355,7 +356,7 @@ export async function processDueJobs(limit = 10, options: { syncComments?: boole
   }
 
   const jobs = await db.job.findMany({
-    where: { status: "queued", runAt: { lte: new Date() } },
+    where: { type: { not: COMMENT_REPLY_JOB }, status: "queued", runAt: { lte: new Date() } },
     orderBy: { runAt: "asc" },
     take: limit,
   });

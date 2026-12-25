@@ -33,7 +33,7 @@ test.describe("inbox authenticated smoke", () => {
     const trigger = page.locator('[data-testid="account-dropdown-trigger"]:visible').first();
     await expect(trigger).toBeVisible();
     await trigger.click();
-    const option = page.locator('[data-testid="account-channel-option"]:visible').filter({ hasText: channelName });
+    const option = page.locator('[data-testid="account-channel-option-admin"]:visible').filter({ hasText: channelName });
     const targetOption = excludeText ? option.filter({ hasNotText: excludeText }).first() : option.first();
     await expect(targetOption).toBeVisible();
     await targetOption.click();

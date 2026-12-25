@@ -1,5 +1,6 @@
 import type { Automation, AutomationStep, Prisma } from "@prisma/client";
 import { generateFaqReply } from "@/lib/ai/faq";
+import { humanDelayMs } from "@/lib/automation/human-pacing";
 import { MATCH_ALL_KEYWORD } from "@/lib/automation/keywords";
 import { recordMessageEvent } from "@/lib/billing/usage-service";
 import { getDb } from "@/lib/db";
@@ -7,7 +8,7 @@ import { enqueueJob } from "@/lib/queue";
 import { sendOutboundMessage } from "@/lib/messages";
 import { getDefaultWorkspaceId } from "@/lib/workspaces";
 
-type AutomationWithSteps = Automation & { steps: AutomationStep[] };
+export type AutomationWithSteps = Automation & { steps: AutomationStep[] };
 type StepResult =
   | { status: "completed" }
   | { status: "paused" }
@@ -32,15 +33,16 @@ const MAX_INLINE_WAIT_SECONDS = 5;
 /** Returns true when the rest of the run was queued for later, false when it can go on now. */
 async function waitOrQueue(input: { runId: string; workspaceId: string; inboundText: string; seconds: number }) {
   if (!(input.seconds > 0)) return false;
+  const delayMs = humanDelayMs(input.seconds);
   if (input.seconds <= MAX_INLINE_WAIT_SECONDS) {
-    await new Promise((resolve) => setTimeout(resolve, input.seconds * 1000));
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
     return false;
   }
   await enqueueJob({
     workspaceId: input.workspaceId,
     type: "automation_continue",
     status: "queued",
-    runAt: new Date(Date.now() + input.seconds * 1000),
+    runAt: new Date(Date.now() + delayMs),
     payloadJson: { runId: input.runId, inboundText: input.inboundText },
   });
   return true;
@@ -55,6 +57,9 @@ function triggerDelaySeconds(automation: AutomationWithSteps) {
   if (automation.steps.some((step) => step.type === "wait" && asRecord(step.configJson).title === DELAY_STEP_TITLE)) return 0;
   return Number(config.delaySeconds) || 0;
 }
+
+/** Comments spend the trigger delay in the comment queue instead, where it also separates them. */
+export const commentReplyDelaySeconds = triggerDelaySeconds;
 
 async function appendRunLog(runId: string, log: Prisma.JsonObject) {
   const db = getDb();
@@ -232,6 +237,7 @@ export async function executeAutomation(input: {
   contactId: string;
   conversationId: string;
   inboundText: string;
+  skipTriggerDelay?: boolean;
 }) {
   const db = getDb();
   const run = await db.automationRun.create({
@@ -245,7 +251,7 @@ export async function executeAutomation(input: {
     },
   });
 
-  const seconds = triggerDelaySeconds(input.automation);
+  const seconds = input.skipTriggerDelay ? 0 : triggerDelaySeconds(input.automation);
   if (seconds > 0) {
     const workspaceId = input.automation.workspaceId || (await getDefaultWorkspaceId());
     if (await waitOrQueue({ runId: run.id, workspaceId, inboundText: input.inboundText, seconds })) {

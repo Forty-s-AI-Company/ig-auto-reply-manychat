@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { recordAuditEvent } from "@/lib/audit";
 import {
@@ -11,12 +11,16 @@ import {
 } from "@/lib/channels/meta";
 import { getDb } from "@/lib/db";
 import { getInstagramContactProfile } from "@/lib/instagram/contact-profile";
+import { drainCommentReplies } from "@/lib/instagram/comment-queue";
 import { processInstagramCommentEvent } from "@/lib/instagram/comments-sync";
 import { getOrCreateChannel, handleInboundMessage } from "@/lib/messages";
 import { buildWebhookChannelConfig } from "@/lib/meta-webhook-config";
 import { assertRateLimit, getClientIp } from "@/lib/security";
 
 export const runtime = "nodejs";
+// Meta gets its answer at once; queued comment replies are sent afterwards.
+export const maxDuration = 300;
+const COMMENT_REPLY_BUDGET_MS = 55_000;
 
 export async function GET(request: Request) {
   const challenge = verifyMetaWebhook(new URL(request.url).searchParams);
@@ -148,6 +152,7 @@ export async function POST(request: Request) {
     processedConversationIds.push(result.conversationId);
     processedCommentIds.push(result.commentId);
   }
+  if (processedCommentIds.length) after(() => drainCommentReplies({ budgetMs: COMMENT_REPLY_BUDGET_MS }));
 
   return NextResponse.json({
     ok: true,

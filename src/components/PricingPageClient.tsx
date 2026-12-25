@@ -141,14 +141,7 @@ export function PricingPageClient() {
           className="mt-8 rounded-lg border border-cyan-200 bg-cyan-50 p-5 text-sm leading-7 text-cyan-950"
           data-testid="pricing-referral-credit-rules"
         >
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <p className="font-semibold text-cyan-950">加量包</p>
-              <p className="mt-1">
-                訊息事件、活躍聯絡人、團隊席次與資料保存天數的規格已公開，但目前仍是價格參考，線上購買尚未開放。
-              </p>
-              <p className="mt-2 text-cyan-900">目前只開放方案訂閱 checkout；加量包會等 entitlement 疊加與退款規則完成後再開啟。</p>
-            </div>
+          <div>
             <div>
               <p className="font-semibold text-cyan-950">推薦折抵</p>
               <p className="mt-1">可用推薦折抵金折抵方案費，單筆帳單最低可折到 0 元；不可提現、不可轉讓。</p>

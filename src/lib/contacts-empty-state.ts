@@ -3,6 +3,8 @@ type ContactsEmptyStateInput = {
   isChannelScoped?: boolean;
   workspaceContactCount?: number;
   hasConnectedInstagram?: boolean;
+  /** Admin view only: also offer actions that are not released yet. */
+  showUnreleased?: boolean;
 };
 
 export type ContactsEmptyStateAction = {
@@ -60,7 +62,7 @@ export function getContactsEmptyState(input: ContactsEmptyStateInput): ContactsE
     heading: "目前還沒有聯絡人。",
     description: input.hasConnectedInstagram
       ? "Instagram 已連接。有人傳私訊或留言後，聯絡人會自動出現在這裡。"
-      : "聯絡人會在 Instagram 對話、留言同步或手動匯入流程完成後出現在這裡。現在可以先連接 Instagram 帳號，或到收件匣確認是否已有可同步的對話。",
+      : "聯絡人會在 Instagram 對話或留言同步完成後出現在這裡。現在可以先連接 Instagram 帳號，或到收件匣確認是否已有可同步的對話。",
     actions: [
       ...(input.hasConnectedInstagram
         ? []
@@ -76,11 +78,15 @@ export function getContactsEmptyState(input: ContactsEmptyStateInput): ContactsE
         href: "/inbox",
         testId: "contacts-empty-open-inbox",
       },
-      {
-        label: "匯入 CSV",
-        disabledReason: "CSV 匯入目前先停用，需完成欄位對應、去重、資料遮罩與匯入稽核後再開放。",
-        testId: "contacts-empty-import-disabled",
-      },
+      ...(input.showUnreleased
+        ? [
+            {
+              label: "匯入 CSV",
+              disabledReason: "CSV 匯入功能即將推出，需完成欄位對應、去重、資料遮罩與匯入稽核後再開放。",
+              testId: "contacts-empty-import-disabled",
+            },
+          ]
+        : []),
     ] satisfies ContactsEmptyStateAction[],
   };
 }

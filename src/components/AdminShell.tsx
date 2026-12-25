@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Clock, Gift, Home, Inbox, Settings, Sparkles, Users } from "lucide-react";
 import { cookies } from "next/headers";
 import { AdminMobileNav } from "@/components/AdminMobileNav";
+import { AdminViewProvider } from "@/components/AdminViewContext";
 import { AdminSectionTabs } from "@/components/AdminSectionTabs";
 import { AdminSidebarLink } from "@/components/AdminSidebarLink";
 import { InboxPilotAccountDropdown } from "@/components/InboxPilotAccountDropdown";
@@ -9,6 +10,7 @@ import { InboxPilotLogo } from "@/components/InboxPilotLogo";
 import { InboxPilotProfileMenu } from "@/components/InboxPilotProfileMenu";
 import { ALL_IG_ACCOUNTS, IG_ACCOUNT_SCOPE_COOKIE } from "@/lib/account-scope";
 import { buildAccountDropdownChannels } from "@/lib/account-channel-list";
+import { isAdminView } from "@/lib/admin-view";
 import { getCurrentUser } from "@/lib/auth";
 import { getWorkspaceEntitlement } from "@/lib/billing/entitlements";
 import { getDb } from "@/lib/db";
@@ -46,6 +48,7 @@ export async function AdminShell({
   const workspace = await getCurrentWorkspace();
   const user = await getCurrentUser();
   const isAdmin = isPlatformAdmin(user);
+  const adminView = await isAdminView();
   const releaseChannel = await getCurrentReleaseChannel();
   const visibleBaseNavItems =
     releaseChannel === "simple" ? basePrimaryNavItems.filter((item) => simplePrimaryNavHrefs.has(item.href)) : basePrimaryNavItems;
@@ -81,6 +84,7 @@ export async function AdminShell({
     : null;
 
   return (
+    <AdminViewProvider value={adminView}>
     <div className="manychat-shell min-h-screen bg-[var(--ip-bg)] text-[var(--ip-text)]">
       <aside className="ip-sidebar-visual fixed inset-y-0 left-0 z-40 hidden text-white lg:block">
         <div className="ip-sidebar-content flex h-full flex-col">
@@ -96,6 +100,7 @@ export async function AdminShell({
               selectedWorkspaceId={workspace.id}
               channels={serializedAccountChannels}
               selectedChannelId={selectedChannelId}
+              isAdmin={isAdmin}
             />
           </div>
 
@@ -157,5 +162,6 @@ export async function AdminShell({
         </main>
       </div>
     </div>
+    </AdminViewProvider>
   );
 }

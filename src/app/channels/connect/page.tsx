@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Bot, ChevronLeft, FlaskConical, Link2 } from "lucide-react";
 import { AdminShell } from "@/components/AdminShell";
+import { isAdminView } from "@/lib/admin-view";
 import { requireUser } from "@/lib/auth";
 import { getChannelConnectOptionState } from "@/lib/channels/channel-connect-visibility";
 import type { ChannelConnectOptionId } from "@/lib/channels/channel-connect-visibility";
@@ -54,6 +55,7 @@ const channels: Array<{
 
 export default async function ChannelConnectionPage() {
   await requireUser();
+  const adminView = await isAdminView();
   const simpleRelease = await isSimpleRelease();
   const deploymentEnv = getInboxPilotDeploymentEnv();
   const visibleChannels = channels
@@ -66,7 +68,7 @@ export default async function ChannelConnectionPage() {
     }))
     .filter((channel) => channel.uiState.visible);
   const connectableChannels = visibleChannels.filter((channel) => channel.uiState.enabled);
-  const disabledChannels = visibleChannels.filter((channel) => !channel.uiState.enabled);
+  const disabledChannels = adminView ? visibleChannels.filter((channel) => !channel.uiState.enabled) : [];
 
   return (
     <AdminShell title="連接平台帳號">
@@ -121,22 +123,23 @@ export default async function ChannelConnectionPage() {
                         <ConnectionStateBadge tone="warning">{channel.uiState.statusLabel || "暫停中"}</ConnectionStateBadge>
                       </div>
                       <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{channel.description}</p>
-                      {channel.uiState.disabledReason ? (
-                        <p id={disabledReasonId} className="mt-2 text-xs leading-6 text-amber-800">
-                          {channel.uiState.disabledReason}
-                        </p>
-                      ) : null}
+                      <span className="ip-soon mt-4" tabIndex={0}>
                       <button
                         type="button"
                         disabled
                         aria-disabled="true"
                         aria-describedby={channel.uiState.disabledReason ? disabledReasonId : undefined}
-                        title={channel.uiState.disabledReason || "此平台目前受控開通，暫時不會打開授權流程。"}
                         data-testid={`channels-connect-${channel.id}-disabled`}
-                        className="ip-btn ip-btn-secondary mt-4"
+                        className="ip-btn ip-btn-secondary"
                       >
                         {channel.id === "mock" ? "僅限本機 / QA 使用" : channel.uiState.statusLabel || "受控開通"}
                       </button>
+                      {channel.uiState.disabledReason ? (
+                        <span id={disabledReasonId} role="tooltip" className="ip-soon-tip ip-soon-tip-left">
+                          {channel.uiState.disabledReason}
+                        </span>
+                      ) : null}
+                      </span>
                     </div>
                   </div>
                 );

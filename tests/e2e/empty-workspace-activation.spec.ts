@@ -65,7 +65,7 @@ test.describe("empty workspace activation path", () => {
     await expect(page.getByRole("heading", { name: "連接平台帳號" })).toBeVisible();
     await expect(page.locator("body")).toContainText("目前可連線");
     await expect(page.locator("body")).toContainText("Instagram");
-    await expect(page.locator("body")).toContainText("規劃中與受控開通");
+    await expect(page.locator("body")).not.toContainText("規劃中與受控開通");
     await expectNoHorizontalOverflow(page);
 
     await page.goto("/inbox", { waitUntil: "domcontentloaded" });
@@ -87,7 +87,7 @@ test.describe("empty workspace activation path", () => {
     await expect(page.locator("body")).toContainText("現在可以先連接 Instagram 帳號");
     await expect(page.getByTestId("contacts-empty-connect-instagram")).toHaveAttribute("href", "/channels/connect");
     await expect(page.locator("body")).toContainText("前往標籤管理");
-    await expect(page.locator("body")).toContainText("CSV 匯入功能即將推出");
+    await expect(page.locator("body")).not.toContainText("CSV 匯入");
     await expectNoHorizontalOverflow(page);
 
     await page.getByTestId("contacts-empty-connect-instagram").click();

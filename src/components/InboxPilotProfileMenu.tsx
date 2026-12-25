@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BarChart3, Bot, ChevronDown, CircleHelp, CreditCard, KeyRound, Loader2, LogOut, Settings, Shield, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useAdminView } from "@/components/AdminViewContext";
 import { isFullOnlyAppPath, type ReleaseChannel } from "@/lib/release-mode";
 
 type InboxPilotProfileMenuProps = {
@@ -18,6 +19,7 @@ type InboxPilotProfileMenuProps = {
 export function InboxPilotProfileMenu({ name, email, avatarUrl, planName = "Trial", planKey = "trial", isAdmin = false, releaseChannel = "full" }: InboxPilotProfileMenuProps) {
   // The simple release sends these pages back to the dashboard, so do not offer them there.
   const canOpen = (href: string) => releaseChannel === "full" || !isFullOnlyAppPath(href);
+  const adminView = useAdminView();
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState("zh-TW");
   const [logoutError, setLogoutError] = useState("");
@@ -123,12 +125,13 @@ export function InboxPilotProfileMenu({ name, email, avatarUrl, planName = "Tria
                 onChange={(event) => setLanguage(event.target.value)}
                 className="h-9 flex-1 rounded-md border border-[var(--ip-border)] bg-white px-3 text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 aria-label="選擇介面語言"
-                aria-describedby="profile-language-help"
               >
                 <option value="zh-TW">繁體中文</option>
-                <option value="en" disabled>
-                  English（即將推出）
-                </option>
+                {adminView ? (
+                  <option value="en" disabled>
+                    English（即將推出）
+                  </option>
+                ) : null}
               </select>
             </label>
           </div>

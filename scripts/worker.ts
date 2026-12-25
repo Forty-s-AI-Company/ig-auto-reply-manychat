@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { drainCommentReplies } from "@/lib/instagram/comment-queue";
 import { processDueJobs, processJob } from "@/lib/jobs";
 import { createExternalWorker, isExternalQueueEnabled } from "@/lib/queue";
 
@@ -13,6 +14,19 @@ async function tick() {
     }
   } catch (error) {
     console.error("[worker] tick failed", error);
+  }
+}
+
+let drainingComments = false;
+async function drainComments() {
+  if (drainingComments) return;
+  drainingComments = true;
+  try {
+    await drainCommentReplies({ budgetMs: 60_000 });
+  } catch (error) {
+    console.error("[worker] comment replies failed", error);
+  } finally {
+    drainingComments = false;
   }
 }
 
@@ -33,5 +47,5 @@ if (isExternalQueueEnabled()) {
   console.log(`[worker] started DB polling worker, interval=${intervalMs}ms`);
 }
 
-void tick();
-setInterval(() => void tick(), intervalMs);
+void tick().then(drainComments);
+setInterval(() => void tick().then(drainComments), intervalMs);

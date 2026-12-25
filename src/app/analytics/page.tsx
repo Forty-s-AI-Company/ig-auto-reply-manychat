@@ -3,6 +3,7 @@ import { BarChart3, Inbox, Megaphone, MessageCircle, TrendingUp, Users, AlertTri
 import { AdminShell } from "@/components/AdminShell";
 import { AnalyticsMessageTrendChart } from "@/components/AnalyticsMessageTrendChart";
 import { getSelectedInstagramChannelId } from "@/lib/account-scope";
+import { isAdminView } from "@/lib/admin-view";
 import { requireUser } from "@/lib/auth";
 import { getAnalyticsSummary } from "@/lib/dashboard-summary";
 import { buildAnalyticsState, type AnalyticsSummarySnapshot } from "@/lib/analytics-state";
@@ -12,6 +13,7 @@ import { Badge, PageIntro, StatCard } from "@/components/ui/admin";
 
 export default async function AnalyticsPage() {
   await requireUser();
+  const adminView = await isAdminView();
   const workspaceId = await getCurrentWorkspaceId();
   const selectedChannelId = await getSelectedInstagramChannelId();
   const simpleRelease = await isSimpleRelease();
@@ -56,20 +58,24 @@ export default async function AnalyticsPage() {
             </>
           }
           actions={
-            simpleRelease ? (
+            simpleRelease ? (adminView ? (
+              <span className="ip-soon" tabIndex={0}>
               <button
                 type="button"
                 disabled
                 aria-disabled="true"
                 aria-describedby="analytics-broadcast-gate-reason"
-                title={broadcastGateReason}
                 data-testid="analytics-broadcast-gated"
                 className="ip-btn ip-btn-secondary"
               >
                 <Megaphone className="h-4 w-4" aria-hidden="true" />
                 廣播活動受控開通
               </button>
-            ) : (
+              <span id="analytics-broadcast-gate-reason" role="tooltip" className="ip-soon-tip">
+                {broadcastGateReason}
+              </span>
+              </span>
+            ) : null) : (
             <Link
               href="/broadcasts"
               data-testid="analytics-broadcast-open"
@@ -79,13 +85,6 @@ export default async function AnalyticsPage() {
               管理廣播活動
             </Link>
             )
-          }
-          note={
-            simpleRelease ? (
-              <p id="analytics-broadcast-gate-reason" className="max-w-sm text-xs leading-5 text-[var(--text-secondary)] sm:text-right">
-                {broadcastGateReason}
-              </p>
-            ) : null
           }
         />
 
