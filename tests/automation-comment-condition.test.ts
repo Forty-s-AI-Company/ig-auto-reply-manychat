@@ -22,7 +22,7 @@ describe("comment automation conditions", () => {
     await cleanDb();
   });
 
-  it("matches commentText against comma separated keywords", async () => {
+  it.each(["commentText", "inboundText", "storyReply", "liveComment"])("matches %s against comma separated keywords", async (source) => {
     const workspace = await ensureDefaultWorkspace();
     const channel = await db.channel.create({
       data: { workspaceId: workspace.id, type: "mock", name: "Local Mock", enabled: true, configJson: {} },
@@ -50,7 +50,7 @@ describe("comment automation conditions", () => {
             {
               order: 1,
               type: "condition",
-              configJson: { source: "commentText", operator: "contains", value: "canva, 學習, tips" },
+              configJson: { source, operator: "contains", value: "canva, 學習, tips" },
             },
             { order: 2, type: "send_message", configJson: { text: "命中留言關鍵字" } },
           ],

@@ -527,7 +527,7 @@ const automationTemplates: AutomationTemplate[] = [
     dmText: "先追蹤我們，再回覆「已追蹤」，我就把免費資源送給你：{{freebie_link}}",
     tagName: "freebie-follower",
     fieldValue: "追蹤換贈品",
-    steps: ["send_message", "condition", "wait", "send_message", "add_tag"],
+    steps: ["condition", "send_message", "add_tag"],
   },
   {
     id: "grow-email-list",
@@ -881,7 +881,8 @@ function createStep(type: StepType, order: number): AutomationStep {
 }
 
 function buildTemplateSteps(template: AutomationTemplate): AutomationStep[] {
-  const types = template.steps || ["condition", "send_message", "wait", "send_message", "add_tag", "set_field"];
+  // One message only: until the person answers, Meta rejects a second one after a comment.
+  const types = template.steps || ["condition", "send_message", "add_tag", "set_field"];
   return types.map((type, index) => {
     const order = index + 1;
     if (type === "condition") {
@@ -924,6 +925,22 @@ function buildTemplateSteps(template: AutomationTemplate): AutomationStep[] {
       };
     }
     return createStep(type, order);
+  });
+}
+
+/** Keep conditions that repeat the trigger keywords in step, or the flow stops right after triggering. */
+export function syncKeywordConditions(nodes: Node<FlowNodeData>[], previousKeywords: string, keywords: string) {
+  const normalize = (value: unknown) =>
+    String(value || "")
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean)
+      .join(",");
+  return nodes.map((node) => {
+    const step = node.data.step;
+    if (step?.type !== "condition" || normalize(step.configJson.value) !== normalize(previousKeywords)) return node;
+    const nextStep = { ...step, configJson: { ...step.configJson, value: keywords } };
+    return { ...node, data: { ...node.data, step: nextStep, summary: stepSummary(nextStep) } };
   });
 }
 
@@ -2544,7 +2561,12 @@ function FlowBuilderInner({
               mediaLoading={mediaLoading}
               mediaError={mediaError}
               mediaErrorActionHref={mediaErrorActionHref}
-              onDraftChange={setDraft}
+              onDraftChange={(nextDraft) => {
+                if (nextDraft.keywords !== draft.keywords) {
+                  setNodes((current) => syncKeywordConditions(current, draft.keywords, nextDraft.keywords));
+                }
+                setDraft(nextDraft);
+              }}
               onRefreshMedia={refreshMedia}
               onChange={updateNode}
             />

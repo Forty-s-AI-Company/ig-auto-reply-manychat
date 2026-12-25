@@ -23,11 +23,10 @@ async function cleanDb() {
   await db.channel.deleteMany();
 }
 
-async function createChannel(config: Record<string, unknown> = {}) {
-  const workspace = await ensureDefaultWorkspace();
+async function createChannel(config: Record<string, unknown> = {}, workspaceId?: string) {
   return db.channel.create({
     data: {
-      workspaceId: workspace.id,
+      workspaceId: workspaceId || (await ensureDefaultWorkspace()).id,
       type: "instagram",
       name: "Instagram @shop",
       enabled: true,
@@ -186,5 +185,39 @@ describe("Instagram contact names", () => {
     await directMessage("dm-2", "customer-1");
     expect(await db.contact.findFirstOrThrow()).toMatchObject({ displayName: "ming" });
     expect(await db.message.count()).toBe(2);
+  });
+});
+
+describe("Instagram account connected in several workspaces", () => {
+  async function connectElsewhere(config: Record<string, unknown>, enabled = true) {
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const workspace = await db.workspace.create({ data: { name: "Other", slug: `other-connection-${suffix}` } });
+    const channel = await createChannel(config, workspace.id);
+    return db.channel.update({ where: { id: channel.id }, data: { enabled } });
+  }
+
+  it("files DMs and comments under the latest connection only", async () => {
+    const stale = await connectElsewhere({ connectedAt: "2026-06-01T00:00:00.000Z", pageAccessToken: "expired-token" });
+    const current = await createChannel({ connectedAt: "2026-12-25T03:15:00.000Z" });
+    const staleAgain = await connectElsewhere({ connectedAt: "2026-07-01T00:00:00.000Z", pageAccessToken: "expired-token" });
+    await createMatchAllAutomation(current.workspaceId!);
+
+    await directMessage("dm-1", "customer-1");
+    await comment("comment-1", { id: "customer-2", username: "customer" });
+
+    const conversations = await db.conversation.findMany({ select: { channelId: true } });
+    expect(conversations).toEqual([{ channelId: current.id }, { channelId: current.id }]);
+    expect(await db.message.count({ where: { channelId: { in: [stale.id, staleAgain.id] } } })).toBe(0);
+    expect(graphCalls("/replies")).toHaveLength(1);
+  });
+
+  it("prefers an enabled connection over a newer one that was turned off", async () => {
+    const off = await connectElsewhere({ connectedAt: "2026-12-25T03:15:00.000Z" }, false);
+    const enabled = await createChannel({ connectedAt: "2026-06-01T00:00:00.000Z" });
+
+    await directMessage("dm-1", "customer-1");
+
+    expect(await db.conversation.findFirstOrThrow()).toMatchObject({ channelId: enabled.id });
+    expect(await db.channel.findUniqueOrThrow({ where: { id: off.id } })).toMatchObject({ enabled: false });
   });
 });
