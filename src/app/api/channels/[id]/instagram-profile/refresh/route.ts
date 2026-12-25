@@ -7,6 +7,7 @@ import {
 } from "@/lib/channels/meta";
 import { getSafeInstagramProfileRefreshError } from "@/lib/channels/instagram-profile-errors";
 import { getDb } from "@/lib/db";
+import { subscribeInstagramLoginWebhooks } from "@/lib/instagram/webhook-subscription";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
 
 type Params = { params: Promise<{ id: string }> };
@@ -149,7 +150,18 @@ export async function POST(_request: Request, { params }: Params) {
       select: { id: true, name: true },
     });
 
-    return NextResponse.json({ ok: true, channel: updated });
+    // Also repairs accounts connected before the login flow subscribed them.
+    const webhooksSubscribed =
+      config.loginProvider === "instagram"
+        ? await subscribeInstagramLoginWebhooks({
+            workspaceId,
+            channelId: channel.id,
+            instagramUserId: instagramId,
+            accessToken,
+          })
+        : undefined;
+
+    return NextResponse.json({ ok: true, channel: updated, webhooksSubscribed });
   } catch (error) {
     return NextResponse.json(
       {

@@ -43,6 +43,13 @@ describe("contacts empty state", () => {
     ]);
   });
 
+  it("does not ask to connect Instagram again once it is connected", () => {
+    const state = getContactsEmptyState({ activeFilterLabels: [], hasConnectedInstagram: true });
+
+    expect(state.description).toContain("Instagram 已連接");
+    expect(state.actions.map((action) => action.testId)).toEqual(["contacts-empty-open-inbox", "contacts-empty-import-disabled"]);
+  });
+
   it("explains when the current IG account is empty even though the workspace already has contacts", () => {
     const state = getContactsEmptyState({
       activeFilterLabels: [],

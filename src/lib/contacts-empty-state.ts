@@ -2,6 +2,7 @@ type ContactsEmptyStateInput = {
   activeFilterLabels: string[];
   isChannelScoped?: boolean;
   workspaceContactCount?: number;
+  hasConnectedInstagram?: boolean;
 };
 
 export type ContactsEmptyStateAction = {
@@ -57,14 +58,19 @@ export function getContactsEmptyState(input: ContactsEmptyStateInput): ContactsE
 
   return {
     heading: "目前還沒有聯絡人。",
-    description:
-      "聯絡人會在 Instagram 對話、留言同步或手動匯入流程完成後出現在這裡。現在可以先連接 Instagram 帳號，或到收件匣確認是否已有可同步的對話。",
+    description: input.hasConnectedInstagram
+      ? "Instagram 已連接。有人傳私訊或留言後，聯絡人會自動出現在這裡。"
+      : "聯絡人會在 Instagram 對話、留言同步或手動匯入流程完成後出現在這裡。現在可以先連接 Instagram 帳號，或到收件匣確認是否已有可同步的對話。",
     actions: [
-      {
-        label: "連接 Instagram 帳號",
-        href: "/channels/connect",
-        testId: "contacts-empty-connect-instagram",
-      },
+      ...(input.hasConnectedInstagram
+        ? []
+        : [
+            {
+              label: "連接 Instagram 帳號",
+              href: "/channels/connect",
+              testId: "contacts-empty-connect-instagram",
+            },
+          ]),
       {
         label: "前往收件匣",
         href: "/inbox",

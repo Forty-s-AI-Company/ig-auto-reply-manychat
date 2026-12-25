@@ -30,8 +30,13 @@ export function RefreshInstagramProfileButton({ channelId, hasStoredToken = true
       if (!response.ok) {
         throw new Error(typeof data.error === "string" ? data.error : "重新讀取帳號名稱失敗。");
       }
-      setMessageTone("success");
-      setMessage("已更新帳號名稱與頭像。");
+      if (data.webhooksSubscribed === false) {
+        setMessageTone("error");
+        setMessage("帳號資料已更新，但無法向 Meta 訂閱私訊與留言通知，收件匣可能收不到新訊息。請重新登入 Instagram 後再試。");
+      } else {
+        setMessageTone("success");
+        setMessage(data.webhooksSubscribed ? "已更新帳號資料，並已訂閱私訊與留言通知。" : "已更新帳號名稱與頭像。");
+      }
       router.refresh();
     } catch (error) {
       setMessageTone("error");

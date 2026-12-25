@@ -12,6 +12,7 @@ import {
 } from "@/lib/channels/meta";
 import { assertWorkspaceLimit } from "@/lib/billing/entitlements";
 import { getDb } from "@/lib/db";
+import { subscribeInstagramLoginWebhooks } from "@/lib/instagram/webhook-subscription";
 import { clearPopupState, readPopupState } from "@/lib/oauth/state";
 import { getPopupBridgeUrl } from "@/lib/oauth/utils";
 import { getClientIp } from "@/lib/security";
@@ -619,6 +620,8 @@ async function upsertInstagramLoginChannel(profile: InstagramProfile, accessToke
       configJson: { mode: "disabled_after_instagram_connection" } as Prisma.InputJsonValue,
     },
   });
+
+  await subscribeInstagramLoginWebhooks({ workspaceId, channelId: channel.id, instagramUserId: instagramId, accessToken });
 
   return channel;
 }
