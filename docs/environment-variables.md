@@ -11,6 +11,7 @@
 | `AUTH_SECRET`    | session JWT 簽章 secret。production 至少 32 字元。         | `openssl rand -base64 32` |
 | `APP_URL`        | 正式 app URL，用於 OAuth、PayUNI、Email 連結。             | `https://example.com`     |
 | `ADMIN_EMAIL`    | seed/admin helper 的管理員 email。                         | `admin@example.com`       |
+| `PLATFORM_ADMIN_EMAILS` | 可進入 `/admin` 帳單與付款後台的 email，逗號分隔。未設定時使用 `ADMIN_EMAIL`；兩者都沒設定則無人可進入。 | `owner@example.com` |
 | `ADMIN_PASSWORD` | seed/admin helper 的管理員密碼。                           | `change-me`               |
 | `ADMIN_NAME`     | seed/admin helper 的管理員名稱。                           | `Admin`                   |
 

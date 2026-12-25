@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiUser } from "@/lib/auth";
+import { isPlatformAdmin } from "@/lib/platform-admin";
 import { assertRateLimit, assertSameOriginRequest } from "@/lib/security";
 
 export async function requireAdminApiUser(request?: Request) {
@@ -10,7 +11,7 @@ export async function requireAdminApiUser(request?: Request) {
 
   const auth = await requireApiUser();
   if (auth.response) return auth;
-  if (auth.user.role !== "admin") {
+  if (!isPlatformAdmin(auth.user)) {
     return {
       user: null,
       response: NextResponse.json({ error: "Admin only." }, { status: 403 }),

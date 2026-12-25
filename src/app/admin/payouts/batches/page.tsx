@@ -4,6 +4,7 @@ import { AdminPayoutBatchExportButton } from "@/components/AdminPayoutBatchExpor
 import { requireUser } from "@/lib/auth";
 import { formatTwd } from "@/lib/billing";
 import { getDb } from "@/lib/db";
+import { isPlatformAdmin } from "@/lib/platform-admin";
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("zh-TW", {
@@ -32,7 +33,7 @@ function statusClass(status: string) {
 
 export default async function AdminPayoutBatchesPage() {
   const user = await requireUser();
-  if (user.role !== "admin") {
+  if (!isPlatformAdmin(user)) {
     return (
       <AdminShell title="管理後台">
         <p>僅管理員可查看。</p>

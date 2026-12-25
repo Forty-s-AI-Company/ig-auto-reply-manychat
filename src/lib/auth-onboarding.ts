@@ -30,7 +30,8 @@ export async function createUserWorkspaceSubscription(params: {
         avatarUrl: params.avatarUrl || null,
         passwordHash,
         emailVerifiedAt: params.emailVerifiedAt || null,
-        role: "admin",
+        // Customers administer their own workspace, not the platform.
+        role: "operator",
         workspaces: {
           create: {
             role: "admin",

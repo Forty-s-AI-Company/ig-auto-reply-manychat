@@ -78,7 +78,7 @@ export async function createWorkspaceForUser(user: WorkspaceUser, name: string) 
       users: {
         create: {
           userId: user.id,
-          role: user.role || "admin",
+          role: "admin",
         },
       },
     },
