@@ -11,6 +11,7 @@ import {
   type MetaChannelConfig,
 } from "@/lib/channels/meta";
 import { assertWorkspaceLimit } from "@/lib/billing/entitlements";
+import { exchangeForLongLivedInstagramToken } from "@/lib/channels/instagram-token";
 import { getDb } from "@/lib/db";
 import { subscribeInstagramLoginWebhooks } from "@/lib/instagram/webhook-subscription";
 import { clearPopupState, readPopupState } from "@/lib/oauth/state";
@@ -243,22 +244,8 @@ async function exchangeCodeForInstagramToken(request: Request, code: string) {
     throw new Error("Instagram OAuth did not return an access token.");
   }
 
-  let longToken: InstagramTokenResponse | null = null;
-  try {
-    longToken = await instagramFormPost<InstagramTokenResponse>("https://graph.instagram.com/access_token", {
-      grant_type: "ig_exchange_token",
-      client_secret: appSecret,
-      access_token: shortToken.access_token,
-    });
-  } catch {
-    longToken = null;
-  }
-
-  return {
-    accessToken: longToken?.access_token || shortToken.access_token,
-    userId: String(shortToken.user_id || ""),
-    expiresAt: new Date(Date.now() + (longToken?.expires_in || shortToken.expires_in || 60 * 24 * 60 * 60) * 1000),
-  };
+  const longToken = await exchangeForLongLivedInstagramToken(shortToken.access_token, appSecret);
+  return { ...longToken, userId: String(shortToken.user_id || "") };
 }
 
 async function getInstagramProfile(accessToken: string) {
