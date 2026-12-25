@@ -132,15 +132,15 @@ export function SignupForm({ referrerRequired = false }: { referrerRequired?: bo
   const googleSignupHref = `/api/auth/google/start${googleParams.length ? `?${googleParams.join("&")}` : ""}`;
 
   return (
-    <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-lg border border-[#d7dbe0] bg-white p-6 shadow-sm">
+    <form onSubmit={submit} className="ip-card w-full max-w-md space-y-4 p-6">
       <div>
-        <p className="text-sm font-medium text-[#667085]">IG 自動化控制台</p>
-        <h1 className="mt-1 text-2xl font-semibold text-[#111827]">建立平台登入帳號</h1>
+        <p className="text-sm font-medium text-[var(--text-secondary)]">IG 自動化控制台</p>
+        <h1 className="mt-1 text-2xl font-semibold text-[var(--text-primary)]">建立平台登入帳號</h1>
       </div>
       {selectedPlanLabel ? (
         <div
           data-testid="signup-selected-plan"
-          className="rounded-md border border-cyan-200 bg-cyan-50 px-3 py-2 text-sm leading-6 text-cyan-950"
+          className="rounded-md border border-[#b6eef2] bg-[var(--primary-soft)] px-3 py-2 text-sm leading-6 text-[var(--deep-teal)]"
         >
           目前從「{selectedPlanLabel}」方案入口進來。建立帳號後，可先到「方案與用量」確認付款、推薦折抵與升級安排。
         </div>
@@ -157,17 +157,17 @@ export function SignupForm({ referrerRequired = false }: { referrerRequired?: bo
           event.preventDefault();
           setReferrerError("請先填寫 Email 和推薦人並按「確認」，再使用 Google 建立帳號。");
         }}
-        className="flex w-full items-center justify-center gap-3 rounded-md border border-[#d7dbe0] bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-2"
+        className="ip-btn ip-btn-secondary w-full"
       >
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#4285f4] text-xs font-bold text-white">G</span>
         使用 Google 建立帳號
       </a>
-      <div className="flex items-center gap-3 text-xs text-[#667085]">
-        <span className="h-px flex-1 bg-[#e5e7eb]" />
+      <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
+        <span className="h-px flex-1 bg-[var(--ip-surface-hover)]" />
         或使用 Email 建立
-        <span className="h-px flex-1 bg-[#e5e7eb]" />
+        <span className="h-px flex-1 bg-[var(--ip-surface-hover)]" />
       </div>
-      <label className="block text-sm font-medium text-[#475467]" htmlFor="signup-name">
+      <label className="block text-sm font-medium text-[var(--text-body)]" htmlFor="signup-name">
         你的名稱
         <input
           id="signup-name"
@@ -175,10 +175,10 @@ export function SignupForm({ referrerRequired = false }: { referrerRequired?: bo
           value={name}
           onChange={(event) => setName(event.target.value)}
           autoComplete="name"
-          className="mt-1 w-full rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-2"
+          className="mt-1 w-full rounded-md border border-[var(--ip-border)] bg-white px-3 py-2 text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
         />
       </label>
-      <label className="block text-sm font-medium text-[#475467]" htmlFor="signup-email">
+      <label className="block text-sm font-medium text-[var(--text-body)]" htmlFor="signup-email">
         Email
         <input
           id="signup-email"
@@ -188,10 +188,10 @@ export function SignupForm({ referrerRequired = false }: { referrerRequired?: bo
           onChange={(event) => setEmail(event.target.value)}
           autoComplete="email"
           spellCheck={false}
-          className="mt-1 w-full rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-2"
+          className="mt-1 w-full rounded-md border border-[var(--ip-border)] bg-white px-3 py-2 text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
         />
       </label>
-      <label className="block text-sm font-medium text-[#475467]" htmlFor="signup-password">
+      <label className="block text-sm font-medium text-[var(--text-body)]" htmlFor="signup-password">
         密碼
         <input
           id="signup-password"
@@ -200,12 +200,12 @@ export function SignupForm({ referrerRequired = false }: { referrerRequired?: bo
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           autoComplete="new-password"
-          className="mt-1 w-full rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-2"
+          className="mt-1 w-full rounded-md border border-[var(--ip-border)] bg-white px-3 py-2 text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
         />
       </label>
       {referrerRequired ? (
         <div className="text-sm">
-          <label className="block font-medium text-[#475467]" htmlFor="signup-referrer">
+          <label className="block font-medium text-[var(--text-body)]" htmlFor="signup-referrer">
             推薦人
           </label>
           <div className="mt-1 flex items-center gap-2">
@@ -226,8 +226,8 @@ export function SignupForm({ referrerRequired = false }: { referrerRequired?: bo
               aria-describedby={referrerError ? "signup-referrer-error" : undefined}
               className={
                 referrerBound
-                  ? "min-w-0 flex-1 cursor-default border-0 bg-transparent p-0 py-2 text-[#111827] outline-none"
-                  : "min-w-0 flex-1 rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-2"
+                  ? "min-w-0 flex-1 cursor-default border-0 bg-transparent p-0 py-2 text-[var(--text-primary)] outline-none"
+                  : "min-w-0 flex-1 rounded-md border border-[var(--ip-border)] bg-white px-3 py-2 text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
               }
             />
             {referrerBound ? (
@@ -240,7 +240,7 @@ export function SignupForm({ referrerRequired = false }: { referrerRequired?: bo
                 type="button"
                 onClick={() => void confirmReferrer()}
                 disabled={checkingReferrer}
-                className="shrink-0 rounded-md border border-[#006fe6] px-4 py-2 font-medium text-[#006fe6] hover:bg-[#eef6ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="ip-btn ip-btn-secondary shrink-0"
               >
                 {checkingReferrer ? "確認中…" : "確認"}
               </button>
@@ -254,7 +254,7 @@ export function SignupForm({ referrerRequired = false }: { referrerRequired?: bo
         </div>
       ) : null}
       {!referrerRequired || urlReferralCode ? (
-      <label className="block text-sm font-medium text-[#475467]" htmlFor="signup-referral-code">
+      <label className="block text-sm font-medium text-[var(--text-body)]" htmlFor="signup-referral-code">
         推薦碼（選填）
         <input
           id="signup-referral-code"
@@ -263,9 +263,9 @@ export function SignupForm({ referrerRequired = false }: { referrerRequired?: bo
           onChange={(event) => setReferralCodeInput(event.target.value)}
           autoComplete="off"
           spellCheck={false}
-          className="mt-1 w-full rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-2"
+          className="mt-1 w-full rounded-md border border-[var(--ip-border)] bg-white px-3 py-2 text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
         />
-        <span className="mt-1 block text-xs leading-5 text-[#667085]" data-testid="signup-referral-helper">
+        <span className="mt-1 block text-xs leading-5 text-[var(--text-secondary)]" data-testid="signup-referral-helper">
           {urlReferralCode
             ? "已從邀請連結帶入推薦碼。折抵會在有效付費並超過退款觀察期後才可用，不可提現。"
             : "有推薦碼可填在這裡；折抵只能用於方案費，不可提現。"}
@@ -277,24 +277,24 @@ export function SignupForm({ referrerRequired = false }: { referrerRequired?: bo
         disabled={Boolean(signupDisabledReason)}
         aria-describedby={signupDisabledReason ? "signup-submit-disabled-reason" : undefined}
         title={signupDisabledReason || undefined}
-        className="w-full rounded-md bg-[#006fe6] px-4 py-2 font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#e5e7eb] disabled:text-[#667085]"
+        className="ip-btn ip-btn-primary w-full"
       >
         {submitting ? "建立中…" : "建立帳號"}
       </button>
       {signupDisabledReason ? (
-        <p id="signup-submit-disabled-reason" className="text-xs leading-5 text-[#667085]">
+        <p id="signup-submit-disabled-reason" className="text-xs leading-5 text-[var(--text-secondary)]">
           {signupDisabledReason}
         </p>
       ) : null}
-      <p className="text-center text-sm text-[#667085]">
+      <p className="text-center text-sm text-[var(--text-secondary)]">
         已經有帳號？{" "}
-        <Link href="/login" className="rounded-sm font-medium text-[#006fe6] hover:text-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2">
+        <Link href="/login" className="rounded-sm font-medium text-[var(--teal-dark)] hover:text-[var(--deep-teal)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2">
           回到登入
         </Link>
       </p>
-      <p className="text-center text-xs text-[#667085]">
+      <p className="text-center text-xs text-[var(--text-secondary)]">
         想重新比較功能與用量？{" "}
-        <Link href="/pricing" data-testid="signup-back-to-pricing" className="rounded-sm font-medium text-[#006fe6] hover:text-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2">
+        <Link href="/pricing" data-testid="signup-back-to-pricing" className="rounded-sm font-medium text-[var(--teal-dark)] hover:text-[var(--deep-teal)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2">
           回看方案與價格
         </Link>
       </p>

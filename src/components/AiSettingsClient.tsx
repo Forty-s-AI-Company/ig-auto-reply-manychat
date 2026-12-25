@@ -2,7 +2,6 @@
 
 import {
   ArrowRight,
-  Bot,
   Cable,
   CheckCircle2,
   KeyRound,
@@ -15,6 +14,7 @@ import {
 import { useMemo, useState } from "react";
 import { DismissibleNoticeToast } from "@/components/DismissibleNoticeToast";
 import { ManualActionNotice } from "@/components/ManualActionNotice";
+import { PageIntro } from "@/components/ui/admin";
 
 type ProviderId = "chatgpt" | "gemini" | "deepseek" | "xai" | "codex_cli" | "antigravity_cli";
 type ReasoningEffort = "minimal" | "low" | "medium" | "high" | "xhigh";
@@ -117,8 +117,8 @@ function providerLabel(provider: ProviderOption) {
   return provider.label;
 }
 
-const lightFieldClass = "w-full rounded-md border border-[#cfd4dc] bg-white px-3 py-2 text-[#111827] shadow-sm outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe] disabled:bg-[#eef0f2] disabled:text-[#667085]";
-const secondaryButtonClass = "rounded-md border border-[#cfd4dc] bg-white px-3 py-2 text-sm font-medium text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:border-[#d7dbe0] disabled:bg-[#f3f4f6] disabled:text-[#667085]";
+const lightFieldClass = "w-full rounded-md border border-[var(--ip-border)] bg-white px-3 py-2 text-[var(--text-primary)] shadow-sm outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)] disabled:bg-[var(--ip-surface-hover)] disabled:text-[var(--text-secondary)]";
+const secondaryButtonClass = "ip-btn ip-btn-secondary";
 
 function statusLabel(status?: string) {
   return statusLabels[status || ""] || status || "尚未測試";
@@ -335,25 +335,18 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
   }
 
   return (
-    <div className="space-y-6 text-[#111827]">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="flex items-center gap-2 text-2xl font-semibold">
-            <Bot className="h-6 w-6 text-[#00b8d9]" />
-            AI 模型設定
-          </h2>
-          <p className="mt-1 text-sm text-[#667085]">
-            設定 AI 供應商、模型、API Key、智慧程度與思考程度。每個帳號的 API Key 會加密存放在資料庫，不會從伺服器 .env 帶入。
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+    <div className="space-y-5 text-[var(--text-primary)]">
+      <PageIntro
+        description="AI 模型設定：選擇供應商、模型、API Key、智慧程度與思考程度。每個帳號的 API Key 會加密存放在資料庫，不會從伺服器 .env 帶入。"
+        actions={
+          <>
           <button
             type="button"
             disabled={testing || loadingModels || !canTestModel}
             onClick={testModel}
             title={testModelDisabledReason || "測試目前模型"}
             aria-describedby={testModelDisabledReason ? "ai-test-model-disabled-reason" : undefined}
-            className="flex items-center gap-2 rounded-md border border-[#00b8d9] bg-white px-4 py-2 text-sm font-medium text-[#006d85] hover:bg-[#ecfeff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:border-[#d7dbe0] disabled:bg-[#f3f4f6] disabled:text-[#667085]"
+            className="ip-btn ip-btn-secondary"
           >
             <TestTube2 className="h-4 w-4" aria-hidden="true" />
             {testing ? "測試中…" : "測試模型"}
@@ -363,19 +356,22 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
             disabled={saving || loadingModels || !canSaveSetting}
             onClick={saveSetting}
             aria-describedby={saveSettingDisabledReason ? "ai-save-setting-disabled-reason" : undefined}
-            className="flex items-center gap-2 rounded-md bg-[#00b8d9] px-4 py-2 text-sm font-medium text-[#111827] hover:bg-[#0098b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:bg-[#d7dbe0] disabled:text-[#667085]"
+            className="ip-btn ip-btn-primary"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             {saving ? "儲存中…" : "儲存設定"}
           </button>
-        </div>
-        {testModelDisabledReason || saveSettingDisabledReason ? (
-          <div className="basis-full space-y-1 text-xs leading-5 text-[#667085] sm:text-right">
+          </>
+        }
+        note={
+          testModelDisabledReason || saveSettingDisabledReason ? (
+          <div className="space-y-1 text-xs leading-5 text-[var(--text-secondary)] sm:text-right">
             {testModelDisabledReason ? <p id="ai-test-model-disabled-reason">{testModelDisabledReason}</p> : null}
             {saveSettingDisabledReason ? <p id="ai-save-setting-disabled-reason">{saveSettingDisabledReason}</p> : null}
           </div>
-        ) : null}
-      </div>
+          ) : null
+        }
+      />
 
       {message ? (
         <DismissibleNoticeToast key={message} title="AI 設定提醒" tone={messageTone}>
@@ -383,8 +379,8 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
         </DismissibleNoticeToast>
       ) : null}
 
-      <div className="rounded-lg border border-[#d7dbe0] bg-[#f8fafc] p-4 text-sm text-[#344054]" data-testid="ai-current-model-info">
-        <p className="font-medium text-[#111827]">目前模型資訊</p>
+      <div className="rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-4 text-sm text-[var(--text-body)]" data-testid="ai-current-model-info">
+        <p className="font-medium text-[var(--text-primary)]">目前模型資訊</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           <p>供應商：{activeProvider?.label || provider}</p>
           <p>模型：{model}</p>
@@ -393,7 +389,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
           <p>Reasoning：{activeModel?.supportsReasoning ? "支援" : "不支援 / 未知"}</p>
           <p>Thinking：{activeModel?.supportsThinking ? "支援" : "不支援 / 未知"}</p>
         </div>
-        {activeModel?.description ? <p className="mt-3 text-xs text-[#667085]">{activeModel.description}</p> : null}
+        {activeModel?.description ? <p className="mt-3 text-xs text-[var(--text-secondary)]">{activeModel.description}</p> : null}
       </div>
 
       <ManualActionNotice title="SaaS 連接方式：API Key" tone="cyan" stackIndex={message ? 1 : 0}>
@@ -404,10 +400,10 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
       </ManualActionNotice>
 
       <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-5 rounded-lg border border-[#d7dbe0] bg-white p-5 shadow-sm">
+        <div className="ip-card space-y-5 p-5">
           <div className="grid gap-4 md:grid-cols-2">
             <label className="block text-sm">
-              <span className="mb-1 block text-[#667085]">AI 供應商</span>
+              <span className="mb-1 block text-[var(--text-secondary)]">AI 供應商</span>
               <select
                 value={provider}
                 onChange={(event) => void handleProviderChange(event.target.value as ProviderId)}
@@ -422,7 +418,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
             </label>
 
             <label className="block text-sm">
-              <span className="mb-1 flex items-center justify-between gap-3 text-[#667085]">
+              <span className="mb-1 flex items-center justify-between gap-3 text-[var(--text-secondary)]">
                 <span>模型</span>
                 <button
                   type="button"
@@ -430,7 +426,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
                   onClick={refreshModels}
                   title={refreshModelsDisabledReason || "抓取最新模型清單"}
                   aria-describedby={refreshModelsDisabledReason ? "ai-refresh-models-disabled-reason" : undefined}
-                  className="inline-flex items-center gap-1 rounded px-1 text-xs font-medium text-[#007f99] hover:text-[#005f73] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:text-[#667085]"
+                  className="inline-flex items-center gap-1 rounded px-1 text-xs font-medium text-[var(--teal-dark)] hover:text-[var(--deep-teal)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:text-[var(--text-secondary)]"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   抓取最新
@@ -449,7 +445,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
                 ))}
               </select>
               {refreshModelsDisabledReason ? (
-                <p id="ai-refresh-models-disabled-reason" className="mt-1 text-xs leading-5 text-[#667085]">
+                <p id="ai-refresh-models-disabled-reason" className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
                   {refreshModelsDisabledReason}
                 </p>
               ) : null}
@@ -460,7 +456,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
             <div className="grid gap-4 md:grid-cols-2">
               {showReasoningControl ? (
                 <label className="block text-sm">
-                  <span className="mb-1 block text-[#667085]">智慧程度</span>
+                  <span className="mb-1 block text-[var(--text-secondary)]">智慧程度</span>
                   <select
                     value={effectiveReasoningEffort}
                     onChange={(event) => setReasoningEffort(event.target.value as ReasoningEffort)}
@@ -477,7 +473,7 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
 
               {showThinkingControl ? (
                 <label className="block text-sm">
-                  <span className="mb-1 block text-[#667085]">思考程度</span>
+                  <span className="mb-1 block text-[var(--text-secondary)]">思考程度</span>
                   <select
                     value={effectiveThinkingLevel}
                     onChange={(event) => setThinkingLevel(event.target.value as ThinkingLevel)}
@@ -494,9 +490,9 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
           ) : null}
 
           {isApiProvider ? (
-            <div className="rounded-lg border border-[#d7dbe0] bg-[#f8fafc] p-4">
-              <div className="mb-3 flex items-center gap-2 text-sm font-medium text-[#111827]">
-                <ShieldCheck className="h-4 w-4 text-[#12b76a]" aria-hidden="true" />
+            <div className="rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-4">
+              <div className="mb-3 flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
+                <ShieldCheck className="h-4 w-4 text-green-700" aria-hidden="true" />
                 API Key
               </div>
               <div className="grid gap-3 md:grid-cols-[1fr_140px]">
@@ -516,14 +512,14 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
                   {savingKey ? "儲存中…" : apiKey.trim() ? "加密儲存" : "清除 Key"}
                 </button>
               </div>
-              <p className="mt-2 text-xs text-[#667085]">
+              <p className="mt-2 text-xs text-[var(--text-secondary)]">
                 API Key 只會以加密格式存放在目前帳號的資料庫設定中；清除後，此供應商會回到未設定狀態。
               </p>
             </div>
           ) : (
-            <div className="rounded-lg border border-[#bae6fd] bg-[#ecfeff] p-4 text-sm text-[#344054]">
-              <div className="mb-2 flex items-center gap-2 font-medium text-[#111827]">
-                <Terminal className="h-4 w-4 text-[#007f99]" aria-hidden="true" />
+            <div className="rounded-lg border border-[#b6eef2] bg-[var(--primary-soft)] p-4 text-sm text-[var(--text-body)]">
+              <div className="mb-2 flex items-center gap-2 font-medium text-[var(--text-primary)]">
+                <Terminal className="h-4 w-4 text-[var(--teal-dark)]" aria-hidden="true" />
                 本機 CLI 橋接已開放
               </div>
               <p className="leading-6">
@@ -534,29 +530,29 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
 
           {initialState.localCliEnabled ? <div className="grid gap-3 xl:grid-cols-2">
             {cliConnectionCards.map((card) => (
-              <article key={card.id} className="rounded-lg border border-[#bae6fd] bg-[#ecfeff] p-4 text-sm text-[#344054]">
+              <article key={card.id} className="rounded-lg border border-[#b6eef2] bg-[var(--primary-soft)] p-4 text-sm text-[var(--text-body)]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Cable className="h-4 w-4 text-[#007f99]" aria-hidden="true" />
-                    <h3 className="font-semibold text-[#111827]">{card.title}</h3>
+                    <Cable className="h-4 w-4 text-[var(--teal-dark)]" aria-hidden="true" />
+                    <h3 className="text-base font-semibold text-[var(--text-primary)]">{card.title}</h3>
                   </div>
-                  <span className="rounded-full border border-[#67e8f9] bg-white px-2 py-0.5 text-[11px] text-[#006d85]">{card.badge}</span>
+                  <span className="ip-badge ip-badge-info">{card.badge}</span>
                 </div>
                 <p className="mt-3 leading-6">{card.body}</p>
                 <button
                   type="button"
                   onClick={() => void applyConnectionPreset(card.provider, card.preferredModel)}
-                  className="mt-4 inline-flex items-center gap-2 rounded-md bg-[#00b8d9] px-3 py-2 text-xs font-semibold text-[#111827] hover:bg-[#0098b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+                  className="ip-btn ip-btn-primary ip-btn-sm mt-4"
                 >
                   {card.button}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
-                <div className="mt-4 rounded-md border border-[#d7dbe0] bg-white p-3">
-                  <p className="flex items-center gap-2 text-xs font-medium text-[#344054]">
-                    <Terminal className="h-3.5 w-3.5 text-[#667085]" />
+                <div className="mt-4 rounded-md border border-[var(--ip-border)] bg-white p-3">
+                  <p className="flex items-center gap-2 text-xs font-medium text-[var(--text-body)]">
+                    <Terminal className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                     自架 / 本機橋接
                   </p>
-                  <p className="mt-2 text-xs leading-5 text-[#667085]">{card.local}</p>
+                  <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">{card.local}</p>
                   <pre className="mt-2 overflow-x-auto rounded bg-black/60 p-2 text-[11px] leading-5 text-zinc-300">
                     {card.commands.join("\n")}
                   </pre>
@@ -566,22 +562,22 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
           </div> : null}
         </div>
 
-        <aside className="rounded-lg border border-[#d7dbe0] bg-white p-5 text-sm text-[#344054] shadow-sm">
-          <h3 className="font-medium text-[#111827]">供應商狀態</h3>
+        <aside className="ip-card p-5 text-sm text-[var(--text-body)]">
+          <h3 className="text-base font-semibold text-[var(--text-primary)]">供應商狀態</h3>
           <div className="mt-3 space-y-2">
             {initialState.providers.map((item) => {
               const credential = credentials[item.id];
               const passed = credential?.testStatus === "passed";
               const isCliProvider = item.kind === "cli";
               return (
-                <div key={item.id} className="border-b border-[#eef0f2] pb-2 last:border-b-0">
+                <div key={item.id} className="border-b border-[var(--border-soft)] pb-2 last:border-b-0">
                   <div className="flex items-center justify-between gap-3">
                     <span>{providerLabel(item)}</span>
-                    <span className={credential?.configured ? "text-[#039855]" : isCliProvider ? "text-[#007f99]" : "text-[#b54708]"}>
+                    <span className={credential?.configured ? "text-green-700" : isCliProvider ? "text-[var(--teal-dark)]" : "text-amber-800"}>
                       {credential?.configured ? (isCliProvider ? "本機可用" : "已設定") : isCliProvider ? "需本機橋接" : "未設定 API Key"}
                     </span>
                   </div>
-                  <p className={`mt-1 flex items-center gap-1 text-xs ${passed ? "text-[#039855]" : "text-[#667085]"}`}>
+                  <p className={`mt-1 flex items-center gap-1 text-xs ${passed ? "text-green-700" : "text-[var(--text-secondary)]"}`}>
                     {passed ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : null}
                     測試：{statusLabel(credential?.testStatus)}
                     {credential?.testedModel ? ` · ${credential.testedModel}` : ""}
@@ -590,12 +586,12 @@ export function AiSettingsClient({ initialState }: { initialState: InitialState 
               );
             })}
           </div>
-          <div className="mt-4 rounded-md border border-[#d7dbe0] bg-[#f8fafc] p-3">
-            <p className="flex items-center gap-2 text-xs font-medium text-[#344054]">
-              <KeyRound className="h-3.5 w-3.5 text-[#007f99]" aria-hidden="true" />
+          <div className="mt-4 rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-3">
+            <p className="flex items-center gap-2 text-xs font-medium text-[var(--text-body)]">
+              <KeyRound className="h-3.5 w-3.5 text-[var(--teal-dark)]" aria-hidden="true" />
               連接原則
             </p>
-            <p className="mt-2 text-xs leading-5 text-[#667085]">
+            <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">
               模型清單會優先讀取資料庫快取；按「抓取最新」會使用目前帳號已加密儲存的 API Key 呼叫供應商 models API。
               正式站只顯示 API 型供應商；本機 CLI 橋接只會在本機開發模式開啟。
             </p>

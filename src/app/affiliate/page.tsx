@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { canApplyAffiliate, getAffiliateDashboard } from "@/lib/billing/affiliate-service";
 import { formatTwd } from "@/lib/billing";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { PageIntro, StatCard } from "@/components/ui/admin";
 
 function formatCommissionDate(date: Date) {
   return new Intl.DateTimeFormat("zh-TW", {
@@ -80,14 +81,16 @@ export default async function AffiliatePage() {
 
   return (
     <AdminShell title="推薦折抵與受控聯盟">
-      <div className="space-y-6">
+      <div className="space-y-5">
+        <PageIntro description="查看受控聯盟的申請資格、審核狀態與內部計算紀錄。推薦折抵仍是目前正式開放的方案。" />
+
         <section className="ip-dashboard-card p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-[var(--text-secondary)]">受控聯盟狀態</p>
-              <h2 className="mt-1 text-2xl font-semibold text-[var(--text-primary)]">{affiliateStatusLabel(profileStatus)}</h2>
+              <h2 className="mt-1 text-xl font-semibold text-[var(--text-primary)]">{affiliateStatusLabel(profileStatus)}</h2>
             </div>
-            <span className="rounded-full border border-[var(--border-soft)] bg-[var(--ip-surface-muted)] px-3 py-1 text-sm font-medium text-[var(--text-secondary)]">
+            <span className="ip-badge">
               {cashProgramControlled ? "受控聯盟暫不開放" : canApply ? "可申請受控聯盟" : "目前僅開放折抵金"}
             </span>
           </div>
@@ -103,21 +106,21 @@ export default async function AffiliatePage() {
               <Link
                 href="/referrals"
                 data-testid="affiliate-open-referrals"
-                className="inline-flex h-9 items-center rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                className="ip-btn ip-btn-secondary"
               >
                 查看推薦活動
               </Link>
               <Link
                 href="/wallet"
                 data-testid="affiliate-open-wallet"
-                className="inline-flex h-9 items-center rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                className="ip-btn ip-btn-secondary"
               >
                 查看折抵金錢包
               </Link>
               <Link
                 href="/billing"
                 data-testid="affiliate-open-billing"
-                className="inline-flex h-9 items-center rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                className="ip-btn ip-btn-secondary"
               >
                 查看方案與用量
               </Link>
@@ -129,7 +132,7 @@ export default async function AffiliatePage() {
               disabled={applyDisabled}
               aria-describedby="affiliate-apply-disabled-reason"
               title={applyHelp}
-              className="inline-flex h-10 items-center rounded-md bg-[var(--primary)] px-4 text-sm font-semibold text-[#063a3d] hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[var(--ip-surface-muted)] disabled:text-[var(--text-muted)]"
+              className="ip-btn ip-btn-primary"
             >
               {applyLabel}
             </button>
@@ -139,13 +142,9 @@ export default async function AffiliatePage() {
           </form>
         </section>
 
-        <section className="grid gap-4 md:grid-cols-3">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {summaryCards.map((card) => (
-            <article key={card.label} className="rounded-lg border border-[var(--border-soft)] bg-white p-5">
-              <p className="text-sm font-medium text-[var(--text-secondary)]">{card.label}</p>
-              <p className="mt-2 text-3xl font-semibold text-[var(--text-primary)]">{card.value}</p>
-              <p className="mt-2 text-sm leading-6 text-[var(--text-muted)]">{card.description}</p>
-            </article>
+            <StatCard key={card.label} label={card.label} value={card.value} description={card.description} />
           ))}
         </section>
 
@@ -153,7 +152,7 @@ export default async function AffiliatePage() {
           <article className="ip-dashboard-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-semibold text-[var(--text-primary)]">受控聯盟付款狀態</h2>
-              <span className="rounded-full border border-[var(--border-soft)] bg-[var(--ip-surface-muted)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+              <span className="ip-badge">
                 最低 {formatTwd(dashboard.minimumPayoutAmount)}
               </span>
             </div>
@@ -183,7 +182,7 @@ export default async function AffiliatePage() {
               type="button"
               disabled
               aria-describedby="affiliate-controlled-payment-disabled-reason"
-              className="mt-4 inline-flex h-10 cursor-not-allowed items-center rounded-md border border-[var(--border-soft)] bg-[var(--ip-surface-muted)] px-4 text-sm font-semibold text-[var(--text-muted)]"
+              className="ip-btn ip-btn-secondary mt-4"
             >
               受控付款後續開放
             </button>
@@ -204,7 +203,7 @@ export default async function AffiliatePage() {
 
         <section className="ip-dashboard-card overflow-hidden">
           <div className="border-b border-[var(--border-soft)] px-4 py-3">
-            <h2 className="font-semibold text-[var(--text-primary)]">內部計算紀錄</h2>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">內部計算紀錄</h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">最近 100 筆受控聯盟計算、等待期與內部審核狀態。</p>
           </div>
           {dashboard.commissions.length > 0 ? (
@@ -223,7 +222,7 @@ export default async function AffiliatePage() {
                   {dashboard.commissions.map((commission) => (
                     <tr key={commission.id}>
                       <td className="px-4 py-3">
-                        <span className="inline-flex rounded-full border border-[var(--border-soft)] bg-[var(--ip-surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                        <span className="ip-badge">
                           {commissionStatusLabel(commission.status)}
                         </span>
                       </td>

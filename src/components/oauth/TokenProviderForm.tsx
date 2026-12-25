@@ -72,35 +72,35 @@ export function TokenProviderForm({ provider, title, description }: TokenProvide
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-[#d7dbe0] bg-white p-6">
+    <form onSubmit={handleSubmit} className="ip-card space-y-4 p-6">
       <div>
-        <h2 className="text-lg font-semibold text-[#17191c]">{title}</h2>
-        <p className="mt-2 text-sm leading-6 text-[#596170]">{description}</p>
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">{title}</h2>
+        <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{description}</p>
       </div>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-[#17191c]">Bot 顯示名稱</span>
+        <span className="mb-2 block text-sm font-medium text-[var(--text-primary)]">Bot 顯示名稱</span>
         <input
           value={label}
           onChange={(event) => setLabel(event.target.value)}
-          className="h-11 w-full rounded-md border border-[#d0d5dd] px-3 text-sm outline-none transition focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]"
+          className="h-11 w-full rounded-md border border-[var(--ip-border)] px-3 text-sm outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
           placeholder="例如：客服機器人"
         />
       </label>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-[#17191c]">Telegram Bot Token</span>
+        <span className="mb-2 block text-sm font-medium text-[var(--text-primary)]">Telegram Bot Token</span>
         <input
           value={token}
           onChange={(event) => setToken(event.target.value)}
-          className="h-11 w-full rounded-md border border-[#d0d5dd] px-3 font-mono text-sm outline-none transition focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]"
+          className="h-11 w-full rounded-md border border-[var(--ip-border)] px-3 font-mono text-sm outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
           placeholder="123456789:AA..."
           autoFocus
         />
       </label>
 
       {error ? (
-        <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-[#d92d20]" role="alert">
+        <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
           {error}
         </p>
       ) : null}
@@ -110,12 +110,12 @@ export function TokenProviderForm({ provider, title, description }: TokenProvide
         disabled={Boolean(submitDisabledReason)}
         aria-describedby={submitDisabledReason ? "token-provider-submit-disabled-reason" : undefined}
         title={submitDisabledReason || undefined}
-        className="flex h-11 w-full items-center justify-center rounded-md bg-[#006fe6] px-4 text-sm font-semibold text-white transition hover:bg-[#005fd0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        className="ip-btn ip-btn-primary w-full"
       >
         {submitting ? "驗證中…" : "連接 Telegram Bot"}
       </button>
       {submitDisabledReason ? (
-        <p id="token-provider-submit-disabled-reason" className="text-xs leading-5 text-[#667085]">
+        <p id="token-provider-submit-disabled-reason" className="text-xs leading-5 text-[var(--text-secondary)]">
           {submitDisabledReason}
         </p>
       ) : null}

@@ -177,12 +177,12 @@ export function ContactDetailEditor({
   }
 
   return (
-    <section className="rounded-lg border border-[#d7dbe0] bg-white p-5 shadow-sm">
+    <section className="ip-card p-5">
       <form onSubmit={saveContact} className="space-y-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-2xl font-semibold text-[#111827]">{contact.displayName}</h2>
-            <p className="mt-1 text-sm text-[#667085]">
+            <h2 className="text-xl font-semibold text-[var(--text-primary)]">{contact.displayName}</h2>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
               {contact.channelName} / {contact.externalId} / {contact.consentLabel}
             </p>
           </div>
@@ -193,7 +193,7 @@ export function ContactDetailEditor({
               disabled={!hasChanges || isSaving || isPending}
               aria-describedby={actionDisabledReason ? "contact-detail-action-disabled-reason" : undefined}
               title={actionDisabledReason || undefined}
-              className="h-9 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="ip-btn ip-btn-secondary"
             >
               取消
             </button>
@@ -202,20 +202,20 @@ export function ContactDetailEditor({
               disabled={!hasChanges || isSaving || isPending}
               aria-describedby={actionDisabledReason ? "contact-detail-action-disabled-reason" : undefined}
               title={actionDisabledReason || undefined}
-              className="h-9 rounded-md bg-[#006fe6] px-3 text-sm font-medium text-white transition hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="ip-btn ip-btn-primary"
             >
               {isSaving || isPending ? "儲存中" : "儲存變更"}
             </button>
           </div>
         </div>
         {actionDisabledReason ? (
-          <p id="contact-detail-action-disabled-reason" className="-mt-2 text-sm leading-6 text-[#667085] sm:text-right">
+          <p id="contact-detail-action-disabled-reason" className="-mt-2 text-sm leading-6 text-[var(--text-secondary)] sm:text-right">
             {actionDisabledReason}
           </p>
         ) : null}
 
         <div className="grid gap-4 md:grid-cols-3">
-          <label className="block text-sm font-medium text-[#344054]">
+          <label className="block text-sm font-medium text-[var(--text-body)]">
             使用者名稱
             <input
               id="contact-detail-username"
@@ -223,13 +223,13 @@ export function ContactDetailEditor({
               data-testid="contact-detail-username"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
-              className="mt-1 h-10 w-full rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#111827] outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]"
+              className="mt-1 h-10 w-full rounded-md border border-[var(--ip-border)] bg-white px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
               autoComplete="username"
               spellCheck={false}
               placeholder="例如：carry.digital.nomad"
             />
           </label>
-          <label className="block text-sm font-medium text-[#344054]">
+          <label className="block text-sm font-medium text-[var(--text-body)]">
             Email
             <input
               id="contact-detail-email"
@@ -238,13 +238,13 @@ export function ContactDetailEditor({
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="mt-1 h-10 w-full rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#111827] outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]"
+              className="mt-1 h-10 w-full rounded-md border border-[var(--ip-border)] bg-white px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
               autoComplete="email"
               spellCheck={false}
               placeholder="例如：hello@example.com"
             />
           </label>
-          <label className="block text-sm font-medium text-[#344054]">
+          <label className="block text-sm font-medium text-[var(--text-body)]">
             電話
             <input
               id="contact-detail-phone"
@@ -253,7 +253,7 @@ export function ContactDetailEditor({
               type="tel"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
-              className="mt-1 h-10 w-full rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#111827] outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]"
+              className="mt-1 h-10 w-full rounded-md border border-[var(--ip-border)] bg-white px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
               autoComplete="tel"
               inputMode="tel"
               placeholder="例如：0912 345 678"
@@ -262,11 +262,11 @@ export function ContactDetailEditor({
         </div>
       </form>
 
-      <div className="mt-6 border-t border-[#e4e7ec] pt-5">
+      <div className="mt-6 border-t border-[var(--border-soft)] pt-5">
         <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h3 className="text-sm font-semibold text-[#111827]">標籤</h3>
-            <p className="mt-1 text-sm text-[#667085]">直接為此聯絡人新增或移除標籤。</p>
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">標籤</h3>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">直接為此聯絡人新增或移除標籤。</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <select
@@ -276,7 +276,7 @@ export function ContactDetailEditor({
               onChange={(event) => setTagToAdd(event.target.value)}
               onInput={(event) => setTagToAdd(event.currentTarget.value)}
               disabled={noAvailableTags || isTagUpdating}
-              className="h-9 min-w-[180px] rounded-md border border-[#d7dbe0] bg-white px-3 text-sm text-[#344054] outline-none focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe] disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-9 min-w-[180px] rounded-md border border-[var(--ip-border)] bg-white px-3 text-sm text-[var(--text-body)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)] disabled:cursor-not-allowed disabled:opacity-60"
               aria-label="選擇要新增的標籤"
               aria-describedby={tagDisabledReason ? "contact-detail-tag-disabled-reason" : undefined}
             >
@@ -292,7 +292,7 @@ export function ContactDetailEditor({
               onClick={addTag}
               data-testid="contact-detail-add-tag"
               disabled={noAvailableTags || isTagUpdating}
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm font-medium text-[#344054] transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="ip-btn ip-btn-secondary"
               aria-describedby={tagDisabledReason ? "contact-detail-tag-disabled-reason" : undefined}
               title={tagDisabledReason || undefined}
             >
@@ -302,7 +302,7 @@ export function ContactDetailEditor({
           </div>
         </div>
         {tagDisabledReason ? (
-          <p id="contact-detail-tag-disabled-reason" className="mb-3 text-sm text-[#667085]">
+          <p id="contact-detail-tag-disabled-reason" className="mb-3 text-sm text-[var(--text-secondary)]">
             {tagDisabledReason}
           </p>
         ) : null}
@@ -327,7 +327,7 @@ export function ContactDetailEditor({
               </button>
             </span>
           ))}
-          {selectedTags.length === 0 ? <span className="text-sm text-[#98a2b3]">尚未加入標籤</span> : null}
+          {selectedTags.length === 0 ? <span className="text-sm text-[var(--text-muted)]">尚未加入標籤</span> : null}
         </div>
       </div>
 

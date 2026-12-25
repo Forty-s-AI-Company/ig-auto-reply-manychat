@@ -19,7 +19,7 @@ export function OAuthPopupBridge({ payload }: OAuthPopupBridgeProps) {
   return (
     <div
       className={`rounded-lg border bg-white p-6 text-sm ${
-        isError ? "border-red-200 text-red-900" : "border-[#d7dbe0] text-[#596170]"
+        isError ? "border-red-200 text-red-900" : "border-[var(--ip-border)] text-[var(--text-secondary)]"
       }`}
       role={isError ? "alert" : "status"}
       aria-live="polite"

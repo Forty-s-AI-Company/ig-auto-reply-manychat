@@ -9,10 +9,10 @@ describe("Inbox focus affordances", () => {
     expect(source).toContain('data-testid="inbox-assignee-select"');
     expect(source).toContain('data-testid="inbox-select-all-disabled-reason"');
     expect(source).toContain('aria-describedby={selectedVisibleIds.length === 0 ? "inbox-select-all-disabled-reason" : undefined}');
-    expect(source).toContain('<ChevronDown className="h-4 w-4 text-[#98a2b3]" aria-hidden="true" />');
+    expect(source).toContain('<ChevronDown className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />');
     expect(source).toContain('aria-pressed={activeTab === "reply"}');
     expect(source).toContain('aria-pressed={activeTab === "note"}');
-    expect(source).toContain("focus:border-[#006fe6] focus:ring-2 focus:ring-[#dbeafe]");
+    expect(source).toContain("focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]");
   });
 
   it("keeps reusable inbox controls from losing focus rings", () => {
@@ -21,7 +21,7 @@ describe("Inbox focus affordances", () => {
     expect(source).toContain("function ComposerIconButton");
     expect(source).toContain("function MobileChip");
     expect(source).toContain("function MobilePaneButton");
-    expect(source).toContain("focus-visible:ring-[#006fe6]");
+    expect(source).toContain("focus-visible:ring-[var(--primary)]");
   });
 
   it("keeps the contact side panel actions accessible", () => {
@@ -41,7 +41,7 @@ describe("Inbox focus affordances", () => {
     expect(source).toContain('data-testid="inbox-filter-team"');
     expect(source).toContain('data-testid="inbox-reset-filters"');
     expect(source).toContain('data-testid="inbox-close-filter-panel"');
-    expect(source).toContain("focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2");
+    expect(source).toContain("focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2");
   });
 
   it("keeps setup reply suggestions aligned to the Instagram launch scope", () => {

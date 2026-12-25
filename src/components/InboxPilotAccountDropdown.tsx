@@ -135,7 +135,7 @@ export function InboxPilotAccountDropdown({ channels, selectedChannelId }: Inbox
       </button>
 
       {open ? (
-        <div className="absolute left-0 top-[calc(100%+6px)] z-[90] w-full min-w-[260px] max-w-[calc(100vw-32px)] overflow-hidden rounded-md border border-[#d6dae0] bg-white text-[#111827] shadow-[0_18px_42px_rgba(2,23,24,0.22)]">
+        <div className="absolute left-0 top-[calc(100%+6px)] z-[90] w-full min-w-[260px] max-w-[calc(100vw-32px)] overflow-hidden rounded-md border border-[var(--ip-border)] bg-white text-[var(--text-primary)] shadow-[0_18px_42px_rgba(2,23,24,0.22)]">
           {scopeError ? (
             <p className="m-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs leading-5 text-red-700" role="alert">
               {scopeError}
@@ -156,13 +156,13 @@ export function InboxPilotAccountDropdown({ channels, selectedChannelId }: Inbox
                   className={`flex h-[52px] w-full items-center gap-3 rounded-sm border px-2 text-left text-sm ${
                     channel.id === selectedChannelId || (!selectedChannelId && channel.id === sortedChannels[0]?.id)
                       ? "border-[#b6eef2] bg-[var(--primary-soft)]"
-                      : "border-transparent hover:bg-[#f5f7fa]"
+                      : "border-transparent hover:bg-[var(--ip-surface-muted)]"
                   }`}
                 >
                   <InstagramAvatar channel={channel} size="md" />
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <span className="truncate text-sm font-medium text-[#34363a]">{channel.displayName || channel.name}</span>
+                      <span className="truncate text-sm font-medium text-[var(--text-body)]">{channel.displayName || channel.name}</span>
                       {channel.metadataHint ? (
                         <span
                           className="inline-flex shrink-0 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700"
@@ -174,7 +174,7 @@ export function InboxPilotAccountDropdown({ channels, selectedChannelId }: Inbox
                       ) : null}
                       <PlanBadge />
                     </div>
-                    <p className="mt-0.5 truncate text-[11px] text-[#667085]">
+                    <p className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
                       {channel.subtitle || (channel.username ? `@${channel.username}` : "尚未取得帳號資料")}
                     </p>
                   </div>
@@ -194,7 +194,7 @@ export function InboxPilotAccountDropdown({ channels, selectedChannelId }: Inbox
                       togglePinned(channel.id);
                     }}
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-white ${
-                      pinned ? "text-[var(--teal-dark)]" : "text-[#344054]"
+                      pinned ? "text-[var(--teal-dark)]" : "text-[var(--text-body)]"
                     }`}
                   >
                     <Pin className="h-4 w-4" fill={pinned ? "currentColor" : "none"} />
@@ -203,20 +203,20 @@ export function InboxPilotAccountDropdown({ channels, selectedChannelId }: Inbox
               );
               })
             ) : (
-              <div className="flex h-[52px] items-center gap-3 rounded-sm border border-dashed border-[#d6dae0] px-2 text-sm text-[#667085]">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eef0f3] text-[10px] font-black text-[#667085]">IG</div>
+              <div className="flex h-[52px] items-center gap-3 rounded-sm border border-dashed border-[var(--ip-border)] px-2 text-sm text-[var(--text-secondary)]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--ip-surface-hover)] text-[10px] font-black text-[var(--text-secondary)]">IG</div>
                 <span>尚未連接平台帳號</span>
               </div>
             )}
           </div>
-          <div className="border-t border-[#e6e9ee] p-2">
+          <div className="border-t border-[var(--ip-border)] p-2">
             <button
               type="button"
               onClick={() => {
                 setOpen(false);
                 router.push("/channels/connect");
               }}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-md border border-[var(--border)] bg-white px-3 text-sm font-medium text-[#34363a] hover:bg-[var(--primary-soft)]"
+              className="ip-btn ip-btn-secondary w-full"
             >
               <Plus className="h-4 w-4" />
               新增平台帳號
@@ -259,7 +259,7 @@ function InstagramAvatar({ channel, size }: { channel?: Channel; size: "sm" | "m
 function PlanBadge({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-[3px] border border-white bg-[var(--primary)] font-black text-[#063a3d] shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] ${className}`}
+      className={`inline-flex items-center justify-center rounded-[3px] border border-white bg-[var(--primary)] font-black text-[var(--ip-on-primary)] shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] ${className}`}
       style={{
         minWidth: compact ? 23 : 25,
         height: compact ? 12 : 14,

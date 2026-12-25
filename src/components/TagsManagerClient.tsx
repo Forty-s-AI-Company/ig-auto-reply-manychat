@@ -3,6 +3,7 @@
 import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { FormEvent, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { PageIntro } from "@/components/ui/admin";
 
 const PRESET_COLORS = ["#2563eb", "#16a34a", "#f97316", "#dc2626", "#7c3aed", "#0891b2"];
 
@@ -117,15 +118,11 @@ export function TagsManagerClient({ initialTags }: { initialTags: TagRow[] }) {
   const disabled = saving || isPending;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
-      <section className="ip-dashboard-card p-5">
-        <div>
-          <p className="text-sm font-medium text-[var(--text-secondary)]">建立標籤</p>
-          <h2 className="mt-1 text-xl font-semibold text-[var(--text-primary)]">整理聯絡人與收件匣</h2>
-          <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
-            標籤會同步用在收件匣、聯絡人篩選與自動化分眾。建議用清楚短名稱，例如重要客戶、待追蹤、已購買。
-          </p>
-        </div>
+    <div className="space-y-5">
+      <PageIntro description="標籤會同步用在收件匣、聯絡人篩選與自動化分眾。建議用清楚短名稱，例如重要客戶、待追蹤、已購買。" />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <section className="ip-dashboard-card p-5 lg:order-2">
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">建立標籤</h2>
 
         <form onSubmit={createTag} className="mt-5 space-y-4">
           <label className="block text-sm font-medium text-[var(--text-secondary)]">
@@ -135,7 +132,7 @@ export function TagsManagerClient({ initialTags }: { initialTags: TagRow[] }) {
               onChange={(event) => setName(event.target.value)}
               maxLength={40}
               placeholder="例如：VIP 客戶"
-              className="mt-1 h-10 w-full rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[#d9f4f5]"
+              className="mt-1 h-10 w-full rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
             />
           </label>
 
@@ -144,7 +141,7 @@ export function TagsManagerClient({ initialTags }: { initialTags: TagRow[] }) {
           <button
             type="submit"
             disabled={disabled}
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[var(--primary)] px-4 text-sm font-semibold text-[#063a3d] hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="ip-btn ip-btn-primary w-full"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {disabled ? "處理中…" : "建立標籤"}
@@ -154,7 +151,7 @@ export function TagsManagerClient({ initialTags }: { initialTags: TagRow[] }) {
 
       <section className="ip-dashboard-card overflow-hidden">
         <div className="border-b border-[var(--border-soft)] px-5 py-4">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)]">目前標籤</h2>
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">目前標籤</h2>
           <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">編輯名稱與顏色，讓客服與自動化流程更容易辨識聯絡人狀態。</p>
           {message ? <p className="mt-3 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">{message}</p> : null}
           {error ? <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
@@ -173,7 +170,7 @@ export function TagsManagerClient({ initialTags }: { initialTags: TagRow[] }) {
                         value={editingName}
                         onChange={(event) => setEditingName(event.target.value)}
                         maxLength={40}
-                        className="mt-1 h-10 w-full rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[#d9f4f5]"
+                        className="mt-1 h-10 w-full rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary-soft)]"
                       />
                     </label>
                     <ColorPicker value={editingColor} onChange={setEditingColor} compact />
@@ -195,7 +192,7 @@ export function TagsManagerClient({ initialTags }: { initialTags: TagRow[] }) {
                         type="button"
                         onClick={() => updateTag(tag.id)}
                         disabled={disabled}
-                        className="inline-flex h-9 items-center gap-2 rounded-md bg-[var(--primary)] px-3 text-sm font-semibold text-[#063a3d] disabled:cursor-not-allowed disabled:opacity-60"
+                        className="ip-btn ip-btn-primary"
                       >
                         <Check className="h-4 w-4" aria-hidden="true" />
                         儲存
@@ -204,7 +201,7 @@ export function TagsManagerClient({ initialTags }: { initialTags: TagRow[] }) {
                         type="button"
                         onClick={() => setEditingId(null)}
                         disabled={disabled}
-                        className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-60"
+                        className="ip-btn ip-btn-secondary"
                       >
                         <X className="h-4 w-4" aria-hidden="true" />
                         取消
@@ -215,7 +212,7 @@ export function TagsManagerClient({ initialTags }: { initialTags: TagRow[] }) {
                       <button
                         type="button"
                         onClick={() => startEdit(tag)}
-                        className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm text-[var(--text-secondary)] hover:bg-[var(--ip-surface-muted)]"
+                        className="ip-btn ip-btn-secondary"
                       >
                         <Pencil className="h-4 w-4" aria-hidden="true" />
                         編輯
@@ -224,7 +221,7 @@ export function TagsManagerClient({ initialTags }: { initialTags: TagRow[] }) {
                         type="button"
                         onClick={() => deleteTag(tag)}
                         disabled={disabled}
-                        className="inline-flex h-9 items-center gap-2 rounded-md border border-red-200 bg-white px-3 text-sm text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="ip-btn ip-btn-danger-outline"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                         刪除
@@ -244,6 +241,7 @@ export function TagsManagerClient({ initialTags }: { initialTags: TagRow[] }) {
           ) : null}
         </div>
       </section>
+      </div>
     </div>
   );
 }
@@ -281,7 +279,7 @@ function ColorPicker({
               className="h-7 w-7 rounded-full border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
               style={{
                 backgroundColor: preset,
-                borderColor: value === preset ? "#111827" : "transparent",
+                borderColor: value === preset ? "var(--text-primary)" : "transparent",
               }}
             />
           ))}

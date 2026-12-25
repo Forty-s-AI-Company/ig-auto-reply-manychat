@@ -37,16 +37,18 @@ export default async function InstagramDefaultReplyPage() {
 
   return (
     <AdminShell title="Instagram 預設回覆">
-      <AutomationScopeBanner
-        badgeLabel="工作區共用"
-        notice={getAutomationScopeNotice(selectedChannel?.name)}
-        selectedChannelName={selectedChannel?.name}
-        releaseNote="預設回覆"
-        testId="automation-scope-notice"
-      />
       <InstagramDefaultReplyClient
         initialAutomation={automation ? JSON.parse(JSON.stringify(automation)) : null}
         instagramAccountName={instagramChannel?.name}
+        banner={
+          <AutomationScopeBanner
+            badgeLabel="工作區共用"
+            notice={getAutomationScopeNotice(selectedChannel?.name)}
+            selectedChannelName={selectedChannel?.name}
+            releaseNote="預設回覆"
+            testId="automation-scope-notice"
+          />
+        }
       />
     </AdminShell>
   );

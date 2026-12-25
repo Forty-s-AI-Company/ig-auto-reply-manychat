@@ -19,6 +19,7 @@ import { useEffect, useState } from "react";
 import { InboxPilotAccountDropdown } from "@/components/InboxPilotAccountDropdown";
 import { InboxPilotLogo } from "@/components/InboxPilotLogo";
 import { InboxPilotProfileMenu } from "@/components/InboxPilotProfileMenu";
+import { isPrimaryNavActive } from "@/lib/admin-nav";
 import type { ReleaseChannel } from "@/lib/release-mode";
 
 type Workspace = {
@@ -149,11 +150,12 @@ export function AdminMobileNav({
             <nav className="ip-sidebar-nav-layer min-h-0 flex-1 overflow-y-auto px-2.5 py-4">
               {navItems.map((item) => {
                 const Icon = item.icon;
-                const active = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
+                const active = isPrimaryNavActive(pathname, item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={active ? "page" : undefined}
                     onClick={() => setOpen(false)}
                     data-testid={`admin-mobile-nav-link-${item.href.replace(/^\//, "").replace(/\//g, "-") || "dashboard"}`}
                     className={`flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19d3d8] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sidebar-bg-dark)] ${

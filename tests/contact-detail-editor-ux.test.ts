@@ -13,7 +13,7 @@ describe("ContactDetailEditor UX affordances", () => {
   });
 
   it("keeps detail actions keyboard-visible and touch-friendly", () => {
-    expect(source).toContain("focus-visible:ring-[#006fe6]");
+    expect(source).toContain("ip-btn");
     expect(source).toContain("flex flex-col gap-2 sm:flex-row");
     expect(source).toContain("inline-flex h-6 w-6");
     expect(source).toContain("focus-visible:ring-white");

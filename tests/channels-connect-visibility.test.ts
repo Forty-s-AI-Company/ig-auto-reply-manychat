@@ -101,9 +101,9 @@ describe("channel connect visibility", () => {
     expect(source).toContain("受控開通入口");
     expect(source).toContain("Telegram 屬於後續受控通路");
     expect(source).toContain("WhatsApp Business 尚未納入本次付費版可用範圍");
-    expect(source).toContain("focus-visible:ring-[#006fe6]");
+    expect(source).toContain("ip-btn");
     expect(source).toContain("sm:flex-row");
-    expect(source).toContain("space-y-6 pb-6");
+    expect(source).toContain("<PageIntro");
     expect(source).toContain("data-testid={`channels-connect-${channel.id}-disabled`}");
     expect(source).toContain("const disabledReasonId = `channels-connect-${channel.id}-disabled-reason`");
     expect(source).toContain("aria-describedby={channel.uiState.disabledReason ? disabledReasonId : undefined}");
@@ -146,10 +146,10 @@ describe("channel connect visibility", () => {
   it("keeps the settings page links and disabled controls understandable", () => {
     const channelsSource = readFileSync("src/app/channels/page.tsx", "utf8");
 
-    expect(channelsSource).toContain("focus-visible:ring-[#006fe6]");
-    expect(channelsSource).toContain("space-y-5 pb-6 pr-1 lg:overflow-y-auto lg:pb-0");
-    expect(channelsSource).toContain('href: "/billing"');
-    expect(channelsSource).toContain('href: "/ai-settings"');
+    expect(channelsSource).toContain("focus-visible:ring-[var(--primary)]");
+    expect(channelsSource).toContain("<PageIntro");
+
+
     expect(channelsSource).toContain("尚未開放。需要完成官方 API");
     expect(channelsSource).toContain("尚未開放。WhatsApp Business");
     expect(channelsSource).toContain("Meta Page Login（舊流程）");

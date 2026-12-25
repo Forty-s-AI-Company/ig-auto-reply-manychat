@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Bot, FlaskConical, Link2 } from "lucide-react";
-import { ChannelConnectionShell, GiftVisual } from "@/components/ChannelConnectionShell";
+import { Bot, ChevronLeft, FlaskConical, Link2 } from "lucide-react";
+import { AdminShell } from "@/components/AdminShell";
 import { requireUser } from "@/lib/auth";
 import { getChannelConnectOptionState } from "@/lib/channels/channel-connect-visibility";
 import type { ChannelConnectOptionId } from "@/lib/channels/channel-connect-visibility";
 import { getInboxPilotDeploymentEnv } from "@/lib/deployment-env";
 import { isSimpleRelease } from "@/lib/release-mode";
+import { PageIntro } from "@/components/ui/admin";
 
 const channels: Array<{
   id: ChannelConnectOptionId;
@@ -68,30 +69,33 @@ export default async function ChannelConnectionPage() {
   const disabledChannels = visibleChannels.filter((channel) => !channel.uiState.enabled);
 
   return (
-    <ChannelConnectionShell
-      title="連接平台帳號"
-      description="先選擇平台，再進入對應的 OAuth popup 或 token 授權流程。成功後會回到社群帳號頁面顯示已連接狀態。"
-      backHref="/dashboard"
-      backLabel="返回主控台"
-      visual={<GiftVisual />}
-    >
-      <div className="space-y-6 pb-6">
+    <AdminShell title="連接平台帳號">
+      <div className="space-y-5">
+        <PageIntro
+          description="先選擇平台，再進入對應的 OAuth popup 或 token 授權流程。成功後會回到社群帳號頁面顯示已連接狀態。"
+          actions={
+            <Link href="/channels" className="ip-btn ip-btn-secondary">
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              返回設定
+            </Link>
+          }
+        />
         <section className="space-y-3">
           <SectionHeading title="目前可連線" description="這些入口會直接打開授權流程，完成後會回到社群帳號頁。" />
-          <div className="space-y-3">
+          <div className="grid gap-4 md:grid-cols-2">
             {connectableChannels.map((channel) => (
               <Link
                 key={channel.name}
                 href={channel.href}
-                className="flex min-h-[132px] flex-col items-start gap-4 rounded-md bg-white px-5 py-6 shadow-[0_8px_28px_rgba(16,24,40,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(16,24,40,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 sm:flex-row sm:items-center sm:gap-6 sm:px-8"
+                className="ip-card flex flex-col items-start gap-4 p-5 transition hover:border-[var(--primary)] sm:flex-row"
               >
                 <ChannelIcon type={channel.icon} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-2xl font-bold text-[#17191c]">{channel.name}</h2>
+                    <h2 className="text-base font-semibold text-[var(--text-primary)]">{channel.name}</h2>
                     <ConnectionStateBadge tone="success">{channel.uiState.statusLabel || "可連線"}</ConnectionStateBadge>
                   </div>
-                  <p className="mt-2 max-w-[360px] text-sm leading-6 text-[#596170]">{channel.description}</p>
+                  <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{channel.description}</p>
                 </div>
               </Link>
             ))}
@@ -104,21 +108,21 @@ export default async function ChannelConnectionPage() {
               title="規劃中與受控開通"
               description="這些平台保留成清楚的受控開通入口，但不會打開授權流程，避免看起來像壞掉的按鈕。"
             />
-            <div className="space-y-3">
+            <div className="grid gap-4 md:grid-cols-2">
               {disabledChannels.map((channel) => {
                 const disabledReasonId = `channels-connect-${channel.id}-disabled-reason`;
 
                 return (
-                  <div key={channel.name} className="flex min-h-[132px] flex-col items-start gap-4 rounded-md bg-white px-5 py-6 shadow-[0_8px_28px_rgba(16,24,40,0.08)] sm:flex-row sm:items-center sm:gap-6 sm:px-8">
+                  <div key={channel.name} className="ip-card flex flex-col items-start gap-4 p-5 sm:flex-row">
                     <ChannelIcon type={channel.icon} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-2xl font-bold text-[#17191c]">{channel.name}</h2>
+                        <h2 className="text-base font-semibold text-[var(--text-primary)]">{channel.name}</h2>
                         <ConnectionStateBadge tone="warning">{channel.uiState.statusLabel || "暫停中"}</ConnectionStateBadge>
                       </div>
-                      <p className="mt-2 max-w-[360px] text-sm leading-6 text-[#596170]">{channel.description}</p>
+                      <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{channel.description}</p>
                       {channel.uiState.disabledReason ? (
-                        <p id={disabledReasonId} className="mt-2 max-w-[420px] text-xs leading-6 text-[#b54708]">
+                        <p id={disabledReasonId} className="mt-2 text-xs leading-6 text-amber-800">
                           {channel.uiState.disabledReason}
                         </p>
                       ) : null}
@@ -129,7 +133,7 @@ export default async function ChannelConnectionPage() {
                         aria-describedby={channel.uiState.disabledReason ? disabledReasonId : undefined}
                         title={channel.uiState.disabledReason || "此平台目前受控開通，暫時不會打開授權流程。"}
                         data-testid={`channels-connect-${channel.id}-disabled`}
-                        className="mt-4 inline-flex cursor-not-allowed rounded-md border border-[#d7dbe0] bg-[#f8fafc] px-3 py-2 text-sm font-medium text-[#98a2b3]"
+                        className="ip-btn ip-btn-secondary mt-4"
                       >
                         {channel.id === "mock" ? "僅限本機 / QA 使用" : channel.uiState.statusLabel || "受控開通"}
                       </button>
@@ -141,7 +145,7 @@ export default async function ChannelConnectionPage() {
           </section>
         ) : null}
       </div>
-    </ChannelConnectionShell>
+    </AdminShell>
   );
 }
 
@@ -170,9 +174,9 @@ function ChannelIcon({ type }: { type: string }) {
 
 function SectionHeading({ title, description }: { title: string; description: string }) {
   return (
-    <div className="space-y-1">
-      <h2 className="text-lg font-semibold text-[#17191c]">{title}</h2>
-      <p className="text-sm leading-6 text-[#596170]">{description}</p>
+    <div className="">
+      <h2 className="text-base font-semibold text-[var(--text-primary)]">{title}</h2>
+      <p className="text-sm leading-6 text-[var(--text-secondary)]">{description}</p>
     </div>
   );
 }
@@ -185,7 +189,7 @@ function ConnectionStateBadge({
   children: string;
 }) {
   const toneClasses =
-    tone === "success" ? "border-green-200 bg-green-50 text-green-700" : "border-amber-200 bg-amber-50 text-amber-700";
+    tone === "success" ? "ip-badge-success" : "ip-badge-warning";
 
-  return <span className={`inline-flex shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium ${toneClasses}`}>{children}</span>;
+  return <span className={`ip-badge ${toneClasses}`}>{children}</span>;
 }

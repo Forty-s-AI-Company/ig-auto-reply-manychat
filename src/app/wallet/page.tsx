@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { formatTwd } from "@/lib/billing";
 import { getWalletLedger, getWalletSummary } from "@/lib/billing/wallet-service";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { PageIntro, StatCard } from "@/components/ui/admin";
 
 function formatLedgerDate(date: Date) {
   return new Intl.DateTimeFormat("zh-TW", {
@@ -70,21 +71,12 @@ export default async function WalletPage() {
 
   return (
     <AdminShell title="折抵金錢包">
-      <div className="space-y-6">
-        <section className="space-y-3">
-          <div className="px-1">
-            <h2 className="text-base font-semibold text-[var(--text-primary)]">折抵概況</h2>
-            <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
-              先看目前可用、待確認與已使用折抵的總覽，再往下確認使用規則、下一筆到期時間與實際流水紀錄。
-            </p>
-          </div>
+      <div className="space-y-5">
+        <PageIntro description="折抵概況：查看可用、待確認與已使用的折抵金，以及到期時間與每一筆流水。" />
+        <section>
           <div className="grid gap-4 md:grid-cols-3">
             {summaryCards.map((card) => (
-              <article key={card.label} className="rounded-lg border border-[var(--border-soft)] bg-white p-5">
-                <p className="text-sm font-medium text-[var(--text-secondary)]">{card.label}</p>
-                <p className="mt-2 text-3xl font-semibold text-[var(--text-primary)]">{formatTwd(card.value)}</p>
-                <p className="mt-2 text-sm leading-6 text-[var(--text-muted)]">{card.description}</p>
-              </article>
+              <StatCard key={card.label} label={card.label} value={formatTwd(card.value)} description={card.description} />
             ))}
           </div>
         </section>
@@ -102,14 +94,14 @@ export default async function WalletPage() {
                 <Link
                   href="/referrals"
                   data-testid="wallet-open-referrals"
-                  className="inline-flex h-8 items-center justify-center rounded-md border border-[var(--border-soft)] bg-white px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                  className="ip-btn ip-btn-secondary ip-btn-sm"
                 >
                   查看推薦活動
                 </Link>
                 <Link
                   href="/billing"
                   data-testid="wallet-open-billing"
-                  className="inline-flex h-8 items-center justify-center rounded-md border border-[var(--border-soft)] bg-white px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+                  className="ip-btn ip-btn-secondary ip-btn-sm"
                 >
                   查看方案與用量
                 </Link>
@@ -129,7 +121,7 @@ export default async function WalletPage() {
         </section>
         <section className="ip-dashboard-card overflow-hidden">
           <div className="border-b border-[var(--border-soft)] px-4 py-3">
-            <h2 className="font-semibold text-[var(--text-primary)]">折抵金流水</h2>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">折抵金流水</h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">最近 100 筆折抵金入帳、待確認、到期失效、退款沖回與帳單折抵紀錄。</p>
           </div>
           {ledger.length > 0 ? (
@@ -150,7 +142,7 @@ export default async function WalletPage() {
                       <td className="px-4 py-3 font-medium text-[var(--text-primary)]">{ledgerTypeLabel(entry.type)}</td>
                       <td className="px-4 py-3">{ledgerSourceLabel(entry.source)}</td>
                       <td className="px-4 py-3">
-                        <span className="inline-flex rounded-full border border-[var(--border-soft)] bg-[var(--ip-surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                        <span className="ip-badge">
                           {ledgerStatusLabel(entry.status)}
                         </span>
                       </td>

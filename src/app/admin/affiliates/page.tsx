@@ -2,6 +2,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { isPlatformAdmin } from "@/lib/platform-admin";
+import { EmptyState, PageIntro } from "@/components/ui/admin";
 
 function formatAffiliateStatus(status: string) {
   const labels: Record<string, string> = {
@@ -26,9 +27,9 @@ function formatAffiliateLevel(level: string) {
 }
 
 function statusClass(status: string) {
-  if (status === "approved") return "bg-green-50 text-green-700";
-  if (status === "rejected" || status === "suspended") return "bg-red-50 text-red-700";
-  return "bg-amber-50 text-amber-800";
+  if (status === "approved") return "ip-badge-success";
+  if (status === "rejected" || status === "suspended") return "ip-badge-danger";
+  return "ip-badge-warning";
 }
 
 export default async function AdminAffiliatesPage() {
@@ -36,7 +37,7 @@ export default async function AdminAffiliatesPage() {
   if (!isPlatformAdmin(user)) {
     return (
       <AdminShell title="管理後台">
-        <p>僅管理員可查看。</p>
+        <EmptyState>僅管理員可查看。</EmptyState>
       </AdminShell>
     );
   }
@@ -48,14 +49,9 @@ export default async function AdminAffiliatesPage() {
 
   return (
     <AdminShell title="受控聯盟審核">
+      <div className="space-y-5">
+      <PageIntro description="管理創作者受控合作資格、等級與付款資料審核狀態。公開產品仍以推薦折抵為主，這裡只保留內部營運審核。" />
       <section className="ip-dashboard-card overflow-hidden">
-        <div className="border-b border-[var(--border-soft)] px-4 py-4">
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">受控聯盟申請</h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            管理創作者受控合作資格、等級與付款資料審核狀態。公開產品仍以推薦折抵為主，這裡只保留內部營運審核。
-          </p>
-        </div>
-
         <div className="overflow-x-auto">
           <table className="w-full min-w-[920px] text-left text-sm">
             <thead className="border-b border-[var(--border-soft)] bg-[var(--ip-surface-muted)] text-[var(--text-secondary)]">
@@ -74,7 +70,7 @@ export default async function AdminAffiliatesPage() {
                   <td className="px-4 py-3 font-medium text-[var(--text-primary)]">{profile.user.name || "未命名夥伴"}</td>
                   <td className="px-4 py-3 text-[var(--text-secondary)]">{profile.user.email}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(profile.status)}`}>
+                    <span className={`ip-badge ${statusClass(profile.status)}`}>
                       {formatAffiliateStatus(profile.status)}
                     </span>
                   </td>
@@ -87,7 +83,7 @@ export default async function AdminAffiliatesPage() {
                       <form action={`/api/admin/affiliates/${profile.id}/approve`} method="post">
                         <button
                           type="submit"
-                          className="rounded-md border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 transition hover:bg-green-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2"
+                          className="ip-btn ip-btn-secondary ip-btn-sm"
                         >
                           核准
                         </button>
@@ -95,7 +91,7 @@ export default async function AdminAffiliatesPage() {
                       <form action={`/api/admin/affiliates/${profile.id}/reject`} method="post">
                         <button
                           type="submit"
-                          className="rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+                          className="ip-btn ip-btn-danger-outline ip-btn-sm"
                         >
                           退回
                         </button>
@@ -115,6 +111,7 @@ export default async function AdminAffiliatesPage() {
           </table>
         </div>
       </section>
+      </div>
     </AdminShell>
   );
 }

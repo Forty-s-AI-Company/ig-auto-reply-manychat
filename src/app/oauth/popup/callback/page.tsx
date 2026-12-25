@@ -38,15 +38,15 @@ export default async function OAuthPopupCallbackPage({ searchParams }: Props) {
       visual={<InstagramVisual />}
     >
       <div className="space-y-4">
-        <div className="flex items-center gap-3 rounded-lg border border-[#d7dbe0] bg-white p-5">
+        <div className="ip-card flex items-center gap-3 p-5">
           {payload.status === "success" ? (
             <CheckCircle2 className="h-8 w-8 text-green-600" />
           ) : (
-            <CircleAlert className="h-8 w-8 text-[#d92d20]" />
+            <CircleAlert className="h-8 w-8 text-red-700" />
           )}
           <div>
-            <h2 className="text-lg font-semibold text-[#17191c]">{title}</h2>
-            <p className="mt-1 text-sm text-[#596170]">{description}</p>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">{title}</h2>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">{description}</p>
           </div>
         </div>
         <OAuthPopupBridge payload={payload} />

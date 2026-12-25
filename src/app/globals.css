@@ -5,7 +5,7 @@
   --primary-hover: #14b8c4;
   --primary-soft: #ddf8fa;
   --teal: #14b8c4;
-  --teal-dark: #0f8f97;
+  --teal-dark: #0b7a82;
   --deep-teal: #0d5c63;
   --sidebar-bg: #073d3f;
   --sidebar-bg-top: #073d3f;
@@ -19,6 +19,7 @@
   --card-bg: #ffffff;
   --text-primary: #0f172a;
   --text-secondary: #64748b;
+  --text-body: #334155;
   --text-muted: #94a3b8;
   --border: #dcecef;
   --border-soft: #eaf5f7;
@@ -46,6 +47,10 @@
   --ip-success: var(--success);
   --ip-warning: var(--warning);
   --ip-danger: var(--error);
+  --ip-on-primary: #063a3d;
+  --ip-radius-card: 0.75rem;
+  --ip-radius-control: 0.5rem;
+  --ip-shadow-card: 0 1px 2px rgb(15 92 99 / 5%), 0 6px 20px rgb(15 92 99 / 5%);
 }
 
 @theme inline {
@@ -103,10 +108,15 @@ a {
   line-height: 1.5;
 }
 
-.manychat-shell input,
+.manychat-shell input:not([type="checkbox"], [type="radio"]),
 .manychat-shell select,
 .manychat-shell textarea {
   min-height: 2.5rem;
+}
+
+.manychat-shell input[type="checkbox"],
+.manychat-shell input[type="radio"] {
+  accent-color: var(--teal-dark);
 }
 
 .manychat-shell input:focus-visible,
@@ -118,37 +128,198 @@ a {
   outline-offset: 2px;
 }
 
-.ip-card {
-  border: 1px solid var(--ip-border);
-  background: var(--ip-surface);
-  border-radius: 0.5rem;
-  box-shadow: 0 8px 24px rgb(15 92 99 / 6%);
-}
+/* Shared admin vocabulary. Every signed-in page uses these instead of its own colours,
+   radii and shadows. They sit in the components layer so layout utilities still win. */
+@layer components {
+  .ip-card,
+  .ip-dashboard-card {
+    border: 1px solid var(--ip-border);
+    background: var(--ip-surface);
+    border-radius: var(--ip-radius-card);
+    box-shadow: var(--ip-shadow-card);
+  }
 
-.ip-button-primary {
-  background: var(--ip-primary);
-  color: #063a3d;
-}
+  /* Full-height work areas (inbox, contacts): fill the space left under the top bar and tabs. */
+  .ip-workspace {
+    min-height: calc(100dvh - 104px);
+  }
 
-.ip-button-primary:hover {
-  background: var(--ip-primary-hover);
-}
+  @media (min-width: 1024px) {
+    .ip-workspace {
+      height: calc(100dvh - 104px);
+      min-height: 0;
+    }
 
-.ip-button-secondary {
-  border: 1px solid var(--ip-border);
-  background: var(--ip-surface);
-  color: var(--ip-text-soft);
-}
+    .ip-main-content:has(> [data-testid="admin-section-tabs"]) .ip-workspace {
+      height: calc(100dvh - 165px);
+    }
+  }
 
-.ip-button-secondary:hover {
-  background: var(--ip-surface-hover);
-}
+  .ip-panel {
+    border: 1px solid var(--ip-border);
+    background: var(--ip-surface-muted);
+    border-radius: var(--ip-radius-control);
+  }
 
-.ip-dashboard-card {
-  border: 1px solid var(--border-soft);
-  background: var(--card-bg);
-  border-radius: 0.75rem;
-  box-shadow: 0 18px 44px rgb(15 92 99 / 8%);
+  .ip-empty {
+    border: 1px dashed var(--ip-border-strong);
+    background: var(--ip-surface-muted);
+    border-radius: var(--ip-radius-card);
+    padding: 2rem 1.25rem;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--text-secondary);
+  }
+
+  .ip-btn {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--ip-radius-control);
+    padding: 0.375rem 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    text-align: center;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .ip-btn:focus-visible {
+    outline: 2px solid var(--teal-dark);
+    outline-offset: 2px;
+  }
+
+  .ip-btn:disabled,
+  .ip-btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    border-color: var(--ip-border);
+    background: var(--ip-surface-hover);
+    color: var(--text-secondary);
+  }
+
+  .ip-btn-sm {
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .ip-btn-primary {
+    background: var(--ip-primary);
+    color: var(--ip-on-primary);
+  }
+
+  .ip-btn-primary:hover:not(:disabled) {
+    background: var(--ip-primary-hover);
+  }
+
+  .ip-btn-secondary {
+    border-color: var(--ip-border-strong);
+    background: var(--ip-surface);
+    color: var(--text-body);
+  }
+
+  .ip-btn-secondary:hover:not(:disabled) {
+    background: var(--ip-surface-hover);
+    color: var(--text-primary);
+  }
+
+  .ip-btn-danger {
+    background: #b91c1c;
+    color: #ffffff;
+  }
+
+  .ip-btn-danger:hover:not(:disabled) {
+    background: #991b1b;
+  }
+
+  .ip-btn-danger-outline {
+    border-color: #fecaca;
+    background: var(--ip-surface);
+    color: #b91c1c;
+  }
+
+  .ip-btn-danger-outline:hover:not(:disabled) {
+    background: #fef2f2;
+  }
+
+  .ip-input {
+    border: 1px solid var(--ip-border-strong);
+    border-radius: var(--ip-radius-control);
+    background: var(--ip-surface);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+  }
+
+  .ip-badge {
+    display: inline-flex;
+    width: fit-content;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    border: 1px solid var(--ip-border);
+    border-radius: 9999px;
+    background: var(--ip-surface-muted);
+    padding: 0.125rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    color: var(--text-secondary);
+  }
+
+  .ip-badge-info {
+    border-color: #b6eef2;
+    background: var(--ip-primary-soft);
+    color: var(--deep-teal);
+  }
+
+  .ip-badge-success {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #15803d;
+  }
+
+  .ip-badge-warning {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+  }
+
+  .ip-badge-danger {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  .ip-tab {
+    display: inline-flex;
+    min-height: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    border-bottom: 2px solid transparent;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .ip-tab:hover {
+    color: var(--text-primary);
+  }
+
+  .ip-tab[aria-current="page"] {
+    border-color: var(--teal-dark);
+    font-weight: 600;
+    color: var(--teal-dark);
+  }
 }
 
 .ip-sidebar-visual {
@@ -443,7 +614,14 @@ a {
 .manychat-shell textarea {
   background-color: var(--ip-surface);
   color: var(--ip-text);
-  border-color: var(--ip-border);
+  border-color: var(--ip-border-strong);
+}
+
+.manychat-shell table thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-secondary);
 }
 
 .manychat-shell pre,

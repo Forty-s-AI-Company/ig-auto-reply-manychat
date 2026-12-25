@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AdminShell } from "@/components/AdminShell";
 import { AdminPayoutDecisionButtons } from "@/components/AdminPayoutDecisionButtons";
 import { requireUser } from "@/lib/auth";
@@ -6,6 +5,7 @@ import { formatTwd } from "@/lib/billing";
 import { getDb } from "@/lib/db";
 import { isPlatformAdmin } from "@/lib/platform-admin";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { EmptyState, PageIntro } from "@/components/ui/admin";
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("zh-TW", {
@@ -32,9 +32,9 @@ function formatPayoutStatus(status: string) {
 }
 
 function statusClass(status: string) {
-  if (status === "paid" || status === "approved" || status === "batched") return "bg-green-50 text-green-700";
-  if (status === "failed" || status === "rejected" || status === "cancelled") return "bg-red-50 text-red-700";
-  return "bg-amber-50 text-amber-800";
+  if (status === "paid" || status === "approved" || status === "batched") return "ip-badge-success";
+  if (status === "failed" || status === "rejected" || status === "cancelled") return "ip-badge-danger";
+  return "ip-badge-warning";
 }
 
 export default async function AdminPayoutsPage() {
@@ -42,7 +42,7 @@ export default async function AdminPayoutsPage() {
   if (!isPlatformAdmin(user)) {
     return (
       <AdminShell title="管理後台">
-        <p>僅管理員可查看。</p>
+        <EmptyState>僅管理員可查看。</EmptyState>
       </AdminShell>
     );
   }
@@ -53,39 +53,20 @@ export default async function AdminPayoutsPage() {
   });
 
   return (
-    <AdminShell
-      title="分潤審核（內部）"
-      headerRight={
-        <div className="flex flex-wrap justify-end gap-2">
-          <Link
-            className="inline-flex h-10 items-center rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
-            href="/admin/invoices"
-          >
-            帳單退款處理
-          </Link>
-          <Link
-            className="inline-flex h-10 items-center rounded-md bg-[var(--primary)] px-3 text-sm font-semibold text-[#063a3d] transition hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
-            href="/admin/payouts/batches"
-          >
-            內部對帳批次
-          </Link>
-        </div>
-      }
-    >
-      <section className="ip-dashboard-card overflow-hidden">
-        <div className="border-b border-[var(--border-soft)] px-4 py-4">
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">受控分潤審核</h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            這是內部保留的受控分潤審核面板，不屬於目前公開銷售主線。核准只代表進入內部對帳批次，不會自動匯款。
-          </p>
-          <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
-            目前公開產品只提供推薦折抵；這裡的核准 / 退回是營運審核紀錄，不會觸發銀行匯款、金流付款或現金提領。
-          </p>
+    <AdminShell title="分潤審核（內部）">
+      <div className="space-y-5">
+      <PageIntro
+        description="這是內部保留的受控分潤審核面板，不屬於目前公開銷售主線。核准只代表進入內部對帳批次，不會自動匯款。"
+        note={
           <p className="mt-2 text-xs leading-5 text-[var(--text-muted)] sm:hidden">
             表格可左右滑動查看 Email、金額、狀態與操作。
           </p>
-        </div>
-
+        }
+      />
+      <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-900">
+            目前公開產品只提供推薦折抵；這裡的核准 / 退回是營運審核紀錄，不會觸發銀行匯款、金流付款或現金提領。
+      </p>
+      <section className="ip-dashboard-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="border-b border-[var(--border-soft)] bg-[var(--ip-surface-muted)] text-[var(--text-secondary)]">
@@ -109,7 +90,7 @@ export default async function AdminPayoutsPage() {
                   </td>
                   <td className="px-4 py-3 font-semibold text-[var(--text-primary)]">{formatTwd(request.amount)}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(request.status)}`}>
+                    <span className={`ip-badge ${statusClass(request.status)}`}>
                       {formatPayoutStatus(request.status)}
                     </span>
                   </td>
@@ -138,6 +119,7 @@ export default async function AdminPayoutsPage() {
           </table>
         </div>
       </section>
+      </div>
     </AdminShell>
   );
 }

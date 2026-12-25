@@ -47,6 +47,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AutomationScopeBanner } from "@/components/AutomationScopeBanner";
 import { findUnfilledPlaceholders } from "@/lib/automation/placeholders";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { PageIntro } from "@/components/ui/admin";
 
 type StepType = "send_message" | "add_tag" | "remove_tag" | "wait" | "condition" | "ai_reply" | "set_field";
 type TriggerType = "keyword" | "new_contact" | "manual" | "webhook";
@@ -1183,21 +1184,21 @@ function FlowNode({ id, data, selected }: NodeProps<Node<FlowNodeData>>) {
       onClick={notifySelection}
       data-testid={`flow-node-${id}`}
       className={`max-w-[280px] cursor-pointer rounded-md border bg-white p-4 shadow-md transition ${
-        selected ? "border-emerald-500 ring-2 ring-emerald-200" : isTrigger ? "border-emerald-300" : "border-zinc-200"
+        selected ? "border-green-500 ring-2 ring-green-200" : isTrigger ? "border-green-300" : "border-[var(--ip-border)]"
       }`}
       style={{ width: flowNodeWidth }}
     >
-      {!isTrigger ? <Handle type="target" position={Position.Left} className="!h-4 !w-4 !border-2 !bg-blue-500" /> : null}
+      {!isTrigger ? <Handle type="target" position={Position.Left} className="!h-4 !w-4 !border-2 !bg-[var(--primary)]" /> : null}
       <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-zinc-100">
-          {isTrigger ? <Sparkles className="h-5 w-5 text-emerald-600" /> : <IconByName name={iconName} className="h-5 w-5 text-blue-600" />}
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--ip-surface-hover)]">
+          {isTrigger ? <Sparkles className="h-5 w-5 text-green-600" /> : <IconByName name={iconName} className="h-5 w-5 text-[var(--teal-dark)]" />}
         </div>
         <div className="min-w-0">
-          <p className="font-medium text-zinc-950">{data.label}</p>
-          <p className="mt-1 line-clamp-2 text-sm leading-5 text-zinc-500">{data.summary}</p>
+          <p className="font-medium text-[var(--text-primary)]">{data.label}</p>
+          <p className="mt-1 line-clamp-2 text-sm leading-5 text-[var(--text-secondary)]">{data.summary}</p>
         </div>
       </div>
-      <Handle type="source" position={Position.Right} className="!h-4 !w-4 !border-2 !bg-blue-500" />
+      <Handle type="source" position={Position.Right} className="!h-4 !w-4 !border-2 !bg-[var(--primary)]" />
     </div>
   );
 }
@@ -1238,25 +1239,25 @@ function StepConfigEditor({
     return (
       <div className="space-y-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">步驟 1 / 3</p>
-          <h3 className="mt-2 text-xl font-semibold text-zinc-950">{triggerScopeLabels[draft.triggerScope].heading}</h3>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">步驟 1 / 3</p>
+          <h3 className="mt-2 text-lg font-semibold text-[var(--text-primary)]">{triggerScopeLabels[draft.triggerScope].heading}</h3>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             {draft.triggerScope === "dm"
               ? "設定哪些 IG 私訊要進入這個自動化。"
               : "選擇哪些 IG 貼文或 Reels 的留言要進入這個自動化。"}
           </p>
         </div>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-zinc-700">自動化名稱</span>
+          <span className="mb-1 block font-medium text-[var(--text-body)]">自動化名稱</span>
           <input
             value={draft.name}
             onChange={(event) => onDraftChange({ ...draft, name: event.target.value })}
-            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
+            className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
           />
         </label>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium text-zinc-700">觸發來源</p>
+          <p className="text-sm font-medium text-[var(--text-body)]">觸發來源</p>
           <div className="grid gap-2" role="radiogroup" aria-label="觸發來源">
             {(["all", "dm", "comment"] as const).map((scope) => (
               <button
@@ -1268,12 +1269,12 @@ function StepConfigEditor({
                 data-testid={`trigger-scope-${scope}`}
                 className={`rounded-md border p-3 text-left transition ${
                   draft.triggerScope === scope
-                    ? "border-blue-500 bg-blue-50 ring-1 ring-blue-200"
-                    : "border-zinc-200 bg-white hover:border-blue-200 hover:bg-zinc-50"
+                    ? "border-[var(--primary)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary)]"
+                    : "border-[var(--ip-border)] bg-white hover:border-[#b6eef2] hover:bg-[var(--ip-surface-muted)]"
                 }`}
               >
-                <span className="block font-medium text-zinc-950">{triggerScopeLabels[scope].option}</span>
-                <span className="mt-1 block text-xs leading-5 text-zinc-500">{triggerScopeLabels[scope].description}</span>
+                <span className="block font-medium text-[var(--text-primary)]">{triggerScopeLabels[scope].option}</span>
+                <span className="mt-1 block text-xs leading-5 text-[var(--text-secondary)]">{triggerScopeLabels[scope].description}</span>
               </button>
             ))}
           </div>
@@ -1283,14 +1284,14 @@ function StepConfigEditor({
           <>
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-medium text-zinc-700">貼文範圍</p>
+            <p className="text-sm font-medium text-[var(--text-body)]">貼文範圍</p>
             <button
               type="button"
               onClick={onRefreshMedia}
               disabled={mediaLoading}
               title={mediaLoading ? "正在抓取 Instagram 貼文，請稍候。" : "重新抓取 Instagram 貼文"}
               data-testid="trigger-fetch-media"
-              className="inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-50 disabled:opacity-60"
+              className="ip-btn ip-btn-secondary ip-btn-sm"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${mediaLoading ? "animate-spin" : ""}`} aria-hidden="true" />
               抓取貼文
@@ -1305,24 +1306,24 @@ function StepConfigEditor({
                 data-testid={`trigger-post-mode-${option.value}`}
                 className={`rounded-md border p-3 text-left transition ${
                   draft.postSelectionMode === option.value
-                    ? "border-blue-500 bg-blue-50 ring-1 ring-blue-200"
-                    : "border-zinc-200 bg-white hover:border-blue-200 hover:bg-zinc-50"
+                    ? "border-[var(--primary)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary)]"
+                    : "border-[var(--ip-border)] bg-white hover:border-[#b6eef2] hover:bg-[var(--ip-surface-muted)]"
                 }`}
               >
                 <span className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-zinc-950">{option.label}</span>
+                  <span className="font-medium text-[var(--text-primary)]">{option.label}</span>
                   {option.badge ? <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">專業版</span> : null}
                 </span>
-                <span className="mt-1 block text-xs leading-5 text-zinc-500">{option.description}</span>
+                <span className="mt-1 block text-xs leading-5 text-[var(--text-secondary)]">{option.description}</span>
               </button>
             ))}
           </div>
         </div>
 
         {draft.postSelectionMode === "specific" ? (
-          <div className="rounded-md border border-zinc-200 p-3">
-            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-zinc-700">
-              <ImageIcon className="h-4 w-4 text-blue-600" />
+          <div className="rounded-md border border-[var(--ip-border)] p-3">
+            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-[var(--text-body)]">
+              <ImageIcon className="h-4 w-4 text-[var(--teal-dark)]" />
               選擇貼文
             </div>
             {mediaError ? (
@@ -1345,7 +1346,7 @@ function StepConfigEditor({
                   selectedPostLabel: selected ? mediaTitle(selected) : "選擇指定貼文或 Reels",
                 });
               }}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-950 outline-none focus:border-blue-500"
+              className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
             >
               <option value="">{mediaLoading ? "正在抓取貼文…" : "請選擇一篇貼文或 Reels"}</option>
               {mediaItems.map((item) => (
@@ -1355,7 +1356,7 @@ function StepConfigEditor({
               ))}
             </select>
             {draft.selectedPostId ? (
-              <p className="mt-2 text-xs leading-5 text-zinc-500">目前選擇：{draft.selectedPostLabel || draft.selectedPostId}</p>
+              <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">目前選擇：{draft.selectedPostLabel || draft.selectedPostId}</p>
             ) : null}
           </div>
         ) : null}
@@ -1363,30 +1364,30 @@ function StepConfigEditor({
         ) : null}
 
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-zinc-700">{draft.triggerScope === "dm" ? "私訊關鍵字" : "觸發關鍵字"}</span>
+          <span className="mb-1 block font-medium text-[var(--text-body)]">{draft.triggerScope === "dm" ? "私訊關鍵字" : "觸發關鍵字"}</span>
           <input
             value={draft.keywords}
             onChange={(event) => onDraftChange({ ...draft, keywords: event.target.value })}
             data-testid="trigger-keywords"
-            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
+            className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
           />
-          <span className="mt-1 block text-xs leading-5 text-zinc-500">多個關鍵字用逗號分隔；輸入 * 代表所有訊息都觸發。</span>
+          <span className="mt-1 block text-xs leading-5 text-[var(--text-secondary)]">多個關鍵字用逗號分隔；輸入 * 代表所有訊息都觸發。</span>
         </label>
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-zinc-700">比對方式</span>
+            <span className="mb-1 block font-medium text-[var(--text-body)]">比對方式</span>
             <select
               value={draft.match}
               onChange={(event) => onDraftChange({ ...draft, match: event.target.value === "exact" ? "exact" : "contains" })}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
+              className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
             >
               <option value="contains">包含任一關鍵字</option>
               <option value="exact">完全符合</option>
             </select>
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-zinc-700">延遲秒數</span>
+            <span className="mb-1 block font-medium text-[var(--text-body)]">延遲秒數</span>
             <input
               type="number"
               min="0"
@@ -1394,13 +1395,13 @@ function StepConfigEditor({
               onChange={(event) => onDraftChange({ ...draft, delaySeconds: Number(event.target.value) })}
               disabled={!draft.delayEnabled}
               data-testid="trigger-delay-seconds"
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500 disabled:bg-zinc-100"
+              className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)] disabled:bg-[var(--ip-surface-hover)]"
             />
           </label>
         </div>
 
         <div className="grid gap-2">
-          <label className="flex items-center gap-2 rounded-md border border-zinc-200 p-3 text-sm text-zinc-700">
+          <label className="flex items-center gap-2 rounded-md border border-[var(--ip-border)] p-3 text-sm text-[var(--text-body)]">
             <input
               type="checkbox"
               checked={draft.delayEnabled}
@@ -1409,7 +1410,7 @@ function StepConfigEditor({
             />
             延遲後再執行自動化
           </label>
-          <div className="rounded-md border border-zinc-200 p-3 text-sm text-zinc-500">
+          <div className="rounded-md border border-[var(--ip-border)] p-3 text-sm text-[var(--text-secondary)]">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
@@ -1419,14 +1420,14 @@ function StepConfigEditor({
                 aria-describedby="trigger-auto-like-reason"
                 data-testid="trigger-auto-like"
               />
-              <Heart className="h-4 w-4 text-zinc-400" />
+              <Heart className="h-4 w-4 text-[var(--text-muted)]" />
               自動幫符合條件的留言按讚
             </label>
             <p id="trigger-auto-like-reason" className="mt-1 text-xs leading-5">
               Meta 不開放以 Instagram 登入連結的帳號自動按讚，因此暫不提供。公開回覆與私訊不受影響。
             </p>
           </div>
-          <label className="flex items-center gap-2 rounded-md border border-zinc-200 p-3 text-sm text-zinc-700">
+          <label className="flex items-center gap-2 rounded-md border border-[var(--ip-border)] p-3 text-sm text-[var(--text-body)]">
             <input
               type="checkbox"
               checked={draft.publicReplyEnabled}
@@ -1439,17 +1440,17 @@ function StepConfigEditor({
 
         {draft.publicReplyEnabled ? (
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-zinc-700">公開回覆內容</span>
+            <span className="mb-1 block font-medium text-[var(--text-body)]">公開回覆內容</span>
             <textarea
               value={draft.publicReplyText}
               onChange={(event) => onDraftChange({ ...draft, publicReplyText: event.target.value })}
               rows={3}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
+              className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
             />
           </label>
         ) : null}
 
-        <label className="flex items-center gap-2 rounded-md border border-zinc-200 p-3 text-sm text-zinc-700">
+        <label className="flex items-center gap-2 rounded-md border border-[var(--ip-border)] p-3 text-sm text-[var(--text-body)]">
           <input
             type="checkbox"
             checked={draft.enabled}
@@ -1482,44 +1483,44 @@ function StepConfigEditor({
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">步驟 {step.order}</p>
-        <h3 className="mt-2 text-xl font-semibold text-zinc-950">{stepMeta[step.type].label}</h3>
-        <p className="mt-1 text-sm text-zinc-500">{stepMeta[step.type].description}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">步驟 {step.order}</p>
+        <h3 className="mt-2 text-lg font-semibold text-[var(--text-primary)]">{stepMeta[step.type].label}</h3>
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">{stepMeta[step.type].description}</p>
       </div>
 
       {step.type === "send_message" ? (
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-zinc-700">訊息內容</span>
+          <span className="mb-1 block font-medium text-[var(--text-body)]">訊息內容</span>
           <textarea
             value={String(step.configJson.text || "")}
             onChange={(event) => updateConfig({ ...step.configJson, text: event.target.value })}
             rows={8}
             placeholder="輸入要傳送給顧客的訊息…"
-            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
+            className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
           />
         </label>
       ) : null}
 
       {step.type === "add_tag" || step.type === "remove_tag" ? (
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-zinc-700">標籤名稱</span>
+          <span className="mb-1 block font-medium text-[var(--text-body)]">標籤名稱</span>
           <input
             value={String(step.configJson.tagName || "")}
             onChange={(event) => updateConfig({ ...step.configJson, tagName: event.target.value })}
-            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
+            className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
           />
         </label>
       ) : null}
 
       {step.type === "wait" ? (
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-zinc-700">等待秒數</span>
+          <span className="mb-1 block font-medium text-[var(--text-body)]">等待秒數</span>
           <input
             type="number"
             min="1"
             value={String(step.configJson.seconds || 5)}
             onChange={(event) => updateConfig({ ...step.configJson, seconds: Number(event.target.value) })}
-            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
+            className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
           />
         </label>
       ) : null}
@@ -1527,11 +1528,11 @@ function StepConfigEditor({
       {step.type === "condition" ? (
         <div className="grid gap-3">
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-zinc-700">來源</span>
+            <span className="mb-1 block font-medium text-[var(--text-body)]">來源</span>
             <select
               value={String(step.configJson.source || "inboundText")}
               onChange={(event) => updateConfig({ ...step.configJson, source: event.target.value })}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
+              className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
             >
               <option value="commentText">IG 留言內容</option>
               <option value="inboundText">用戶訊息</option>
@@ -1540,11 +1541,11 @@ function StepConfigEditor({
             </select>
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-zinc-700">條件</span>
+            <span className="mb-1 block font-medium text-[var(--text-body)]">條件</span>
             <select
               value={String(step.configJson.operator || "contains")}
               onChange={(event) => updateConfig({ ...step.configJson, operator: event.target.value })}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
+              className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
             >
               <option value="contains">包含</option>
               <option value="not_contains">不包含</option>
@@ -1553,11 +1554,11 @@ function StepConfigEditor({
             </select>
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-zinc-700">比對值</span>
+            <span className="mb-1 block font-medium text-[var(--text-body)]">比對值</span>
             <input
               value={String(step.configJson.value || "")}
               onChange={(event) => updateConfig({ ...step.configJson, value: event.target.value })}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
+              className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
             />
           </label>
         </div>
@@ -1566,11 +1567,11 @@ function StepConfigEditor({
       {step.type === "set_field" ? (
         <div className="grid gap-3">
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-zinc-700">欄位</span>
+            <span className="mb-1 block font-medium text-[var(--text-body)]">欄位</span>
             <select
               value={String(step.configJson.field || "email")}
               onChange={(event) => updateConfig({ ...step.configJson, field: event.target.value })}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
+              className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
             >
               <option value="displayName">顯示名稱</option>
               <option value="username">使用者名稱</option>
@@ -1580,18 +1581,18 @@ function StepConfigEditor({
             </select>
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-zinc-700">值</span>
+            <span className="mb-1 block font-medium text-[var(--text-body)]">值</span>
             <input
               value={String(step.configJson.value || "")}
               onChange={(event) => updateConfig({ ...step.configJson, value: event.target.value })}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-zinc-950 outline-none focus:border-blue-500"
+              className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
             />
           </label>
         </div>
       ) : null}
 
       {step.type === "ai_reply" ? (
-        <div className="rounded-md border border-blue-100 bg-blue-50 p-3 text-sm leading-6 text-blue-900">
+        <div className="rounded-md border border-[#b6eef2] bg-[var(--primary-soft)] p-3 text-sm leading-6 text-[var(--deep-teal)]">
           這個節點會依照知識庫與 AI 設定自動產生回覆。下一階段可以再把模型、語氣、資料來源做成細項設定。
         </div>
       ) : null}
@@ -1935,8 +1936,22 @@ function FlowBuilderInner({
     const emptyMessage = selectedFolder ? "這裡還沒有內容" : "尚未建立自動化";
 
     return (
-      <div className="w-full bg-[var(--ip-bg)] pb-10 text-[var(--ip-text)]">
-        <div className="px-4 pt-4 lg:px-6">
+      <div className="w-full space-y-5 pb-10 text-[var(--ip-text)]">
+        <PageIntro
+          description="設定訊息、留言與關鍵字觸發的自動回覆流程。"
+          actions={
+            <button
+              type="button"
+              onClick={() => setTemplateDialogOpen(true)}
+              data-testid="automation-header-create-cta"
+              className="ip-btn ip-btn-primary"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              新增自動化
+            </button>
+          }
+        />
+        <div>
           <AutomationScopeBanner
             badgeLabel="工作區共用"
             notice={
@@ -1949,22 +1964,7 @@ function FlowBuilderInner({
             testId="automation-scope-notice"
           />
         </div>
-        <div className="border-b border-[var(--ip-border)] bg-[var(--ip-surface)] px-4 py-4 lg:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[28px] font-bold text-[var(--ip-text)]">自動化</h2>
-            <button
-              type="button"
-              onClick={() => setTemplateDialogOpen(true)}
-              data-testid="automation-header-create-cta"
-              className="ip-button-primary inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ip-ring)] focus-visible:ring-offset-2"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              新增自動化
-            </button>
-          </div>
-        </div>
-
-        <div className="w-full px-4 py-5 lg:px-6">
+        <div className="w-full">
           <div className="grid gap-5 xl:grid-cols-[220px_minmax(0,1fr)]">
             <aside className="min-w-0">
               <nav className="ip-card p-2 xl:sticky xl:top-[76px]" aria-label="自動化分類">
@@ -1981,7 +1981,7 @@ function FlowBuilderInner({
                       }
                     }}
                     className={`flex w-full items-start gap-3 rounded-md px-3 py-3 text-left transition ${
-                      activeTab === tab.id ? "bg-[var(--ip-surface-hover)] text-[var(--ip-text)]" : "text-[var(--ip-text-soft)] hover:bg-[var(--ip-surface-muted)]"
+                      activeTab === tab.id ? "bg-[var(--primary-soft)] text-[var(--deep-teal)]" : "text-[var(--ip-text-soft)] hover:bg-[var(--ip-surface-muted)]"
                     }`}
                     title={tab.description}
                   >
@@ -1999,7 +1999,7 @@ function FlowBuilderInner({
             </aside>
 
             <section className="min-w-0">
-              <div className="mb-4 flex flex-wrap items-center gap-3 text-2xl font-bold text-[var(--ip-text)]">
+              <div className="mb-4 flex flex-wrap items-center gap-2 text-base font-semibold text-[var(--ip-text)]">
                 {selectedFolder ? (
                   <>
                     <button
@@ -2008,7 +2008,7 @@ function FlowBuilderInner({
                         setSelectedFolderId(null);
                         setView("overview");
                       }}
-                      className="text-lg font-medium text-[var(--ip-muted)] hover:text-[var(--ip-primary)]"
+                      className="font-medium text-[var(--ip-muted)] hover:text-[var(--teal-dark)]"
                     >
                       我的自動化
                     </button>
@@ -2060,7 +2060,7 @@ function FlowBuilderInner({
                   <button
                     type="button"
                     onClick={() => setFolderDialogOpen(true)}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-dashed border-[var(--ip-primary)] px-4 text-sm font-semibold text-[var(--ip-primary)] hover:bg-[var(--ip-primary-soft)]"
+                    className="ip-btn ip-btn-secondary"
                   >
                     <Plus className="h-4 w-4" />
                     新增資料夾
@@ -2073,7 +2073,7 @@ function FlowBuilderInner({
                       aria-describedby="automation-trash-disabled-reason"
                       data-testid="automation-trash-disabled"
                       title="功能即將推出"
-                      className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-md px-3 text-sm font-semibold text-[var(--ip-muted-2)] opacity-70"
+                      className="ip-btn ip-btn-secondary"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                       回收桶
@@ -2095,7 +2095,7 @@ function FlowBuilderInner({
                         setSelectedFolderId(folder.id);
                         setView("folder");
                       }}
-                      className="flex items-center justify-between rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface)] p-4 text-left shadow-sm hover:border-[var(--ip-primary)]"
+                      className="flex items-center justify-between ip-card p-4 text-left hover:border-[var(--ip-primary)]"
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         <Folder className="h-6 w-6 shrink-0 text-[var(--ip-primary)]" />
@@ -2125,14 +2125,14 @@ function FlowBuilderInner({
                     <article
                       key={item.id}
                       data-testid={`automation-item-${item.triggerType}`}
-                      className="rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface)] p-4 shadow-sm"
+                      className="ip-card p-4"
                     >
                       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_90px_80px_130px_36px] md:items-center">
                         <button type="button" onClick={() => loadAutomation(item)} className="min-w-0 text-left">
                           <span className="flex flex-wrap items-center gap-2">
                             <span
-                              className={`rounded px-2 py-1 text-xs font-bold ${
-                                item.enabled ? "bg-emerald-50 text-emerald-700" : "bg-[#eeeeee] text-[#667085]"
+                              className={`ip-badge ${
+                                item.enabled ? "ip-badge-success" : ""
                               }`}
                             >
                               {item.enabled ? "啟用" : "已停止"}
@@ -2160,7 +2160,7 @@ function FlowBuilderInner({
                   ))
                 ) : (
                   <div
-                    className="rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface)] p-8 text-center text-lg text-[var(--ip-text)] shadow-sm"
+                    className="ip-empty"
                     data-testid="automation-list-empty"
                   >
                     {search || triggerFilter !== "all" || statusFilter !== "all" ? (
@@ -2170,7 +2170,7 @@ function FlowBuilderInner({
                       </>
                     ) : (
                       <>
-                        <p>{emptyMessage}</p>
+                        <p className="font-semibold text-[var(--text-primary)]">{emptyMessage}</p>
                         <p className="mx-auto mt-2 max-w-xl text-sm font-normal leading-6 text-[var(--ip-muted)]">
                           新工作區可以先從 Instagram 預設回覆或空白流程開始；建立後會出現在這裡，也會同步到首頁的最近自動化。
                         </p>
@@ -2180,7 +2180,7 @@ function FlowBuilderInner({
                             onClick={() => setTemplateDialogOpen(true)}
                             data-testid="automation-empty-create-cta"
                             aria-label="從空狀態新增自動化"
-                            className="inline-flex h-10 items-center justify-center rounded-md bg-[#006fe6] px-4 text-sm font-semibold text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                            className="ip-btn ip-btn-primary"
                           >
                             新增自動化
                           </button>
@@ -2188,7 +2188,7 @@ function FlowBuilderInner({
                             type="button"
                             onClick={() => setActiveTab("basic")}
                             data-testid="automation-empty-basic-cta"
-                            className="inline-flex h-10 items-center justify-center rounded-md border border-[#d7dbe0] bg-white px-4 text-sm font-semibold text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                            className="ip-btn ip-btn-secondary"
                           >
                             查看基礎流程
                           </button>
@@ -2204,21 +2204,21 @@ function FlowBuilderInner({
               {activeTab === "basic" ? (
             <div className="grid gap-3">
               {basicAutomations.map((basic) => (
-                <article key={basic.title} className="grid gap-4 rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface)] p-4 shadow-sm md:grid-cols-[minmax(0,1fr)_120px] md:items-center">
+                <article key={basic.title} className="grid gap-4 ip-card p-4 md:grid-cols-[minmax(0,1fr)_120px] md:items-center">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-[#eef0f3] px-2 py-1 text-xs font-semibold text-[#667085]">{basic.status}</span>
-                      <h3 className="text-base font-bold text-[var(--ip-text)]">{basic.title}</h3>
+                      <span className="ip-badge">{basic.status}</span>
+                      <h3 className="text-base font-semibold text-[var(--ip-text)]">{basic.title}</h3>
                     </div>
                     <p className="mt-2 max-w-4xl text-sm leading-6 text-[var(--ip-muted)]">{basic.description}</p>
                     {basic.disabledReason ? (
-                      <p id={`${basic.testId}-reason`} className="mt-2 text-xs leading-5 text-[#667085]">
+                      <p id={`${basic.testId}-reason`} className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">
                         {basic.disabledReason}
                       </p>
                     ) : null}
                   </div>
                   {basic.href ? (
-                    <a href={basic.href} className="ip-button-primary inline-flex h-10 items-center justify-center rounded-md px-4 text-sm font-semibold">
+                    <a href={basic.href} className="ip-btn ip-btn-primary">
                       {basic.action}
                     </a>
                   ) : basic.disabledReason ? (
@@ -2229,12 +2229,12 @@ function FlowBuilderInner({
                       aria-disabled="true"
                       aria-describedby={`${basic.testId}-reason`}
                       data-testid={basic.testId}
-                      className="inline-flex h-10 items-center justify-center rounded-md border border-dashed border-[var(--ip-border)] px-4 text-sm font-semibold text-[var(--ip-muted-2)] opacity-70"
+                      className="ip-btn ip-btn-secondary"
                     >
                       {basic.action}
                     </button>
                   ) : (
-                    <button type="button" className="ip-button-secondary inline-flex h-10 items-center justify-center rounded-md px-4 text-sm font-semibold">
+                    <button type="button" className="ip-btn ip-btn-secondary">
                       {basic.action}
                     </button>
                   )}
@@ -2244,12 +2244,12 @@ function FlowBuilderInner({
               ) : null}
 
               {activeTab === "sequences" ? (
-            <div className="flex min-h-[420px] items-center justify-center rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface)] p-8 text-center shadow-sm">
+            <div className="flex min-h-[420px] items-center justify-center ip-card p-8 text-center">
               <div className="max-w-lg">
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-cyan-100 text-cyan-700">
-                  <Workflow className="h-10 w-10" />
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--primary-soft)] text-[var(--teal-dark)]">
+                  <Workflow className="h-6 w-6" />
                 </div>
-                <h3 className="mt-6 text-2xl font-bold text-[var(--ip-text)]">建立第一個序列流程</h3>
+                <h3 className="mt-6 text-base font-semibold text-[var(--ip-text)]">建立第一個序列流程</h3>
                 <p className="mt-3 text-sm leading-6 text-[var(--ip-muted)]">
                   序列流程用來在一段時間內自動傳送多則訊息，例如歡迎流程、課程通知、名單培養或活動提醒。
                 </p>
@@ -2261,13 +2261,13 @@ function FlowBuilderInner({
                     aria-disabled="true"
                     aria-describedby="automation-sequence-disabled-reason"
                     data-testid="automation-sequence-disabled"
-                    className="ip-button-secondary mt-5 inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold opacity-70"
+                    className="ip-btn ip-btn-secondary mt-5"
                   >
                     <Plus className="h-4 w-4" />
                     完整版開放
                   </button>
                 ) : (
-                  <a href="/sequences" className="ip-button-primary mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold">
+                  <a href="/sequences" className="ip-btn ip-btn-primary mt-5">
                     <Plus className="h-4 w-4" />
                     新增序列
                   </a>
@@ -2293,8 +2293,8 @@ function FlowBuilderInner({
               data-testid="automation-template-dialog"
               className="flex max-h-[88vh] w-full max-w-6xl flex-col overflow-hidden overscroll-contain rounded-md bg-white shadow-2xl"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-[#d7dbe0] px-4 py-3">
-                <h3 id="automation-template-dialog-title" className="text-xl font-bold text-[#202124]">自動化模板</h3>
+              <div className="flex items-center justify-between gap-3 border-b border-[var(--ip-border)] px-4 py-3">
+                <h3 id="automation-template-dialog-title" className="text-lg font-semibold text-[var(--text-primary)]">自動化模板</h3>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -2303,7 +2303,7 @@ function FlowBuilderInner({
                       loadAutomation();
                     }}
                     data-testid="automation-template-blank-start"
-                    className="inline-flex h-9 items-center gap-2 rounded-md border border-[#d7dbe0] px-3 text-sm font-semibold text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                    className="ip-btn ip-btn-secondary"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     從空白開始
@@ -2312,15 +2312,15 @@ function FlowBuilderInner({
                     type="button"
                     onClick={() => setTemplateDialogOpen(false)}
                     aria-label="關閉模板選擇"
-                    className="rounded-md p-2 text-[#4b5563] hover:bg-[#f5f5f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                    className="rounded-md p-2 text-[var(--text-body)] hover:bg-[var(--ip-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                   >
                     <X className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
-              <div className="border-b border-[#edf0f2] p-4">
-                <label className="flex h-10 items-center gap-2 rounded-md border border-[#d7dbe0] bg-white px-3 text-sm">
-                  <Search className="h-4 w-4 text-[#667085]" />
+              <div className="border-b border-[var(--border-soft)] p-4">
+                <label className="flex h-10 items-center gap-2 rounded-md border border-[var(--ip-border)] bg-white px-3 text-sm">
+                  <Search className="h-4 w-4 text-[var(--text-secondary)]" />
                   <input
                     name="automation-template-search"
                     autoComplete="off"
@@ -2332,18 +2332,18 @@ function FlowBuilderInner({
                 </label>
               </div>
               <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden md:grid-cols-[220px_minmax(0,1fr)]">
-                <aside className="border-b border-[#edf0f2] p-3 md:overflow-y-auto md:border-b-0 md:border-r">
+                <aside className="border-b border-[var(--border-soft)] p-3 md:overflow-y-auto md:border-b-0 md:border-r">
                   <div className="flex gap-2 overflow-x-auto md:block md:space-y-1">
                     {templateCategories.map((category, index) => {
                       const showGroup = category.group && templateCategories[index - 1]?.group !== category.group;
                       return (
                         <div key={category.id} className="md:block">
-                          {showGroup ? <p className="hidden px-2 pb-1 pt-4 text-xs font-bold text-[#667085] md:block">{category.group}</p> : null}
+                          {showGroup ? <p className="hidden px-2 pb-1 pt-4 text-xs font-bold text-[var(--text-secondary)] md:block">{category.group}</p> : null}
                           <button
                             type="button"
                             onClick={() => setTemplateCategory(category.id)}
                             className={`whitespace-nowrap rounded-md px-3 py-2 text-left text-sm font-medium md:w-full ${
-                              templateCategory === category.id ? "bg-[#d9d9d9] text-[#202124]" : "text-[#4b5563] hover:bg-[#f2f4f7]"
+                              templateCategory === category.id ? "bg-[var(--primary-soft)] text-[var(--text-primary)]" : "text-[var(--text-body)] hover:bg-[var(--ip-surface-hover)]"
                             }`}
                           >
                             {category.label}
@@ -2355,27 +2355,27 @@ function FlowBuilderInner({
                 </aside>
                 <main className="min-h-0 overflow-y-auto p-4">
                   <div className="mb-3 flex items-center justify-between gap-3">
-                    <h4 className="text-lg font-bold text-[#202124]">
+                    <h4 className="text-lg font-bold text-[var(--text-primary)]">
                       {templateCategories.find((category) => category.id === templateCategory)?.label || "所有模板"}
                     </h4>
-                    <span className="text-sm text-[#667085]">{visibleTemplates.length} 個模板</span>
+                    <span className="text-sm text-[var(--text-secondary)]">{visibleTemplates.length} 個模板</span>
                   </div>
                   <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
                     {visibleTemplates.map((template) => (
-                      <article key={template.id} className="flex min-h-[190px] flex-col rounded-md border border-[#e4e7ec] bg-white p-4 shadow-sm">
+                      <article key={template.id} className="flex min-h-[190px] flex-col rounded-md border border-[var(--border-soft)] bg-white p-4 shadow-sm">
                         <div className="flex items-start justify-between gap-3">
-                          <h5 className="text-base font-bold text-[#202124]">{template.title}</h5>
-                          {template.badge ? <span className="rounded bg-[#fff7ed] px-2 py-1 text-[11px] font-bold text-[#b45309]">{template.badge}</span> : null}
+                          <h5 className="text-base font-bold text-[var(--text-primary)]">{template.title}</h5>
+                          {template.badge ? <span className="rounded bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-800">{template.badge}</span> : null}
                         </div>
-                        <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#667085]">{template.description}</p>
-                        <div className="mt-4 flex flex-wrap gap-2 text-xs text-[#667085]">
-                          <span className="rounded bg-[#f2f4f7] px-2 py-1">{template.kind}</span>
-                          <span className="rounded bg-[#eef6ff] px-2 py-1 text-[#006fe6]">{template.triggerLabel}</span>
+                        <p className="mt-2 line-clamp-3 text-sm leading-6 text-[var(--text-secondary)]">{template.description}</p>
+                        <div className="mt-4 flex flex-wrap gap-2 text-xs text-[var(--text-secondary)]">
+                          <span className="rounded bg-[var(--ip-surface-hover)] px-2 py-1">{template.kind}</span>
+                          <span className="rounded bg-[var(--primary-soft)] px-2 py-1 text-[var(--teal-dark)]">{template.triggerLabel}</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => loadTemplate(template)}
-                          className="mt-auto inline-flex h-10 items-center justify-center rounded-md bg-[#0077e6] px-3 text-sm font-semibold text-white hover:bg-[#0064c8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                          className="ip-btn ip-btn-primary mt-auto"
                         >
                           使用模板
                         </button>
@@ -2383,7 +2383,7 @@ function FlowBuilderInner({
                     ))}
                   </div>
                   {!visibleTemplates.length ? (
-                    <div className="rounded-md border border-[#e4e7ec] p-8 text-center text-sm text-[#667085]">沒有符合條件的模板。</div>
+                    <div className="rounded-md border border-[var(--border-soft)] p-8 text-center text-sm text-[var(--text-secondary)]">沒有符合條件的模板。</div>
                   ) : null}
                 </main>
               </div>
@@ -2400,14 +2400,14 @@ function FlowBuilderInner({
               data-testid="automation-folder-dialog"
               className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-md bg-white shadow-xl"
             >
-              <div className="flex items-center justify-between border-b border-[#d7dbe0] px-5 py-4">
-                <h3 id="automation-folder-dialog-title" className="text-xl font-bold text-[#202124]">建立資料夾</h3>
-                <button type="button" onClick={() => setFolderDialogOpen(false)} aria-label="關閉建立資料夾" className="rounded-md p-2 hover:bg-[#f5f5f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2">
+              <div className="flex items-center justify-between border-b border-[var(--ip-border)] px-5 py-4">
+                <h3 id="automation-folder-dialog-title" className="text-lg font-semibold text-[var(--text-primary)]">建立資料夾</h3>
+                <button type="button" onClick={() => setFolderDialogOpen(false)} aria-label="關閉建立資料夾" className="rounded-md p-2 hover:bg-[var(--ip-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2">
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
               <div className="p-5">
-                <label className="block text-sm font-medium text-[#202124]">
+                <label className="block text-sm font-medium text-[var(--text-primary)]">
                   資料夾名稱
                   <input
                     name="automation-folder-name"
@@ -2418,15 +2418,15 @@ function FlowBuilderInner({
                       if (event.key === "Enter") void createFolder();
                     }}
                     placeholder="輸入資料夾名稱…"
-                    className="mt-3 h-12 w-full rounded-md border border-[#0077e6] px-3 text-base outline-none ring-1 ring-blue-100 focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                    className="mt-3 h-12 w-full rounded-md border border-[var(--primary)] px-3 text-base outline-none ring-1 ring-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
                   />
                 </label>
               </div>
-              <div className="flex items-center justify-between border-t border-[#d7dbe0] px-5 py-4">
+              <div className="flex items-center justify-between border-t border-[var(--ip-border)] px-5 py-4">
                 <button
                   type="button"
                   onClick={() => setFolderDialogOpen(false)}
-                  className="h-11 rounded-md border border-[#d7dbe0] px-4 text-base font-medium text-[#202124] hover:bg-[#f5f5f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+                  className="ip-btn ip-btn-secondary"
                 >
                   取消
                 </button>
@@ -2434,7 +2434,7 @@ function FlowBuilderInner({
                   type="button"
                   disabled={folderSaving}
                   onClick={createFolder}
-                  className="h-11 rounded-md bg-[#0077e6] px-5 text-base font-semibold text-white hover:bg-[#0064c8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#d7dbe0]"
+                  className="ip-btn ip-btn-primary"
                 >
                   {folderSaving ? "建立中…" : "建立"}
                 </button>
@@ -2455,7 +2455,7 @@ function FlowBuilderInner({
   }
 
   return (
-    <div className="min-h-[calc(100vh-112px)] w-full overflow-visible rounded-lg border border-zinc-200 bg-zinc-100 text-zinc-950 lg:h-[calc(100vh-112px)] lg:overflow-hidden">
+    <div className="ip-card min-h-[calc(100dvh-104px)] w-full overflow-visible text-[var(--text-primary)] lg:flex lg:h-[calc(100dvh-104px)] lg:flex-col lg:overflow-hidden">
       <div className="px-4 pt-4 lg:px-6">
         <AutomationScopeBanner
           badgeLabel="工作區共用"
@@ -2469,24 +2469,24 @@ function FlowBuilderInner({
           testId="automation-scope-notice"
         />
       </div>
-      <div className="flex min-h-16 flex-col gap-3 border-b border-zinc-200 bg-white px-3 py-3 sm:px-4 lg:flex-row lg:items-center lg:justify-between lg:py-0">
+      <div className="flex min-h-16 flex-col gap-3 border-b border-[var(--ip-border)] bg-white px-3 py-3 sm:px-4 lg:flex-row lg:items-center lg:justify-between lg:py-0">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => setView(selectedFolderId ? "folder" : "overview")}
             aria-label="返回自動化列表"
-            className="shrink-0 rounded-md p-2 text-zinc-500 hover:bg-zinc-100"
+            className="shrink-0 rounded-md p-2 text-[var(--text-secondary)] hover:bg-[var(--ip-surface-hover)]"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
           <div className="min-w-0">
-            <div className="flex min-w-0 items-center gap-1 text-xs text-zinc-500 sm:gap-2 sm:text-sm">
+            <div className="flex min-w-0 items-center gap-1 text-xs text-[var(--text-secondary)] sm:gap-2 sm:text-sm">
               <span>自動化</span>
               <span>/</span>
               <button
                 type="button"
                 onClick={() => setView(selectedFolderId ? "folder" : "overview")}
-                className="max-w-[120px] truncate hover:text-[#006fe6] sm:max-w-[220px]"
+                className="max-w-[120px] truncate hover:text-[var(--teal-dark)] sm:max-w-[220px]"
               >
                 {selectedFolder?.name || "我的自動化"}
               </button>
@@ -2497,14 +2497,14 @@ function FlowBuilderInner({
               <input
                 value={draft.name}
                 onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-                className="min-w-0 max-w-[220px] bg-transparent text-lg font-semibold text-zinc-950 outline-none sm:max-w-none"
+                className="min-w-0 max-w-[220px] bg-transparent text-lg font-semibold text-[var(--text-primary)] outline-none sm:max-w-none"
               />
-              <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">啟用</span>
+              <span className="ip-badge ip-badge-success">啟用</span>
             </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 pl-10 sm:pl-11 lg:pl-0">
-          <span className="inline-flex items-center gap-1 text-xs text-zinc-500 sm:text-sm">
+          <span className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] sm:text-sm">
             <Check className="h-4 w-4" />
             {draft.id ? "已儲存" : "草稿"}
           </span>
@@ -2514,7 +2514,7 @@ function FlowBuilderInner({
               setPreviewMode("preview");
               previewPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
             }}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+            className="ip-btn ip-btn-secondary"
           >
             預覽
           </button>
@@ -2522,7 +2522,7 @@ function FlowBuilderInner({
             type="button"
             disabled={saving}
             onClick={saveFlow}
-            className="inline-flex items-center gap-2 rounded-md bg-[#006fe6] px-4 py-2 text-sm font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#d7dbe0] disabled:text-[#667085]"
+            className="ip-btn ip-btn-primary"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             {saving ? "儲存中…" : "儲存"}
@@ -2536,12 +2536,12 @@ function FlowBuilderInner({
               aria-describedby="automation-editor-more-disabled-reason"
               aria-disabled="true"
               data-testid="automation-editor-more-disabled"
-              className="inline-flex cursor-not-allowed items-center gap-2 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-500 opacity-70"
+              className="ip-btn ip-btn-secondary"
             >
               <MoreVertical className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">更多操作</span>
             </button>
-            <p id="automation-editor-more-disabled-reason" className="mt-1 max-w-[220px] text-xs leading-5 text-zinc-500">
+            <p id="automation-editor-more-disabled-reason" className="mt-1 max-w-[220px] text-xs leading-5 text-[var(--text-secondary)]">
               功能即將推出。
             </p>
           </div>
@@ -2550,12 +2550,12 @@ function FlowBuilderInner({
 
       {error ? <div className="border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div> : null}
 
-      <div className="grid min-h-0 min-w-0 grid-cols-1 lg:h-[calc(100%-4rem)] lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_320px]">
-        <aside className={`${editorOpen ? "block" : "hidden"} overflow-y-visible border-zinc-200 bg-white lg:overflow-y-auto lg:border-r`}>
-          <div className="flex h-14 items-center justify-between border-b border-zinc-200 bg-emerald-50 px-4">
+      <div className="grid min-h-0 min-w-0 grid-cols-1 lg:flex-1 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_320px]">
+        <aside className={`${editorOpen ? "block" : "hidden"} overflow-y-visible border-[var(--ip-border)] bg-white lg:overflow-y-auto lg:border-r`}>
+          <div className="flex h-14 items-center justify-between border-b border-[var(--ip-border)] bg-green-50 px-4">
             <div className="min-w-0">
-              <p className="truncate font-semibold text-zinc-950">{selectedNode?.data.label || "尚未選取節點"}</p>
-              <p className="text-xs text-zinc-500">點選畫布節點即可編輯</p>
+              <p className="truncate font-semibold text-[var(--text-primary)]">{selectedNode?.data.label || "尚未選取節點"}</p>
+              <p className="text-xs text-[var(--text-secondary)]">點選畫布節點即可編輯</p>
             </div>
             <button type="button" onClick={() => setEditorOpen(false)} aria-label="收合節點編輯面板" className="hidden rounded-md p-2 hover:bg-white lg:block">
               <X className="h-4 w-4" aria-hidden="true" />
@@ -2582,7 +2582,7 @@ function FlowBuilderInner({
               <button
                 type="button"
                 onClick={requestDeleteSelectedNode}
-                className="inline-flex items-center gap-2 rounded-md border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                className="ip-btn ip-btn-danger-outline"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                 刪除節點
@@ -2592,7 +2592,7 @@ function FlowBuilderInner({
         </aside>
 
         <section
-          className="border-t border-zinc-200 bg-white p-4 lg:hidden"
+          className="border-t border-[var(--ip-border)] bg-white p-4 lg:hidden"
           data-testid="automation-mobile-canvas-notice"
         >
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -2603,12 +2603,12 @@ function FlowBuilderInner({
           </div>
         </section>
 
-        <main className="relative hidden min-w-0 bg-[#f3f6f8] lg:block">
+        <main className="relative hidden min-w-0 bg-[var(--ip-surface-muted)] lg:block">
           <div
-            className="absolute left-1/2 top-3 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-600 shadow"
+            className="absolute left-1/2 top-3 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-md border border-[var(--ip-border)] bg-white px-3 py-2 text-sm text-[var(--text-body)] shadow"
             data-testid="automation-canvas-editor-hint"
           >
-            <MousePointer2 className="h-4 w-4 text-[#006fe6]" aria-hidden="true" />
+            <MousePointer2 className="h-4 w-4 text-[var(--teal-dark)]" aria-hidden="true" />
             點選節點即可編輯
           </div>
           {!editorOpen ? (
@@ -2616,7 +2616,7 @@ function FlowBuilderInner({
               type="button"
               onClick={() => setEditorOpen(true)}
               aria-label="展開節點編輯面板"
-              className="absolute left-3 top-1/2 z-20 rounded-full bg-white p-3 text-zinc-500 shadow hover:text-zinc-950"
+              className="absolute left-3 top-1/2 z-20 rounded-full bg-white p-3 text-[var(--text-secondary)] shadow hover:text-[var(--text-primary)]"
             >
               <ChevronLeft className="h-5 w-5 rotate-180" aria-hidden="true" />
             </button>
@@ -2625,7 +2625,7 @@ function FlowBuilderInner({
             type="button"
             onClick={() => setLibraryOpen((value) => !value)}
             data-testid="flow-add-node"
-            className="absolute right-8 top-20 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-[#006fe6] text-white shadow-xl hover:bg-[#0057b8]"
+            className="absolute right-8 top-20 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--primary)] text-[var(--ip-on-primary)] shadow-xl hover:bg-[var(--primary-hover)]"
             aria-label="新增節點"
           >
             <Plus className="h-7 w-7" />
@@ -2634,13 +2634,13 @@ function FlowBuilderInner({
             type="button"
             onClick={autoArrange}
             data-testid="flow-auto-arrange"
-            className="absolute right-8 top-40 z-20 rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 shadow hover:bg-zinc-50"
+            className="ip-btn ip-btn-secondary absolute right-8 top-40 z-20"
           >
             自動排列
           </button>
           {libraryOpen ? (
-            <div className="absolute right-8 top-52 z-20 w-72 rounded-lg border border-zinc-200 bg-white p-3 shadow-xl" data-testid="flow-node-library">
-              <p className="mb-3 text-sm font-semibold text-zinc-950">新增步驟</p>
+            <div className="absolute right-8 top-52 z-20 w-72 rounded-lg border border-[var(--ip-border)] bg-white p-3 shadow-xl" data-testid="flow-node-library">
+              <p className="mb-3 text-sm font-semibold text-[var(--text-primary)]">新增步驟</p>
               <div className="grid gap-2">
                 {(Object.keys(stepMeta) as StepType[]).map((type) => {
                   const meta = stepMeta[type];
@@ -2651,12 +2651,12 @@ function FlowBuilderInner({
                       draggable
                       onDragStart={(event) => onDragStart(event, type)}
                       onClick={() => addStep(type)}
-                      className="flex items-center gap-3 rounded-md border border-zinc-200 px-3 py-2 text-left text-sm hover:border-blue-300 hover:bg-blue-50"
+                      className="flex items-center gap-3 rounded-md border border-[var(--ip-border)] px-3 py-2 text-left text-sm hover:border-[#b6eef2] hover:bg-[var(--primary-soft)]"
                     >
-                      <IconByName name={meta.iconName} className="h-4 w-4 text-blue-600" />
+                      <IconByName name={meta.iconName} className="h-4 w-4 text-[var(--teal-dark)]" />
                       <span>
-                        <span className="block font-medium text-zinc-950">{meta.label}</span>
-                        <span className="block text-xs text-zinc-500">{meta.description}</span>
+                        <span className="block font-medium text-[var(--text-primary)]">{meta.label}</span>
+                        <span className="block text-xs text-[var(--text-secondary)]">{meta.description}</span>
                       </span>
                     </button>
                   );
@@ -2698,16 +2698,16 @@ function FlowBuilderInner({
           </div>
         </main>
 
-        <aside ref={previewPanelRef} className="hidden overflow-y-auto border-l border-zinc-200 bg-white xl:block">
-          <div className="border-b border-zinc-200 p-4">
-            <div className="flex rounded-md bg-zinc-100 p-1 text-sm">
+        <aside ref={previewPanelRef} className="hidden overflow-y-auto border-l border-[var(--ip-border)] bg-white xl:block">
+          <div className="border-b border-[var(--ip-border)] p-4">
+            <div className="flex rounded-md bg-[var(--ip-surface-hover)] p-1 text-sm">
               {(["preview", "test"] as PreviewMode[]).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => setPreviewMode(mode)}
                   className={`flex-1 rounded px-3 py-1.5 ${
-                    previewMode === mode ? "bg-white font-medium text-zinc-950 shadow-sm" : "text-zinc-500"
+                    previewMode === mode ? "bg-white font-medium text-[var(--text-primary)] shadow-sm" : "text-[var(--text-secondary)]"
                   }`}
                 >
                   {mode === "preview" ? "預覽" : "測試"}
@@ -2718,20 +2718,20 @@ function FlowBuilderInner({
           <div className="p-4">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <p className="font-semibold text-zinc-950">IG 商業聊天模擬</p>
-                <p className="text-xs text-zinc-500">{previewMode === "preview" ? "預覽目前流程" : "測試目前節點路徑"}</p>
+                <p className="font-semibold text-[var(--text-primary)]">IG 商業聊天模擬</p>
+                <p className="text-xs text-[var(--text-secondary)]">{previewMode === "preview" ? "預覽目前流程" : "測試目前節點路徑"}</p>
               </div>
-              <MousePointer2 className="h-4 w-4 text-blue-600" />
+              <MousePointer2 className="h-4 w-4 text-[var(--teal-dark)]" />
             </div>
-            <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-3">
-              <div className="ml-auto max-w-[78%] rounded-2xl rounded-br-md bg-[#006fe6] px-3 py-2 text-sm text-white">
+            <div className="rounded-2xl border border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-3">
+              <div className="ml-auto max-w-[78%] rounded-2xl rounded-br-md bg-[var(--deep-teal)] px-3 py-2 text-sm text-white">
                 {draft.keywords.split(",")[0] || "價格"}
               </div>
-              <div className="mt-3 max-w-[88%] whitespace-pre-wrap rounded-2xl rounded-bl-md bg-white px-3 py-2 text-sm leading-6 text-zinc-900 shadow-sm">
+              <div className="mt-3 max-w-[88%] whitespace-pre-wrap rounded-2xl rounded-bl-md bg-white px-3 py-2 text-sm leading-6 text-[var(--text-primary)] shadow-sm">
                 {previewText}
               </div>
               {selectedStep ? (
-                <div className="mt-3 rounded-md border border-dashed border-zinc-300 bg-white p-3 text-xs leading-5 text-zinc-500">
+                <div className="mt-3 rounded-md border border-dashed border-[var(--ip-border)] bg-white p-3 text-xs leading-5 text-[var(--text-secondary)]">
                   目前選取：{stepMeta[selectedStep.type].label}
                   <br />
                   {stepSummary(selectedStep)}
@@ -2740,7 +2740,7 @@ function FlowBuilderInner({
               {previewMode === "test" ? (
                 <button
                   type="button"
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md border border-zinc-300 px-3 py-2 text-sm hover:bg-zinc-100"
+                  className="ip-btn ip-btn-secondary mt-4 w-full"
                 >
                   <RotateCcw className="h-4 w-4" />
                   重新開始
@@ -2749,7 +2749,7 @@ function FlowBuilderInner({
             </div>
             <a
               href="/automations/instagram-default-reply"
-              className="mt-4 block rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 hover:bg-emerald-100"
+              className="mt-4 block rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-900 hover:bg-green-100"
             >
               Instagram 預設回覆設定
             </a>
@@ -2798,11 +2798,11 @@ function DeleteNodeDialog({
             <Trash2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h2 id="automation-node-delete-title" className="text-lg font-semibold text-zinc-950">
+            <h2 id="automation-node-delete-title" className="text-lg font-semibold text-[var(--text-primary)]">
               刪除流程節點？
             </h2>
-            <p className="mt-2 text-sm leading-6 text-zinc-600">
-              你即將從目前草稿移除「<span className="font-medium text-zinc-950">{nodeLabel}</span>」與相關連線。儲存後才會套用到這個自動化流程。
+            <p className="mt-2 text-sm leading-6 text-[var(--text-body)]">
+              你即將從目前草稿移除「<span className="font-medium text-[var(--text-primary)]">{nodeLabel}</span>」與相關連線。儲存後才會套用到這個自動化流程。
             </p>
           </div>
         </div>
@@ -2810,7 +2810,7 @@ function DeleteNodeDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="h-10 rounded-md border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2"
+            className="ip-btn ip-btn-secondary"
           >
             取消
           </button>
@@ -2818,7 +2818,7 @@ function DeleteNodeDialog({
             type="button"
             onClick={onConfirm}
             data-testid="automation-node-confirm-delete"
-            className="h-10 rounded-md bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2"
+            className="ip-btn ip-btn-danger"
           >
             確認刪除節點
           </button>
@@ -2853,11 +2853,11 @@ function DeleteAutomationDialog({
             <Trash2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h2 id="automation-delete-title" className="text-lg font-semibold text-zinc-950">
+            <h2 id="automation-delete-title" className="text-lg font-semibold text-[var(--text-primary)]">
               刪除自動化？
             </h2>
-            <p className="mt-2 text-sm leading-6 text-zinc-600">
-              你即將刪除「<span className="font-medium text-zinc-950">{flowName}</span>」。刪除後會從目前工作區移除這個流程，建議先確認沒有正在使用中的留言或私訊活動。
+            <p className="mt-2 text-sm leading-6 text-[var(--text-body)]">
+              你即將刪除「<span className="font-medium text-[var(--text-primary)]">{flowName}</span>」。刪除後會從目前工作區移除這個流程，建議先確認沒有正在使用中的留言或私訊活動。
             </p>
           </div>
         </div>
@@ -2866,7 +2866,7 @@ function DeleteAutomationDialog({
             type="button"
             disabled={saving}
             onClick={onCancel}
-            className="h-10 rounded-md border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b8d9] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="ip-btn ip-btn-secondary"
           >
             取消
           </button>
@@ -2875,7 +2875,7 @@ function DeleteAutomationDialog({
             disabled={saving}
             onClick={onConfirm}
             data-testid="automation-confirm-delete"
-            className="h-10 rounded-md bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-red-200"
+            className="ip-btn ip-btn-danger"
           >
             {saving ? "刪除中…" : "確認刪除"}
           </button>

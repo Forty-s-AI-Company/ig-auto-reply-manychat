@@ -43,7 +43,7 @@ export function DisconnectChannelButton({ channelId, channelName }: DisconnectCh
         disabled={isDeleting}
         aria-label={`解除綁定 ${channelName}`}
         title="解除綁定"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#fecdca] bg-white text-[#b42318] transition hover:border-[#fda29b] hover:bg-[#fef3f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b42318] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#d7dbe0] disabled:bg-[#f8fafc] disabled:text-[#98a2b3]"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-red-200 bg-white text-red-700 transition hover:border-red-300 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[var(--ip-border)] disabled:bg-[var(--ip-surface-muted)] disabled:text-[var(--text-muted)]"
       >
         <Trash2 className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -58,15 +58,15 @@ export function DisconnectChannelButton({ channelId, channelName }: DisconnectCh
             role="dialog"
             aria-modal="true"
             aria-labelledby="disconnect-channel-title"
-            className="w-full max-w-md rounded-lg border border-[#fecdca] bg-white p-5 text-left shadow-xl"
+            className="w-full max-w-md rounded-lg border border-red-200 bg-white p-5 text-left shadow-xl"
           >
-            <h2 id="disconnect-channel-title" className="text-lg font-semibold text-[#111827]">
+            <h2 id="disconnect-channel-title" className="text-base font-semibold text-[var(--text-primary)]">
               解除綁定 Instagram 渠道？
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#475467]">
+            <p className="mt-2 text-sm leading-6 text-[var(--text-body)]">
               你即將解除「{channelName}」。相關聯絡人、對話與訊息會一併移除，這個動作不適合用來暫時停用帳號。
             </p>
-            <div className="mt-4 rounded-md border border-[#fedf89] bg-[#fffaeb] px-3 py-2 text-xs leading-5 text-[#93370d]">
+            <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
               若只是 token 失效，請先使用「重新登入 IG 後連接」或更新長效權杖。
             </div>
             <div className="mt-5 flex flex-col-reverse justify-end gap-2 sm:flex-row">
@@ -74,7 +74,7 @@ export function DisconnectChannelButton({ channelId, channelName }: DisconnectCh
                 type="button"
                 onClick={() => setIsConfirmOpen(false)}
                 disabled={isDeleting}
-                className="rounded-md border border-[#d7dbe0] bg-white px-3 py-2 text-sm font-medium text-[#344054] transition hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="ip-btn ip-btn-secondary"
               >
                 取消
               </button>
@@ -83,7 +83,7 @@ export function DisconnectChannelButton({ channelId, channelName }: DisconnectCh
                 onClick={disconnect}
                 disabled={isDeleting}
                 data-testid="disconnect-channel-confirm"
-                className="rounded-md border border-[#b42318] bg-[#b42318] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#912018] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b42318] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="ip-btn ip-btn-danger"
               >
                 {isDeleting ? "解除中..." : "確認解除"}
               </button>

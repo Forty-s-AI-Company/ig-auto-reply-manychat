@@ -56,7 +56,7 @@ export function IgAccountSwitcher({
     return (
       <Link
         href="/channels/connect"
-        className="rounded-md border border-cyan-800 bg-cyan-950/30 px-3 py-2 text-sm text-cyan-200 hover:bg-cyan-900/40"
+        className="ip-btn ip-btn-secondary"
       >
         + 新增平台帳號
       </Link>
@@ -65,7 +65,7 @@ export function IgAccountSwitcher({
 
   return (
     <div className="flex flex-col gap-1">
-      <label className="flex items-center gap-2 text-sm text-zinc-400">
+      <label className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
         <span className="hidden sm:inline">IG 帳號</span>
         <select
           value={value}

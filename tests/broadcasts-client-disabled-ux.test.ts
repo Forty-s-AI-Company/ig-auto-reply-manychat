@@ -17,7 +17,7 @@ describe("Broadcasts disabled UX", () => {
     expect(source).toContain('data-testid="broadcast-delete-dialog"');
     expect(source).toContain('data-testid="broadcast-confirm-delete"');
     expect(source).toContain("確認刪除廣播草稿？");
-    expect(source).toContain("focus-visible:ring-[var(--primary)]");
+    expect(source).toContain("ip-btn");
     expect(source).not.toContain("window.confirm");
   });
 

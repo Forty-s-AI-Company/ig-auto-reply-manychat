@@ -6,10 +6,10 @@ const pageSource = readFileSync("src/app/signup/page.tsx", "utf8");
 
 describe("signup light theme", () => {
   it("keeps signup aligned with the light login surface", () => {
-    expect(pageSource).toContain("bg-[#f5f6f7]");
-    expect(formSource).toContain("border-[#d7dbe0]");
+    expect(pageSource).toContain("bg-[var(--ip-surface-muted)]");
+    expect(formSource).toContain("border-[var(--ip-border)]");
     expect(formSource).toContain("bg-white");
-    expect(formSource).toContain("text-[#111827]");
+    expect(formSource).toContain("text-[var(--text-primary)]");
     expect(formSource).toContain("focus-visible:ring-2");
     expect(`${pageSource}\n${formSource}`).not.toMatch(/bg-zinc-9|bg-zinc-8|border-zinc-8|border-zinc-7|text-zinc-100|text-zinc-200|text-zinc-300|text-cyan-300|bg-cyan-500/);
   });
@@ -34,7 +34,7 @@ describe("signup light theme", () => {
     expect(formSource).toContain('aria-describedby={signupDisabledReason ? "signup-submit-disabled-reason" : undefined}');
     expect(formSource).toContain('href="/login"');
     expect(formSource).toContain('data-testid="signup-back-to-pricing"');
-    expect(formSource).toContain("focus-visible:ring-[#006fe6]");
+    expect(formSource).toContain("focus-visible:ring-[var(--primary)]");
   });
 
   it("preserves referral attribution from signup links for email and Google signup", () => {

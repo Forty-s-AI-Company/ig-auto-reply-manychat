@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
 import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
+import { EmptyState, PageIntro } from "@/components/ui/admin";
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("zh-TW", {
@@ -37,9 +38,7 @@ export default async function AdminAuditPage() {
   if (membership?.role !== "admin") {
     return (
       <AdminShell title="稽核紀錄">
-        <div className="rounded-md border border-[var(--border-soft)] bg-white px-4 py-6 text-sm text-[var(--text-secondary)]">
-          只有管理員可以查看稽核紀錄。
-        </div>
+        <EmptyState>只有管理員可以查看稽核紀錄。</EmptyState>
       </AdminShell>
     );
   }
@@ -66,15 +65,10 @@ export default async function AdminAuditPage() {
 
   return (
     <AdminShell title="稽核紀錄">
-      <section className="space-y-4">
-        <div className="rounded-md border border-[var(--border-soft)] bg-white px-4 py-4">
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">最近 100 筆操作</h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            目前顯示當前工作區事件，以及你自己的登入與註冊紀錄。
-          </p>
-        </div>
+      <section className="space-y-5">
+        <PageIntro description="最近 100 筆操作：目前顯示當前工作區事件，以及你自己的登入與註冊紀錄。" />
 
-        <div className="overflow-hidden rounded-md border border-[var(--border-soft)] bg-white">
+        <div className="ip-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-left text-sm">
               <thead className="border-b border-[var(--border-soft)] bg-[var(--ip-surface-muted)] text-[var(--text-secondary)]">
@@ -102,8 +96,8 @@ export default async function AdminAuditPage() {
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${
-                          event.success ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
+                        className={`ip-badge ${
+                          event.success ? "ip-badge-success" : "ip-badge-danger"
                         }`}
                       >
                         {event.success ? "成功" : "失敗"}

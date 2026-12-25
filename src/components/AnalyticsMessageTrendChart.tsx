@@ -20,7 +20,7 @@ export function AnalyticsMessageTrendChart({ data, total, scopeDetail }: Analyti
           <p className="font-semibold text-[var(--text-primary)]">近 7 天共有 {total} 則訊息</p>
           <p>{scopeDetail}</p>
         </div>
-        <span className="rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-xs font-semibold text-[var(--teal-dark)]">
+        <span className="ip-badge ip-badge-info">
           每日趨勢
         </span>
       </div>
@@ -28,22 +28,22 @@ export function AnalyticsMessageTrendChart({ data, total, scopeDetail }: Analyti
       <div className="h-64 rounded-xl border border-[var(--border-soft)] bg-white px-2 py-4">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 18, bottom: 0, left: -10 }}>
-            <CartesianGrid stroke="#e2e8f0" strokeDasharray="4 4" vertical={false} />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "#64748b", fontSize: 12 }} />
+            <CartesianGrid stroke="var(--ip-border)" strokeDasharray="4 4" vertical={false} />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "var(--text-secondary)", fontSize: 12 }} />
             <YAxis
               allowDecimals={false}
               tickLine={false}
               axisLine={false}
-              tick={{ fill: "#64748b", fontSize: 12 }}
+              tick={{ fill: "var(--text-secondary)", fontSize: 12 }}
               width={34}
             />
             <Tooltip
               cursor={{ stroke: "#19D3D8", strokeWidth: 1 }}
               contentStyle={{
-                border: "1px solid #d7dbe0",
+                border: "1px solid var(--ip-border)",
                 borderRadius: 10,
                 boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
-                color: "#0f172a",
+                color: "var(--text-primary)",
               }}
               formatter={(value) => [`${value} 則`, "訊息"]}
               labelFormatter={(label) => `${label}`}

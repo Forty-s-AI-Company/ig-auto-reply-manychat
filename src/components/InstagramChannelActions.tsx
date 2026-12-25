@@ -100,7 +100,7 @@ export function InstagramChannelActions({
   }
 
   const messageClass =
-    state.tone === "success" ? "text-green-700" : state.tone === "error" ? "text-red-700" : "text-[#667085]";
+    state.tone === "success" ? "text-green-700" : state.tone === "error" ? "text-red-700" : "text-[var(--text-secondary)]";
   const displayedMessage =
     state.tone === "neutral"
       ? state.message === idleState.message || !disabledReasonList.includes(state.message)
@@ -115,27 +115,27 @@ export function InstagramChannelActions({
   }));
 
   return (
-    <div className="mt-4 rounded-md border border-[#b9e6fe] bg-[#f0f9ff] p-3">
+    <div className="mt-4 rounded-md border border-[#b6eef2] bg-[var(--primary-soft)] p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-medium text-[#0b4a6f]">Instagram 功能檢查</p>
+          <p className="text-sm font-medium text-[var(--deep-teal)]">Instagram 功能檢查</p>
           <p className={`mt-1 text-xs ${messageClass}`} role={state.tone === "error" ? "alert" : "status"} aria-live="polite">
             {displayedMessage}
           </p>
         </div>
-        {state.loading ? <RefreshCw className="h-4 w-4 animate-spin text-[#006fe6]" aria-hidden="true" /> : null}
+        {state.loading ? <RefreshCw className="h-4 w-4 animate-spin text-[var(--teal-dark)]" aria-hidden="true" /> : null}
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
         <Link
           href="/automations"
-          className="rounded-md bg-[#006fe6] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0057b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+          className="ip-btn ip-btn-primary ip-btn-sm"
         >
           開啟視覺化自動化
         </Link>
         <Link
           href="/automations/instagram-default-reply"
-          className="rounded-md border border-[#84caff] bg-white px-3 py-1.5 text-xs font-medium text-[#0057b8] hover:bg-[#e0f2fe] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2"
+          className="ip-btn ip-btn-secondary ip-btn-sm"
         >
           設定預設回覆
         </Link>
@@ -148,14 +148,14 @@ export function InstagramChannelActions({
             title={disabledReason || label}
             aria-describedby={disabledReason ? `${testId}-reason` : undefined}
             data-testid={testId}
-            className="rounded-md border border-[#d0d5dd] bg-white px-3 py-1.5 text-xs font-medium text-[#344054] hover:bg-[#f8fafc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006fe6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#f3f4f6] disabled:text-[#98a2b3]"
+            className="ip-btn ip-btn-secondary ip-btn-sm"
           >
             {label}
           </button>
         ))}
       </div>
       {disabledReasonList.length > 0 ? (
-        <div className="mt-3 space-y-1 rounded-md border border-[#d1e9ff] bg-white/70 px-3 py-2 text-xs leading-6 text-[#0b4a6f]" data-testid="instagram-action-disabled-reasons">
+        <div className="mt-3 space-y-1 rounded-md border border-[#b6eef2] bg-white/70 px-3 py-2 text-xs leading-6 text-[var(--deep-teal)]" data-testid="instagram-action-disabled-reasons">
           <p className="font-semibold">暫時停用原因</p>
           {actionControls
             .filter(({ disabledReason }) => Boolean(disabledReason))

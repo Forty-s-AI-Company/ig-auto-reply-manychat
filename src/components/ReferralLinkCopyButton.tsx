@@ -26,7 +26,7 @@ export function ReferralLinkCopyButton({ referralUrl }: { referralUrl: string })
       <button
         type="button"
         onClick={copyReferralUrl}
-        className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-[var(--border-soft)] bg-white px-3 text-sm font-semibold text-[var(--teal-dark)] transition hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
+        className="ip-btn ip-btn-secondary"
         aria-live="polite"
       >
         {state === "copied" ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
@@ -38,7 +38,7 @@ export function ReferralLinkCopyButton({ referralUrl }: { referralUrl: string })
         </p>
       ) : null}
       {state === "copied" ? (
-        <p className="text-xs leading-5 text-emerald-700" role="status">
+        <p className="text-xs leading-5 text-green-700" role="status">
           已複製，可以直接貼給朋友或合作夥伴。
         </p>
       ) : null}
