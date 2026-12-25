@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   requireApiUser: vi.fn(),
+  recordAuditEvent: vi.fn(),
   getCurrentWorkspaceId: vi.fn(),
   encryptMetaConfigJson: vi.fn((value: unknown) => value),
   db: {
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/auth", () => ({ requireApiUser: mocks.requireApiUser }));
+vi.mock("@/lib/audit", () => ({ recordAuditEvent: mocks.recordAuditEvent }));
 vi.mock("@/lib/workspaces", () => ({ getCurrentWorkspaceId: mocks.getCurrentWorkspaceId }));
 vi.mock("@/lib/db", () => ({ getDb: () => mocks.db }));
 vi.mock("@/lib/channels/meta", () => ({
@@ -38,7 +40,7 @@ describe("Instagram profile refresh route", () => {
   });
 
   it("uses the Instagram Graph profile endpoint first for Instagram Login channels", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
+    const fetchMock = vi.fn().mockResolvedValueOnce({
       ok: true,
       json: async () => ({
         id: "26934693839519360",
@@ -47,7 +49,7 @@ describe("Instagram profile refresh route", () => {
         name: "Carry",
         profile_picture_url: "https://example.test/avatar.jpg",
       }),
-    });
+    }).mockResolvedValueOnce({ ok: true, json: async () => ({ success: true }) });
     vi.stubGlobal("fetch", fetchMock);
 
     mocks.db.channel.findFirst
@@ -68,7 +70,9 @@ describe("Instagram profile refresh route", () => {
 
     expect(response.status).toBe(200);
     expect(body.ok).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(body.webhooksSubscribed).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[1][0])).toMatch(/^https:\/\/graph\.instagram\.com\/v[\d.]+\/26934693839519360\/subscribed_apps$/);
     expect(String(fetchMock.mock.calls[0][0])).toContain("https://graph.instagram.com/");
     expect(String(fetchMock.mock.calls[0][0])).not.toContain("https://graph.facebook.com/");
     expect(mocks.db.channel.update).toHaveBeenCalledWith(
