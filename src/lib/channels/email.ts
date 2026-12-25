@@ -209,6 +209,22 @@ async function sendSmtpMail(config: SmtpConfig, toEmail: string, text: string) {
   }
 }
 
+function isLocalSmtpHost(host: string) {
+  return host === "localhost" || host === "127.0.0.1";
+}
+
+/** Account emails carry login links, so they need an encrypted connection (EMAIL_SMTP_SECURE=true, port 465). */
+export function isSystemEmailConfigured() {
+  const config = envEmailConfig();
+  if (!config.smtpHost || !config.fromEmail) return false;
+  return Boolean(config.smtpSecure) || isLocalSmtpHost(config.smtpHost);
+}
+
+export async function sendSystemEmail(input: { toEmail: string; subject: string; text: string }) {
+  if (!isSystemEmailConfigured()) throw new Error("System email is not configured.");
+  return sendSmtpMail({ ...mergeEmailConfig({}), subject: input.subject }, input.toEmail, input.text);
+}
+
 export async function sendEmailMessage(input: SendMessageInput) {
   if (!input.externalId.includes("@")) {
     throw new Error("Email channel requires contact.externalId to be an email address.");

@@ -85,7 +85,7 @@ https://your-domain.com/api/auth/google/callback
 | ----------------------- | ------------------------------------------- |
 | `EMAIL_SMTP_HOST`       | SMTP host。                                 |
 | `EMAIL_SMTP_PORT`       | SMTP port，預設常用 `587`。                 |
-| `EMAIL_SMTP_SECURE`     | `true` 通常代表 465；`false` 通常代表 587。 |
+| `EMAIL_SMTP_SECURE`     | `true` 通常代表 465；`false` 通常代表 587。忘記密碼信只會在 `true` 時寄出。 |
 | `EMAIL_SMTP_USER`       | SMTP username。                             |
 | `EMAIL_SMTP_PASSWORD`   | SMTP password。                             |
 | `EMAIL_FROM`            | 寄件 email。                                |
