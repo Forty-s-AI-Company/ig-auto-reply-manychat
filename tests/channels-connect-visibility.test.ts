@@ -153,9 +153,9 @@ describe("channel connect visibility", () => {
     expect(channelsSource).toContain("尚未開放。需要完成官方 API");
     expect(channelsSource).toContain("尚未開放。WhatsApp Business");
     expect(channelsSource).toContain("Meta Page Login（舊流程）");
-    expect(channelsSource).toContain("目前未開放線上連線");
+    expect(channelsSource).toContain("channelCards.filter((entry) => entry.enabled || adminView)");
     expect(channelsSource).toContain("完成官方 API、權限與訊息收發驗證後才會提供連線。");
-    expect(channelsSource).toContain("cursor-not-allowed opacity-60");
+    expect(channelsSource).toContain("cursor-not-allowed bg-[var(--ip-surface-muted)]");
     expect(channelsSource).toContain("aria-disabled={!entry.enabled}");
     expect(channelsSource).toContain("const reasonId = testId && visibleReason ? `${testId}-reason` : undefined");
     expect(channelsSource).toContain('aria-hidden="true"');

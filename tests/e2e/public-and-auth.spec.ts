@@ -192,8 +192,6 @@ test.describe("authenticated route smoke", () => {
     await page.getByTestId("automation-trigger-filter").selectOption("all");
     await expect(page.getByRole("button", { name: "回收桶" })).toBeDisabled();
     await expect(page.getByTestId("automation-trash-disabled")).toHaveAttribute("aria-describedby", "automation-trash-disabled-reason");
-    await expect(page.getByTestId("automation-trash-disabled")).toHaveAttribute("title", /功能即將推出/);
-    await expect(page.getByTestId("automation-trash-disabled")).not.toHaveAttribute("title", /沒接好/);
     await expect(page.locator("#automation-trash-disabled-reason")).toContainText("功能即將推出");
     await page.getByTestId("automation-tab-basic").click();
     await expect(page.getByTestId("automation-basic-disabled-new-follower")).toBeDisabled();
@@ -218,8 +216,6 @@ test.describe("authenticated route smoke", () => {
     await expect(page.getByTestId("automation-editor-more-disabled")).toBeDisabled();
     await expect(page.getByTestId("automation-editor-more-disabled")).toHaveAttribute("aria-label", "更多操作即將推出");
     await expect(page.getByTestId("automation-editor-more-disabled")).toHaveAttribute("aria-describedby", "automation-editor-more-disabled-reason");
-    await expect(page.getByTestId("automation-editor-more-disabled")).toHaveAttribute("title", /功能即將推出/);
-    await expect(page.getByTestId("automation-editor-more-disabled")).not.toHaveAttribute("title", /沒有接好/);
     await expect(page.locator("#automation-editor-more-disabled-reason")).toContainText("功能即將推出");
     await expect(page.getByPlaceholder("搜尋所有自動化…")).toHaveCount(0);
   });
@@ -313,7 +309,7 @@ test.describe("authenticated route smoke", () => {
     await expect(page.locator("body")).toContainText("TikTok");
     await expect(page.locator("body")).toContainText("WhatsApp");
     await expect(page.locator("body")).toContainText("未開放");
-    await expect(page.locator("body")).toContainText("目前未開放線上連線");
+    await expect(page.locator("body")).toContainText("此平台尚未開放");
     await expect(page.locator("body")).not.toContainText("Mock OAuth Provider");
     await expect(page.locator("body")).not.toContainText("規劃中");
     await expect(page.locator("body")).not.toContainText("通知設定");

@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronDown, Pin, Plus } from "lucide-react";
+import { ChevronDown, Crown, Pin, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useAdminView } from "@/components/AdminViewContext";
 
 type Workspace = {
   id: string;
@@ -26,11 +27,14 @@ type InboxPilotAccountDropdownProps = {
   selectedWorkspaceId: string;
   channels: Channel[];
   selectedChannelId?: string;
+  /** Platform admins get a second, crowned entry per account that also shows unreleased features. */
+  isAdmin?: boolean;
 };
 
 const PINNED_ACCOUNTS_STORAGE_KEY = "inboxpilot_pinned_instagram_accounts";
 
-export function InboxPilotAccountDropdown({ channels, selectedChannelId }: InboxPilotAccountDropdownProps) {
+export function InboxPilotAccountDropdown({ channels, selectedChannelId, isAdmin = false }: InboxPilotAccountDropdownProps) {
+  const adminView = useAdminView();
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const channelIds = useMemo(() => new Set(channels.map((channel) => channel.id)), [channels]);
@@ -62,6 +66,18 @@ export function InboxPilotAccountDropdown({ channels, selectedChannelId }: Inbox
       }),
     [channels, safePinnedIds],
   );
+  const accountOptions = useMemo(
+    () =>
+      sortedChannels.flatMap((channel) =>
+        isAdmin
+          ? [
+              { channel, admin: true },
+              { channel, admin: false },
+            ]
+          : [{ channel, admin: false }],
+      ),
+    [isAdmin, sortedChannels],
+  );
   const selectedChannel = sortedChannels.find((channel) => channel.id === selectedChannelId);
 
   useEffect(() => {
@@ -78,13 +94,13 @@ export function InboxPilotAccountDropdown({ channels, selectedChannelId }: Inbox
     }
   }, [pinnedIds.length, safePinnedIds]);
 
-  async function changeAccount(channelId: string) {
+  async function changeAccount(channelId: string, admin: boolean) {
     setScopeError("");
     try {
       const response = await fetch("/api/account-scope", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ channelId }),
+        body: JSON.stringify({ channelId, ...(isAdmin ? { adminView: admin } : {}) }),
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -124,9 +140,12 @@ export function InboxPilotAccountDropdown({ channels, selectedChannelId }: Inbox
         aria-expanded={open}
         data-testid="account-dropdown-trigger"
       >
-        <InstagramAvatar channel={currentChannel} size="sm" />
+        <InstagramAvatar channel={currentChannel} size="sm" admin={adminView} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-medium text-white">{currentName}</p>
+          <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-white">
+            <span className="truncate">{currentName}</span>
+            {adminView ? <AccountBadge admin /> : null}
+          </p>
           <p className="mt-0.5 truncate text-[11px] leading-4 text-[#c6f3f5]" data-testid="account-dropdown-trigger-subtitle">
             {currentSubtitle}
           </p>
@@ -143,23 +162,26 @@ export function InboxPilotAccountDropdown({ channels, selectedChannelId }: Inbox
           ) : null}
           <div className="max-h-[312px] overflow-y-auto p-1.5">
             {sortedChannels.length > 0 ? (
-              sortedChannels.map((channel) => {
+              accountOptions.map(({ channel, admin }) => {
                 const pinned = safePinnedIds.includes(channel.id);
+                const selected = channel.id === currentChannel?.id && admin === adminView;
                 return (
                 <button
-                  key={channel.id}
+                  key={`${channel.id}-${admin ? "admin" : "user"}`}
                   type="button"
                   disabled={isPending}
-                  onClick={() => changeAccount(channel.id)}
-                  data-testid="account-channel-option"
+                  onClick={() => changeAccount(channel.id, admin)}
+                  aria-current={selected ? "true" : undefined}
+                  title={admin ? "系統管理員：可看到尚未推出的功能" : isAdmin ? "以一般用戶的畫面查看" : undefined}
+                  data-testid={admin ? "account-channel-option-admin" : "account-channel-option"}
                   data-channel-id={channel.id}
                   className={`flex h-[52px] w-full items-center gap-3 rounded-sm border px-2 text-left text-sm ${
-                    channel.id === selectedChannelId || (!selectedChannelId && channel.id === sortedChannels[0]?.id)
+                    selected
                       ? "border-[#b6eef2] bg-[var(--primary-soft)]"
                       : "border-transparent hover:bg-[var(--ip-surface-muted)]"
                   }`}
                 >
-                  <InstagramAvatar channel={channel} size="md" />
+                  <InstagramAvatar channel={channel} size="md" admin={admin} />
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-1.5">
                       <span className="truncate text-sm font-medium text-[var(--text-body)]">{channel.displayName || channel.name}</span>
@@ -172,7 +194,7 @@ export function InboxPilotAccountDropdown({ channels, selectedChannelId }: Inbox
                           {channel.metadataHint}
                         </span>
                       ) : null}
-                      <PlanBadge />
+                      <AccountBadge admin={admin} />
                     </div>
                     <p className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
                       {channel.subtitle || (channel.username ? `@${channel.username}` : "尚未取得帳號資料")}
@@ -228,7 +250,7 @@ export function InboxPilotAccountDropdown({ channels, selectedChannelId }: Inbox
   );
 }
 
-function InstagramAvatar({ channel, size }: { channel?: Channel; size: "sm" | "md" }) {
+function InstagramAvatar({ channel, size, admin }: { channel?: Channel; size: "sm" | "md"; admin: boolean }) {
   const box = size === "sm" ? "h-8 w-8 text-[10px]" : "h-9 w-9 text-[10px]";
   const badgeClass = size === "sm" ? "left-[5px] -top-[3px]" : "left-[6px] -top-[3px]";
 
@@ -251,15 +273,24 @@ function InstagramAvatar({ channel, size }: { channel?: Channel; size: "sm" | "m
           !
         </span>
       ) : null}
-      <PlanBadge className={`absolute ${badgeClass} z-20`} compact />
+      {admin ? (
+        <Crown
+          className="absolute -top-[9px] left-1/2 z-20 h-4 w-4 -translate-x-1/2 fill-[#facc15] text-[#a16207] drop-shadow-sm"
+          role="img"
+          aria-label="系統管理員"
+          data-testid="account-admin-crown"
+        />
+      ) : (
+        <AccountBadge admin={false} className={`absolute ${badgeClass} z-20`} compact />
+      )}
     </div>
   );
 }
 
-function PlanBadge({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
+function AccountBadge({ admin, compact = false, className = "" }: { admin: boolean; compact?: boolean; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-[3px] border border-white bg-[var(--primary)] font-black text-[var(--ip-on-primary)] shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-[3px] border border-white bg-[var(--primary)] font-black text-[var(--ip-on-primary)] shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] ${className}`}
       style={{
         minWidth: compact ? 23 : 25,
         height: compact ? 12 : 14,
@@ -267,11 +298,11 @@ function PlanBadge({ compact = false, className = "" }: { compact?: boolean; cla
         fontSize: compact ? 8 : 9,
         lineHeight: compact ? "10px" : "12px",
         color: "#063a3d",
-        backgroundColor: "#19d3d8",
+        backgroundColor: admin ? "#facc15" : "#19d3d8",
         borderColor: "#ffffff",
       }}
     >
-      PRO
+      {admin ? "Admin" : "PRO"}
     </span>
   );
 }

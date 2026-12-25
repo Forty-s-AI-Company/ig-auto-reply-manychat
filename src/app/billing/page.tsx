@@ -6,6 +6,7 @@ import { billingAddons, billingPlans, formatTwd } from "@/lib/billing";
 import { getWorkspaceEntitlement } from "@/lib/billing/entitlements";
 import { listInvoices } from "@/lib/billing/invoice-service";
 import { getWalletSummary } from "@/lib/billing/wallet-service";
+import { isAdminView } from "@/lib/admin-view";
 import { requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getPayuniGatewayStatus } from "@/lib/payuni";
@@ -144,6 +145,7 @@ function RecordField({
 
 export default async function BillingPage({ searchParams }: { searchParams?: Promise<{ payment?: string; payuni?: string }> }) {
   const user = await requireUser();
+  const adminView = await isAdminView();
   const params = await searchParams;
   const workspaceId = await getCurrentWorkspaceId();
   const payuniStatus = getPayuniGatewayStatus();
@@ -367,6 +369,7 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
           ) : null}
         </section>
 
+        {adminView ? (
         <section className="ip-dashboard-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -401,6 +404,7 @@ export default async function BillingPage({ searchParams }: { searchParams?: Pro
             ))}
           </div>
         </section>
+        ) : null}
 
         <section className="space-y-3">
           <div className="px-1">

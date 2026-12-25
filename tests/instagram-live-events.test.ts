@@ -1,4 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+// Replies go out after the webhook answered; collect that work so the tests can wait for it.
+const afterTasks = vi.hoisted(() => [] as Array<() => unknown>);
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (task: () => unknown) => void afterTasks.push(task),
+}));
+vi.mock("@/lib/automation/human-pacing", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/automation/human-pacing")>()),
+  commentGapMs: () => 0,
+}));
+
 import { POST as metaWebhookPost } from "@/app/api/webhooks/meta/route";
 import { parseMetaWebhookComments } from "@/lib/channels/meta";
 import { getDb } from "@/lib/db";
@@ -64,6 +75,7 @@ async function postWebhook(entry: Record<string, unknown>) {
     }),
   );
   expect(response.status).toBe(200);
+  for (const task of afterTasks.splice(0)) await task();
   return response.json();
 }
 

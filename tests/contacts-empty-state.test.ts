@@ -19,8 +19,13 @@ describe("contacts empty state", () => {
     ]);
   });
 
-  it("gives new workspaces clear next steps without pretending CSV import is ready", () => {
+  it("hides the unreleased CSV import from ordinary users", () => {
     const state = getContactsEmptyState({ activeFilterLabels: [] });
+    expect(state.actions.map((action) => action.testId)).toEqual(["contacts-empty-connect-instagram", "contacts-empty-open-inbox"]);
+  });
+
+  it("gives new workspaces clear next steps, and the admin view the unreleased CSV import", () => {
+    const state = getContactsEmptyState({ activeFilterLabels: [], showUnreleased: true });
 
     expect(state.heading).toBe("目前還沒有聯絡人。");
     expect(state.description).toContain("連接 Instagram 帳號");
@@ -37,7 +42,7 @@ describe("contacts empty state", () => {
       },
       {
         label: "匯入 CSV",
-        disabledReason: "CSV 匯入目前先停用，需完成欄位對應、去重、資料遮罩與匯入稽核後再開放。",
+        disabledReason: "CSV 匯入功能即將推出，需完成欄位對應、去重、資料遮罩與匯入稽核後再開放。",
         testId: "contacts-empty-import-disabled",
       },
     ]);
@@ -47,7 +52,7 @@ describe("contacts empty state", () => {
     const state = getContactsEmptyState({ activeFilterLabels: [], hasConnectedInstagram: true });
 
     expect(state.description).toContain("Instagram 已連接");
-    expect(state.actions.map((action) => action.testId)).toEqual(["contacts-empty-open-inbox", "contacts-empty-import-disabled"]);
+    expect(state.actions.map((action) => action.testId)).toEqual(["contacts-empty-open-inbox"]);
   });
 
   it("explains when the current IG account is empty even though the workspace already has contacts", () => {
@@ -118,7 +123,6 @@ describe("contacts empty state", () => {
 
     expect(source).toContain('data-testid="contacts-empty-load-demo"');
     expect(source).toContain("載入示範聯絡人");
-    expect(source).toContain("CSV 匯入功能即將推出");
     expect(source).not.toContain("CSV 匯入不是壞掉");
     expect(source).toContain('fetch("/api/contacts/demo", { method: "POST" })');
     expect(routeSource).toContain("assertSameOriginRequest(request)");

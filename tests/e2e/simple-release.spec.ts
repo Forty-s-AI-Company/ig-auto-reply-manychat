@@ -77,11 +77,7 @@ test.describe("simple release smoke", () => {
     await page.getByRole("button", { name: "序列流程" }).click();
     await expect(page.getByTestId("automation-sequence-disabled")).toBeDisabled();
     await expect(page.getByTestId("automation-sequence-disabled")).toContainText("完整版開放");
-    await expect(page.getByTestId("automation-sequence-disabled")).toHaveAttribute(
-      "title",
-      "功能即將推出",
-    );
-    await expect(page.locator("body")).toContainText("目前只是把範圍說清楚，不是假裝序列已經在簡版可直接使用。");
+    await expect(page.locator("#automation-sequence-disabled-reason")).toContainText("功能即將推出");
   });
 
   test("gates billing with dashboard feature notice", async ({ page }) => {
@@ -122,10 +118,7 @@ test.describe("simple release smoke", () => {
     await expect(page.locator("body")).toContainText("分析總覽");
     await expect(page.locator("body")).not.toContainText("Analytics");
     await expect(page.getByTestId("analytics-broadcast-gated")).toBeDisabled();
-    await expect(page.getByTestId("analytics-broadcast-gated")).toHaveAttribute(
-      "title",
-      "廣播活動在正式營運版中受控開通；目前 simple release 先保留分析讀取，不開放廣播管理。",
-    );
+    await expect(page.locator("#analytics-broadcast-gate-reason")).toContainText("目前 simple release 先保留分析讀取，不開放廣播管理。");
     await expect(page.locator("body")).toContainText("廣播活動受控開通");
   });
 

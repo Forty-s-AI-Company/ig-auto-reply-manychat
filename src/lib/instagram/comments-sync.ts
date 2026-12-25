@@ -1,14 +1,11 @@
 import type { Channel } from "@prisma/client";
-import { executeAutomation } from "@/lib/automation/engine";
 import { keywordMatches, triggerScopeAllows } from "@/lib/automation/triggers";
 import {
   findMetaChannelForComment,
   getMetaGlobalInstagramBusinessAccountId,
   getMetaChannelConfig,
   isOwnInstagramComment,
-  likeInstagramComment,
   type MetaCommentEvent,
-  replyInstagramComment,
   toPrismaJson,
 } from "@/lib/channels/meta";
 import {
@@ -16,6 +13,7 @@ import {
   refreshInstagramLongLivedToken,
 } from "@/lib/channels/instagram-token";
 import { getDb } from "@/lib/db";
+import { enqueueCommentReply } from "@/lib/instagram/comment-queue";
 import { handleInboundMessage } from "@/lib/messages";
 import { getDefaultWorkspaceId } from "@/lib/workspaces";
 
@@ -39,7 +37,8 @@ type GraphCommentResponse = {
 };
 
 type ProcessResult =
-  | { status: "processed"; commentId: string; conversationId: string; actionErrors: string[] }
+  /** Recorded and waiting in the comment queue; the replies go out when it is drained. */
+  | { status: "processed"; commentId: string; conversationId: string }
   | { status: "duplicated"; commentId: string }
   | { status: "ignored"; commentId: string; reason: string };
 
@@ -186,7 +185,6 @@ export async function processInstagramCommentEvent(
   });
   if (!matchedAutomation) return { status: "ignored", commentId: comment.commentId, reason: "no_matching_automation" };
 
-  const config = asRecord(matchedAutomation.triggerConfigJson);
   // Record the comment first: if a later step fails, the next run must not answer it again.
   const result = await handleInboundMessage({
     channelType: comment.channelType,
@@ -220,38 +218,21 @@ export async function processInstagramCommentEvent(
     return { status: "duplicated", commentId: comment.commentId };
   }
 
-  const actionErrors: string[] = [];
-  if (config.autoLike !== false) {
-    try {
-      await likeInstagramComment(channel.id, comment.commentId);
-    } catch (error) {
-      actionErrors.push(error instanceof Error ? error.message : "Instagram comment like failed.");
-    }
-  }
-  if (config.publicReplyEnabled !== false && config.publicReplyText) {
-    try {
-      await replyInstagramComment(channel.id, comment.commentId, String(config.publicReplyText));
-    } catch (error) {
-      actionErrors.push(error instanceof Error ? error.message : "Instagram comment public reply failed.");
-    }
-  }
-
-  if (actionErrors.length > 0) {
-    console.warn(`[instagram] comment ${comment.commentId} like/public reply failed: ${actionErrors.join(" | ")}`);
-  }
-
-  await executeAutomation({
+  // Answered from a queue, one comment at a time: see comment-queue.ts.
+  await enqueueCommentReply({
+    workspaceId,
     automation: matchedAutomation,
+    channelId: channel.id,
     contactId: result.contact.id,
     conversationId: result.conversation.id,
-    inboundText: comment.text,
+    commentId: comment.commentId,
+    text: comment.text,
   });
 
   return {
     status: "processed",
     commentId: comment.commentId,
     conversationId: result.conversation.id,
-    actionErrors,
   };
 }
 

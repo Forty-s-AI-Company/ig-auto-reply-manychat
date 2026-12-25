@@ -18,10 +18,12 @@ type MetaMediaItem = {
   thumbnail_url?: string;
   permalink?: string;
   timestamp?: string;
+  children?: { data?: Array<{ id?: string; media_type?: string; media_url?: string; thumbnail_url?: string }> };
 };
 
 type MetaMediaResponse = {
   data?: MetaMediaItem[];
+  paging?: { cursors?: { after?: string }; next?: string };
   error?: {
     message?: string;
     code?: number;
@@ -39,6 +41,7 @@ async function readInstagramMedia(input: {
   accessToken: string;
   instagramBusinessAccountId?: string;
   loginProvider?: "instagram" | "facebook";
+  after?: string;
 }) {
   const version = graphVersion();
   const base =
@@ -46,8 +49,9 @@ async function readInstagramMedia(input: {
       ? `https://graph.instagram.com/${version}/me/media`
       : `https://graph.facebook.com/${version}/${input.instagramBusinessAccountId}/media`;
   const url = new URL(base);
-  url.searchParams.set("fields", "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp");
-  url.searchParams.set("limit", "25");
+  url.searchParams.set("fields", "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{id,media_type,media_url,thumbnail_url}");
+  url.searchParams.set("limit", "30");
+  if (input.after) url.searchParams.set("after", input.after);
   url.searchParams.set("access_token", input.accessToken);
 
   const response = await fetch(url, { cache: "no-store" });
@@ -57,7 +61,7 @@ async function readInstagramMedia(input: {
     throw new Error(`${data.error?.message || "Instagram media request failed."}${trace}`);
   }
 
-  return (data.data || []).map((item) => ({
+  const items = (data.data || []).map((item) => ({
     id: String(item.id || ""),
     caption: item.caption || "",
     mediaType: item.media_type || "MEDIA",
@@ -65,7 +69,15 @@ async function readInstagramMedia(input: {
     thumbnailUrl: item.thumbnail_url || "",
     permalink: item.permalink || "",
     timestamp: item.timestamp || "",
+    children: (item.children?.data || []).map((child) => ({
+      id: String(child.id || ""),
+      mediaType: child.media_type || "IMAGE",
+      mediaUrl: child.media_url || "",
+      thumbnailUrl: child.thumbnail_url || "",
+    })),
   })).filter((item) => item.id);
+  // The page's own "next" link carries the access token, so only the cursor goes to the browser.
+  return { items, nextCursor: data.paging?.next ? data.paging.cursors?.after || "" : "" };
 }
 
 export async function GET(request: Request) {
@@ -74,7 +86,8 @@ export async function GET(request: Request) {
 
   const workspaceId = await getCurrentWorkspaceId();
   const selectedChannelId = await getSelectedInstagramChannelId();
-  const requestedChannelId = new URL(request.url).searchParams.get("channelId") || "";
+  const searchParams = new URL(request.url).searchParams;
+  const requestedChannelId = searchParams.get("channelId") || "";
   const channel = await getDb().channel.findFirst({
     where: {
       workspaceId,
@@ -114,12 +127,13 @@ export async function GET(request: Request) {
   }
 
   try {
-    const items = await readInstagramMedia({
+    const { items, nextCursor } = await readInstagramMedia({
       accessToken,
       instagramBusinessAccountId: config.instagramBusinessAccountId,
       loginProvider: config.loginProvider,
+      after: (searchParams.get("after") || "").slice(0, 1000),
     });
-    return NextResponse.json({ channel: { id: channel.id, name: channel.name }, items });
+    return NextResponse.json({ channel: { id: channel.id, name: channel.name }, items, nextCursor });
   } catch (error) {
     const normalizedError = normalizeInstagramMediaError(error);
     return NextResponse.json(normalizedError, { status: normalizedError.status });

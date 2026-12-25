@@ -25,13 +25,15 @@ import {
   Folder,
   GitBranch,
   Heart,
-  ImageIcon,
   ListChecks,
+  Maximize2,
   MessageSquareText,
+  Minimize2,
   MoreVertical,
   MousePointer2,
+  PanelRightClose,
+  PanelRightOpen,
   Plus,
-  RefreshCw,
   RotateCcw,
   Save,
   Search,
@@ -44,7 +46,13 @@ import {
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useAdminView } from "@/components/AdminViewContext";
 import { AutomationScopeBanner } from "@/components/AutomationScopeBanner";
+import { AutomationGuide, type GuideValues } from "@/components/automation/AutomationGuide";
+import { InstagramPostPicker, mediaTitle, type InstagramMediaItem } from "@/components/automation/InstagramPostPicker";
+import { DELAY_HINT, PublicRepliesField, SelectedPostCard } from "@/components/automation/TriggerFields";
+import { finishedGuide, guideFinished, newGuide, type GuideProgress } from "@/lib/automation/guide";
+import { publicReplyOptions } from "@/lib/automation/human-pacing";
 import { findUnfilledPlaceholders } from "@/lib/automation/placeholders";
 import { formatDateTimeLabel } from "@/lib/time-zone";
 import { PageIntro } from "@/components/ui/admin";
@@ -53,6 +61,7 @@ type StepType = "send_message" | "add_tag" | "remove_tag" | "wait" | "condition"
 type TriggerType = "keyword" | "new_contact" | "manual" | "webhook";
 type PreviewMode = "preview" | "test";
 type PostSelectionMode = "specific" | "all" | "next" | "continue";
+type EditorMode = "guided" | "advanced";
 type AutomationView = "overview" | "folder" | "editor";
 type AutomationTab = "my" | "basic" | "sequences";
 type AutomationTriggerFilter = "all" | TriggerType;
@@ -114,17 +123,7 @@ type FlowDraft = {
   delaySeconds: number;
   autoLike: boolean;
   publicReplyEnabled: boolean;
-  publicReplyText: string;
-};
-
-type InstagramMediaItem = {
-  id: string;
-  caption?: string;
-  mediaType?: string;
-  mediaUrl?: string;
-  thumbnailUrl?: string;
-  permalink?: string;
-  timestamp?: string;
+  publicReplyTexts: string[];
 };
 
 type AutomationFolder = {
@@ -181,6 +180,11 @@ type FlowSnapshot = {
   edges?: Edge[];
 };
 
+const EDITOR_MODE_STORAGE_KEY = "inboxpilot_automation_editor_mode";
+
+/** Added to a new automation's own reply so it does not start out repeating one sentence. */
+const extraPublicReplies = ["已經傳給你囉～記得看一下私訊 📩", "收到！資訊放在私訊裡了，有問題再跟我說"];
+
 const emptyDraft: FlowDraft = {
   name: "Canva變現",
   enabled: true,
@@ -195,7 +199,7 @@ const emptyDraft: FlowDraft = {
   delaySeconds: 3,
   autoLike: false,
   publicReplyEnabled: true,
-  publicReplyText: "私訊傳給你囉✨請記得追蹤我，以免收不到訊息！",
+  publicReplyTexts: ["私訊傳給你囉✨請記得追蹤我，以免收不到訊息！"],
 };
 
 const stepMeta: Record<StepType, { label: string; description: string; iconName: string }> = {
@@ -334,7 +338,7 @@ const canvaSingleReplyDraft: FlowDraft = {
   delaySeconds: 0,
   autoLike: false,
   publicReplyEnabled: true,
-  publicReplyText: "私訊傳給你囉，請記得追蹤我，以免收不到訊息！",
+  publicReplyTexts: ["私訊傳給你囉，請記得追蹤我，以免收不到訊息！", ...extraPublicReplies],
 };
 
 const canvaSingleReplyText =
@@ -845,7 +849,9 @@ function booleanValue(value: unknown, fallback: boolean) {
 }
 
 function postModeValue(value: unknown): PostSelectionMode {
-  return value === "all" || value === "next" || value === "continue" || value === "specific" ? value : "specific";
+  // "Next post only" was never implemented: it has always answered every post, so show it as that.
+  if (value === "next") return "all";
+  return value === "all" || value === "continue" || value === "specific" ? value : "specific";
 }
 
 function postSelectionLabel(mode: PostSelectionMode) {
@@ -853,12 +859,6 @@ function postSelectionLabel(mode: PostSelectionMode) {
   if (mode === "next") return "下一篇貼文或 Reels";
   if (mode === "continue") return "沿用目前設定";
   return "指定貼文或 Reels";
-}
-
-function mediaTitle(item: InstagramMediaItem) {
-  const caption = item.caption?.replace(/\s+/g, " ").trim();
-  if (caption) return caption.length > 52 ? `${caption.slice(0, 52)}…` : caption;
-  return `${item.mediaType || "MEDIA"} ${item.id}`;
 }
 
 function stepSummary(step: AutomationStep) {
@@ -954,7 +954,7 @@ function buildTemplateDraft(template: AutomationTemplate, folderId?: string | nu
     triggerScope: templateTriggerScope(template),
     keywords: template.keywords,
     publicReplyEnabled: Boolean(template.publicReplyText),
-    publicReplyText: template.publicReplyText,
+    publicReplyTexts: template.publicReplyText ? [template.publicReplyText, ...extraPublicReplies] : [],
     delayEnabled: true,
     delaySeconds: 3,
     selectedPostLabel: template.triggerLabel,
@@ -1077,7 +1077,10 @@ function buildDraft(item?: AutomationItem): FlowDraft {
     delaySeconds: numberValue(config.delaySeconds, 3),
     autoLike: booleanValue(config.autoLike, true),
     publicReplyEnabled: booleanValue(config.publicReplyEnabled, true),
-    publicReplyText: stringValue(config.publicReplyText, "私訊傳給你囉✨請記得追蹤我，以免收不到訊息！"),
+    publicReplyTexts:
+      "publicReplyTexts" in config || "publicReplyText" in config
+        ? publicReplyOptions(config)
+        : ["私訊傳給你囉✨請記得追蹤我，以免收不到訊息！"],
   };
 }
 
@@ -1109,7 +1112,7 @@ function buildGraph(draft: FlowDraft, item?: AutomationItem) {
 function payloadUnfilledPlaceholders(payload: ReturnType<typeof toPayload>) {
   const config = payload.triggerConfigJson as Record<string, unknown>;
   const texts = payload.steps.map((step) => String(step.configJson.text || ""));
-  if (config.publicReplyEnabled !== false) texts.push(String(config.publicReplyText || ""));
+  if (config.publicReplyEnabled !== false) texts.push(...publicReplyOptions(config));
   return [...new Set(texts.flatMap((text) => findUnfilledPlaceholders(text)))];
 }
 
@@ -1153,7 +1156,9 @@ function toPayload(draft: FlowDraft, nodes: Node<FlowNodeData>[], edges: Edge[])
             delaySeconds: draft.delaySeconds,
             autoLike: draft.autoLike,
             publicReplyEnabled: draft.publicReplyEnabled,
-            publicReplyText: draft.publicReplyText,
+            publicReplyTexts: publicReplyOptions(draft),
+            // Kept for anything that still reads the single text.
+            publicReplyText: publicReplyOptions(draft)[0] || "",
             flow,
           }
         : { source: draft.triggerType, flow },
@@ -1202,30 +1207,24 @@ function StepConfigEditor({
   node,
   draft,
   mediaItems,
-  mediaLoading,
-  mediaError,
-  mediaErrorActionHref,
   onDraftChange,
-  onRefreshMedia,
+  onOpenPicker,
   onChange,
 }: {
   node?: Node<FlowNodeData>;
   draft: FlowDraft;
   mediaItems: InstagramMediaItem[];
-  mediaLoading: boolean;
-  mediaError: string;
-  mediaErrorActionHref: string;
   onDraftChange: (draft: FlowDraft) => void;
-  onRefreshMedia: () => void;
+  onOpenPicker: () => void;
   onChange: (node: Node<FlowNodeData>) => void;
 }) {
+  const adminView = useAdminView();
   if (!node) return null;
 
   if (node.data.kind === "trigger") {
     const postOptions: Array<{ value: PostSelectionMode; label: string; description: string; badge?: string }> = [
       { value: "specific", label: "指定貼文或 Reels", description: "只在你選定的貼文留言時觸發。" },
       { value: "all", label: "所有貼文或 Reels", description: "所有現有與未來貼文留言都可觸發。", badge: "專業版" },
-      { value: "next", label: "下一篇貼文或 Reels", description: "下一次發布的內容留言才啟動。", badge: "專業版" },
       { value: "continue", label: "沿用目前設定", description: "保留既有貼文範圍，繼續下一步設定。" },
     ];
 
@@ -1276,26 +1275,16 @@ function StepConfigEditor({
         {draft.triggerScope !== "dm" ? (
           <>
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-medium text-[var(--text-body)]">貼文範圍</p>
-            <button
-              type="button"
-              onClick={onRefreshMedia}
-              disabled={mediaLoading}
-              title={mediaLoading ? "正在抓取 Instagram 貼文，請稍候。" : "重新抓取 Instagram 貼文"}
-              data-testid="trigger-fetch-media"
-              className="ip-btn ip-btn-secondary ip-btn-sm"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${mediaLoading ? "animate-spin" : ""}`} aria-hidden="true" />
-              抓取貼文
-            </button>
-          </div>
+          <p className="text-sm font-medium text-[var(--text-body)]">貼文範圍</p>
           <div className="grid gap-2">
             {postOptions.map((option) => (
               <button
                 key={option.value}
                 type="button"
-                onClick={() => onDraftChange({ ...draft, postSelectionMode: option.value })}
+                onClick={() => {
+                  onDraftChange({ ...draft, postSelectionMode: option.value });
+                  if (option.value === "specific" && !draft.selectedPostId) onOpenPicker();
+                }}
                 data-testid={`trigger-post-mode-${option.value}`}
                 className={`rounded-md border p-3 text-left transition ${
                   draft.postSelectionMode === option.value
@@ -1314,42 +1303,15 @@ function StepConfigEditor({
         </div>
 
         {draft.postSelectionMode === "specific" ? (
-          <div className="rounded-md border border-[var(--ip-border)] p-3">
-            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-[var(--text-body)]">
-              <ImageIcon className="h-4 w-4 text-[var(--teal-dark)]" />
-              選擇貼文
-            </div>
-            {mediaError ? (
-              <div className="mb-2 rounded-md bg-amber-50 p-2 text-xs leading-5 text-amber-800" role="alert" aria-live="polite">
-                <p>{mediaError}</p>
-                {mediaErrorActionHref ? (
-                  <a href={mediaErrorActionHref} className="mt-1 inline-flex font-semibold text-amber-900 underline underline-offset-2">
-                    重新連接 Instagram
-                  </a>
-                ) : null}
-              </div>
-            ) : null}
-            <select
-              value={draft.selectedPostId}
-              onChange={(event) => {
-                const selected = mediaItems.find((item) => item.id === event.target.value);
-                onDraftChange({
-                  ...draft,
-                  selectedPostId: event.target.value,
-                  selectedPostLabel: selected ? mediaTitle(selected) : "選擇指定貼文或 Reels",
-                });
-              }}
-              className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
-            >
-              <option value="">{mediaLoading ? "正在抓取貼文…" : "請選擇一篇貼文或 Reels"}</option>
-              {mediaItems.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {mediaTitle(item)}
-                </option>
-              ))}
-            </select>
-            {draft.selectedPostId ? (
-              <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">目前選擇：{draft.selectedPostLabel || draft.selectedPostId}</p>
+          <div className="space-y-2">
+            <SelectedPostCard
+              item={mediaItems.find((item) => item.id === draft.selectedPostId)}
+              selectedId={draft.selectedPostId}
+              label={draft.selectedPostLabel}
+              onOpen={onOpenPicker}
+            />
+            {!draft.selectedPostId ? (
+              <p className="text-xs leading-5 text-amber-800">還沒有選貼文，現在儲存會套用到所有貼文的留言。</p>
             ) : null}
           </div>
         ) : null}
@@ -1393,6 +1355,8 @@ function StepConfigEditor({
           </label>
         </div>
 
+        {draft.delayEnabled ? <p className="text-xs leading-5 text-[var(--text-secondary)]">{DELAY_HINT}</p> : null}
+
         <div className="grid gap-2">
           <label className="flex items-center gap-2 rounded-md border border-[var(--ip-border)] p-3 text-sm text-[var(--text-body)]">
             <input
@@ -1403,7 +1367,8 @@ function StepConfigEditor({
             />
             延遲後再執行自動化
           </label>
-          <div className="rounded-md border border-[var(--ip-border)] p-3 text-sm text-[var(--text-secondary)]">
+          {adminView ? (
+          <div className="ip-soon rounded-md border border-[var(--ip-border)] p-3 text-sm text-[var(--text-secondary)]" tabIndex={0}>
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
@@ -1416,10 +1381,11 @@ function StepConfigEditor({
               <Heart className="h-4 w-4 text-[var(--text-muted)]" />
               自動幫符合條件的留言按讚
             </label>
-            <p id="trigger-auto-like-reason" className="mt-1 text-xs leading-5">
+            <span id="trigger-auto-like-reason" role="tooltip" className="ip-soon-tip ip-soon-tip-left">
               Meta 不開放以 Instagram 登入連結的帳號自動按讚，因此暫不提供。公開回覆與私訊不受影響。
-            </p>
+            </span>
           </div>
+          ) : null}
           <label className="flex items-center gap-2 rounded-md border border-[var(--ip-border)] p-3 text-sm text-[var(--text-body)]">
             <input
               type="checkbox"
@@ -1432,15 +1398,7 @@ function StepConfigEditor({
         </div>
 
         {draft.publicReplyEnabled ? (
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-[var(--text-body)]">公開回覆內容</span>
-            <textarea
-              value={draft.publicReplyText}
-              onChange={(event) => onDraftChange({ ...draft, publicReplyText: event.target.value })}
-              rows={3}
-              className="w-full rounded-md border border-[var(--ip-border)] px-3 py-2 text-[var(--text-primary)] outline-none focus:border-[var(--primary)]"
-            />
-          </label>
+          <PublicRepliesField texts={draft.publicReplyTexts} onChange={(publicReplyTexts) => onDraftChange({ ...draft, publicReplyTexts })} />
         ) : null}
 
         <label className="flex items-center gap-2 rounded-md border border-[var(--ip-border)] p-3 text-sm text-[var(--text-body)]">
@@ -1599,6 +1557,7 @@ function FlowBuilderInner({
   selectedChannelName,
   isSimpleRelease,
 }: AutomationBuilderClientProps) {
+  const adminView = useAdminView();
   const [items, setItems] = useState(initialItems);
   const [folders, setFolders] = useState(initialFolders);
   const [view, setView] = useState<AutomationView>("overview");
@@ -1627,6 +1586,12 @@ function FlowBuilderInner({
   const [mediaLoading, setMediaLoading] = useState(false);
   const [mediaError, setMediaError] = useState("");
   const [mediaErrorActionHref, setMediaErrorActionHref] = useState("");
+  const [mediaCursor, setMediaCursor] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [editorMode, setEditorMode] = useState<EditorMode>("advanced");
+  const [guide, setGuide] = useState<GuideProgress>(newGuide);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(true);
   const [pendingDeleteFlow, setPendingDeleteFlow] = useState<AutomationItem | null>(null);
   const [pendingDeleteNode, setPendingDeleteNode] = useState<Node<FlowNodeData> | null>(null);
   const nodeCounterRef = useRef(1000);
@@ -1638,7 +1603,10 @@ function FlowBuilderInner({
   const firstMessage =
     nodes.find((node) => node.data.step?.type === "send_message" && node.data.step.configJson.title === "私訊主訊息")?.data.step ||
     nodes.find((node) => node.data.step?.type === "send_message")?.data.step;
+  const firstMessageNode = nodes.find((node) => node.data.step === firstMessage);
   const previewText = String(firstMessage?.configJson.text || "嗨，這是自動回覆訊息。");
+  const guideValues: GuideValues = { ...draft, message: firstMessage ? String(firstMessage.configJson.text || "") : null };
+  const visibleTabs = automationTabs.filter((tab) => tab.id !== "sequences" || !isSimpleRelease || adminView);
   const visibleItems = useMemo(() => {
     return items.filter((item) => {
       const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase());
@@ -1707,7 +1675,7 @@ function FlowBuilderInner({
         if (step.configJson.title === "留言後公開提醒") {
           const nextStep = {
             ...step,
-            configJson: { ...step.configJson, text: draft.publicReplyEnabled ? draft.publicReplyText : "" },
+            configJson: { ...step.configJson, text: draft.publicReplyEnabled ? draft.publicReplyTexts[0] || "" : "" },
           };
           return { ...node, data: { ...node.data, summary: stepSummary(nextStep), step: nextStep } };
         }
@@ -1725,26 +1693,94 @@ function FlowBuilderInner({
     );
   }, [draft, setNodes]);
 
-  const refreshMedia = useCallback(async () => {
+  const loadMedia = useCallback(async (after = "") => {
     setMediaLoading(true);
     setMediaError("");
     setMediaErrorActionHref("");
     try {
-      const response = await fetch("/api/instagram/media", { cache: "no-store" });
+      const response = await fetch(`/api/instagram/media${after ? `?after=${encodeURIComponent(after)}` : ""}`, { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         setMediaErrorActionHref(typeof data.actionHref === "string" ? data.actionHref : "");
         throw new Error(typeof data.message === "string" ? data.message : data.error || "無法讀取 IG 貼文。");
       }
-      setMediaItems(Array.isArray(data.items) ? data.items : []);
-      if (!data.items?.length) setMediaError(data.warning || "目前沒有讀到可選擇的貼文或 Reels。");
+      const loaded: InstagramMediaItem[] = Array.isArray(data.items) ? data.items : [];
+      setMediaItems((current) => {
+        if (!after) return loaded;
+        const known = new Set(current.map((item) => item.id));
+        return [...current, ...loaded.filter((item) => !known.has(item.id))];
+      });
+      setMediaCursor(typeof data.nextCursor === "string" ? data.nextCursor : "");
+      if (!after && !loaded.length) setMediaError(data.warning || "目前沒有讀到可選擇的貼文或 Reels。");
     } catch (err) {
-      setMediaItems([]);
+      if (!after) setMediaItems([]);
       setMediaError(err instanceof Error ? err.message : "無法讀取 IG 貼文。");
     } finally {
       setMediaLoading(false);
     }
   }, []);
+
+  function openPicker() {
+    setPickerOpen(true);
+    void loadMedia();
+  }
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function exitOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && !document.querySelector("dialog[open], [role='dialog']")) setFullscreen(false);
+    }
+    document.addEventListener("keydown", exitOnEscape);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", exitOnEscape);
+    };
+  }, [fullscreen]);
+
+  useEffect(() => {
+    // The canvas changes size with these, so bring the flow back into view.
+    const timer = window.setTimeout(() => void fitView({ padding: 0.18, duration: 250 }), 80);
+    return () => window.clearTimeout(timer);
+  }, [fullscreen, previewOpen, editorOpen, fitView]);
+
+  function leaveEditor() {
+    setFullscreen(false);
+    setView(selectedFolderId ? "folder" : "overview");
+  }
+
+  function changeEditorMode(mode: EditorMode) {
+    setEditorMode(mode);
+    window.localStorage.setItem(EDITOR_MODE_STORAGE_KEY, mode);
+  }
+
+  /** New automations open in the last mode used; someone without any automation starts guided. */
+  function startEditorMode(isExisting: boolean) {
+    const saved = window.localStorage.getItem(EDITOR_MODE_STORAGE_KEY);
+    const preferred: EditorMode = saved === "guided" || saved === "advanced" ? saved : items.length ? "advanced" : "guided";
+    setEditorMode(isExisting ? "advanced" : preferred);
+    setGuide(isExisting ? finishedGuide : newGuide);
+    setPickerOpen(false);
+  }
+
+  function changeDraft(nextDraft: FlowDraft) {
+    if (nextDraft.keywords !== draft.keywords) {
+      setNodes((current) => syncKeywordConditions(current, draft.keywords, nextDraft.keywords));
+    }
+    setDraft(nextDraft);
+  }
+
+  function changeMessage(text: string) {
+    const step = firstMessageNode?.data.step;
+    if (!firstMessageNode || !step) return;
+    const nextStep = { ...step, configJson: { ...step.configJson, text } };
+    setNodes((current) =>
+      current.map((node) =>
+        node.id === firstMessageNode.id ? { ...node, data: { ...node.data, step: nextStep, summary: stepSummary(nextStep) } } : node,
+      ),
+    );
+  }
 
   async function reload() {
     const [automationsResponse, foldersResponse] = await Promise.all([
@@ -1756,6 +1792,7 @@ function FlowBuilderInner({
   }
 
   function loadAutomation(item?: AutomationItem) {
+    startEditorMode(Boolean(item));
     const nextDraft = item ? buildDraft(item) : { ...canvaSingleReplyDraft, folderId: selectedFolderId };
     const graph = buildGraph(nextDraft, item);
     setDraft(nextDraft);
@@ -1768,6 +1805,7 @@ function FlowBuilderInner({
   }
 
   function loadTemplate(template: AutomationTemplate) {
+    startEditorMode(false);
     const nextDraft = buildTemplateDraft(template, selectedFolderId);
     const graph = buildTemplateGraph(template, nextDraft);
     setDraft(nextDraft);
@@ -1867,6 +1905,11 @@ function FlowBuilderInner({
 
   async function saveFlow() {
     setError("");
+    if (editorMode === "guided" && !guideFinished(guideValues, guide)) {
+      selectNode("trigger");
+      setError("請先完成左側新手引導的每個步驟，再儲存。");
+      return;
+    }
     setSaving(true);
     try {
       const payload = toPayload(draft, nodes, edges);
@@ -1961,7 +2004,7 @@ function FlowBuilderInner({
           <div className="grid gap-5 xl:grid-cols-[220px_minmax(0,1fr)]">
             <aside className="min-w-0">
               <nav className="ip-card p-2 xl:sticky xl:top-[76px]" aria-label="自動化分類">
-                {automationTabs.map((tab) => (
+                {visibleTabs.map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
@@ -2058,23 +2101,24 @@ function FlowBuilderInner({
                     <Plus className="h-4 w-4" />
                     新增資料夾
                   </button>
-                  <div className="text-right">
+                  {adminView ? (
+                  <span className="ip-soon" tabIndex={0}>
                     <button
                       type="button"
                       disabled
                       aria-disabled="true"
                       aria-describedby="automation-trash-disabled-reason"
                       data-testid="automation-trash-disabled"
-                      title="功能即將推出"
                       className="ip-btn ip-btn-secondary"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                       回收桶
                     </button>
-                    <p id="automation-trash-disabled-reason" className="mt-1 max-w-[220px] text-xs leading-5 text-[var(--ip-muted-2)]">
+                    <span id="automation-trash-disabled-reason" role="tooltip" className="ip-soon-tip">
                       功能即將推出。
-                    </p>
-                  </div>
+                    </span>
+                  </span>
+                  ) : null}
                 </div>
               </div>
 
@@ -2196,7 +2240,7 @@ function FlowBuilderInner({
 
               {activeTab === "basic" ? (
             <div className="grid gap-3">
-              {basicAutomations.map((basic) => (
+              {basicAutomations.filter((basic) => !basic.disabledReason || adminView).map((basic) => (
                 <article key={basic.title} className="grid gap-4 ip-card p-4 md:grid-cols-[minmax(0,1fr)_120px] md:items-center">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -2204,28 +2248,27 @@ function FlowBuilderInner({
                       <h3 className="text-base font-semibold text-[var(--ip-text)]">{basic.title}</h3>
                     </div>
                     <p className="mt-2 max-w-4xl text-sm leading-6 text-[var(--ip-muted)]">{basic.description}</p>
-                    {basic.disabledReason ? (
-                      <p id={`${basic.testId}-reason`} className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">
-                        {basic.disabledReason}
-                      </p>
-                    ) : null}
                   </div>
                   {basic.href ? (
                     <a href={basic.href} className="ip-btn ip-btn-primary">
                       {basic.action}
                     </a>
                   ) : basic.disabledReason ? (
-                    <button
-                      type="button"
-                      disabled
-                    title="功能即將推出"
-                      aria-disabled="true"
-                      aria-describedby={`${basic.testId}-reason`}
-                      data-testid={basic.testId}
-                      className="ip-btn ip-btn-secondary"
-                    >
-                      {basic.action}
-                    </button>
+                    <span className="ip-soon" tabIndex={0}>
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        aria-describedby={`${basic.testId}-reason`}
+                        data-testid={basic.testId}
+                        className="ip-btn ip-btn-secondary w-full"
+                      >
+                        {basic.action}
+                      </button>
+                      <span id={`${basic.testId}-reason`} role="tooltip" className="ip-soon-tip">
+                        {basic.disabledReason}
+                      </span>
+                    </span>
                   ) : (
                     <button type="button" className="ip-btn ip-btn-secondary">
                       {basic.action}
@@ -2236,7 +2279,7 @@ function FlowBuilderInner({
             </div>
               ) : null}
 
-              {activeTab === "sequences" ? (
+              {activeTab === "sequences" && visibleTabs.some((tab) => tab.id === "sequences") ? (
             <div className="flex min-h-[420px] items-center justify-center ip-card p-8 text-center">
               <div className="max-w-lg">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--primary-soft)] text-[var(--teal-dark)]">
@@ -2247,29 +2290,28 @@ function FlowBuilderInner({
                   序列流程用來在一段時間內自動傳送多則訊息，例如歡迎流程、課程通知、名單培養或活動提醒。
                 </p>
                 {isSimpleRelease ? (
-                  <button
-                    type="button"
-                    disabled
-                    title="功能即將推出"
-                    aria-disabled="true"
-                    aria-describedby="automation-sequence-disabled-reason"
-                    data-testid="automation-sequence-disabled"
-                    className="ip-btn ip-btn-secondary mt-5"
-                  >
-                    <Plus className="h-4 w-4" />
-                    完整版開放
-                  </button>
+                  <span className="ip-soon mt-5" tabIndex={0}>
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      aria-describedby="automation-sequence-disabled-reason"
+                      data-testid="automation-sequence-disabled"
+                      className="ip-btn ip-btn-secondary"
+                    >
+                      <Plus className="h-4 w-4" />
+                      完整版開放
+                    </button>
+                    <span id="automation-sequence-disabled-reason" role="tooltip" className="ip-soon-tip">
+                      功能即將推出，目前只在完整版本開放。
+                    </span>
+                  </span>
                 ) : (
                   <a href="/sequences" className="ip-btn ip-btn-primary mt-5">
                     <Plus className="h-4 w-4" />
                     新增序列
                   </a>
                 )}
-                {isSimpleRelease ? (
-                  <p id="automation-sequence-disabled-reason" className="mt-3 text-xs leading-5 text-[var(--ip-muted-2)]">
-                    目前只是把範圍說清楚，不是假裝序列已經在簡版可直接使用。
-                  </p>
-                ) : null}
               </div>
             </div>
               ) : null}
@@ -2447,8 +2489,25 @@ function FlowBuilderInner({
     );
   }
 
+  const editorColumns = editorOpen
+    ? previewOpen
+      ? "lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_320px]"
+      : "lg:grid-cols-[340px_minmax(0,1fr)]"
+    : previewOpen
+      ? "lg:grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_320px]"
+      : "lg:grid-cols-[minmax(0,1fr)]";
+
   return (
-    <div className="ip-card min-h-[calc(100dvh-104px)] w-full overflow-visible text-[var(--text-primary)] lg:flex lg:h-[calc(100dvh-104px)] lg:flex-col lg:overflow-hidden">
+    <div
+      data-testid="automation-editor"
+      data-fullscreen={fullscreen ? "true" : "false"}
+      className={
+        fullscreen
+          ? "fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-white text-[var(--text-primary)] lg:flex lg:flex-col lg:overflow-hidden"
+          : "ip-card min-h-[calc(100dvh-104px)] w-full overflow-visible text-[var(--text-primary)] lg:flex lg:h-[calc(100dvh-104px)] lg:flex-col lg:overflow-hidden"
+      }
+    >
+      {fullscreen ? null : (
       <div className="px-4 pt-4 lg:px-6">
         <AutomationScopeBanner
           badgeLabel="工作區共用"
@@ -2462,11 +2521,12 @@ function FlowBuilderInner({
           testId="automation-scope-notice"
         />
       </div>
+      )}
       <div className="flex min-h-16 flex-col gap-3 border-b border-[var(--ip-border)] bg-white px-3 py-3 sm:px-4 lg:flex-row lg:items-center lg:justify-between lg:py-0">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
-            onClick={() => setView(selectedFolderId ? "folder" : "overview")}
+            onClick={leaveEditor}
             aria-label="返回自動化列表"
             className="shrink-0 rounded-md p-2 text-[var(--text-secondary)] hover:bg-[var(--ip-surface-hover)]"
           >
@@ -2478,7 +2538,7 @@ function FlowBuilderInner({
               <span>/</span>
               <button
                 type="button"
-                onClick={() => setView(selectedFolderId ? "folder" : "overview")}
+                onClick={leaveEditor}
                 className="max-w-[120px] truncate hover:text-[var(--teal-dark)] sm:max-w-[220px]"
               >
                 {selectedFolder?.name || "我的自動化"}
@@ -2492,7 +2552,7 @@ function FlowBuilderInner({
                 onChange={(event) => setDraft({ ...draft, name: event.target.value })}
                 className="min-w-0 max-w-[220px] bg-transparent text-lg font-semibold text-[var(--text-primary)] outline-none sm:max-w-none"
               />
-              <span className="ip-badge ip-badge-success">啟用</span>
+              <span className={`ip-badge ${draft.enabled ? "ip-badge-success" : ""}`}>{draft.enabled ? "啟用" : "已停止"}</span>
             </div>
           </div>
         </div>
@@ -2505,6 +2565,7 @@ function FlowBuilderInner({
             type="button"
             onClick={() => {
               setPreviewMode("preview");
+              setPreviewOpen(true);
               previewPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
             }}
             className="ip-btn ip-btn-secondary"
@@ -2520,11 +2581,22 @@ function FlowBuilderInner({
             <Save className="h-4 w-4" aria-hidden="true" />
             {saving ? "儲存中…" : "儲存"}
           </button>
-          <div className="text-right">
+          <button
+            type="button"
+            onClick={() => setFullscreen((value) => !value)}
+            aria-pressed={fullscreen}
+            title={fullscreen ? "離開全螢幕（Esc）" : "全螢幕編輯"}
+            data-testid="automation-fullscreen-toggle"
+            className="ip-btn ip-btn-secondary"
+          >
+            {fullscreen ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
+            {fullscreen ? "離開全螢幕" : "全螢幕"}
+          </button>
+          {adminView ? (
+          <span className="ip-soon" tabIndex={0}>
             <button
               type="button"
               disabled
-              title="功能即將推出"
               aria-label="更多操作即將推出"
               aria-describedby="automation-editor-more-disabled-reason"
               aria-disabled="true"
@@ -2534,16 +2606,17 @@ function FlowBuilderInner({
               <MoreVertical className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">更多操作</span>
             </button>
-            <p id="automation-editor-more-disabled-reason" className="mt-1 max-w-[220px] text-xs leading-5 text-[var(--text-secondary)]">
+            <span id="automation-editor-more-disabled-reason" role="tooltip" className="ip-soon-tip">
               功能即將推出。
-            </p>
-          </div>
+            </span>
+          </span>
+          ) : null}
         </div>
       </div>
 
       {error ? <div className="border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div> : null}
 
-      <div className="grid min-h-0 min-w-0 grid-cols-1 lg:flex-1 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_320px]">
+      <div className={`grid min-h-0 min-w-0 grid-cols-1 lg:flex-1 ${editorColumns}`}>
         <aside className={`${editorOpen ? "block" : "hidden"} overflow-y-visible border-[var(--ip-border)] bg-white lg:overflow-y-auto lg:border-r`}>
           <div className="flex h-14 items-center justify-between border-b border-[var(--ip-border)] bg-green-50 px-4">
             <div className="min-w-0">
@@ -2555,22 +2628,53 @@ function FlowBuilderInner({
             </button>
           </div>
           <div className="space-y-5 p-4">
-            <StepConfigEditor
-              node={selectedNode}
-              draft={draft}
-              mediaItems={mediaItems}
-              mediaLoading={mediaLoading}
-              mediaError={mediaError}
-              mediaErrorActionHref={mediaErrorActionHref}
-              onDraftChange={(nextDraft) => {
-                if (nextDraft.keywords !== draft.keywords) {
-                  setNodes((current) => syncKeywordConditions(current, draft.keywords, nextDraft.keywords));
-                }
-                setDraft(nextDraft);
-              }}
-              onRefreshMedia={refreshMedia}
-              onChange={updateNode}
-            />
+            {selectedNode?.id === "trigger" ? (
+              <div className="flex rounded-md bg-[var(--ip-surface-hover)] p-1 text-sm" role="group" aria-label="編輯模式">
+                {([
+                  ["guided", "新手引導"],
+                  ["advanced", "進階設定"],
+                ] as const).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={editorMode === mode}
+                    onClick={() => changeEditorMode(mode)}
+                    data-testid={`automation-mode-${mode}`}
+                    className={`flex-1 rounded px-3 py-1.5 ${
+                      editorMode === mode ? "bg-white font-medium text-[var(--text-primary)] shadow-sm" : "text-[var(--text-secondary)]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {selectedNode?.id === "trigger" && editorMode === "guided" ? (
+              <AutomationGuide
+                values={guideValues}
+                progress={guide}
+                selectedPost={mediaItems.find((item) => item.id === draft.selectedPostId)}
+                saving={saving}
+                onChange={(values) => {
+                  const { message: _message, ...changes } = values;
+                  void _message;
+                  changeDraft({ ...draft, ...(changes as Partial<FlowDraft>) });
+                }}
+                onMessageChange={changeMessage}
+                onProgressChange={setGuide}
+                onOpenPicker={openPicker}
+                onSave={() => void saveFlow()}
+              />
+            ) : (
+              <StepConfigEditor
+                node={selectedNode}
+                draft={draft}
+                mediaItems={mediaItems}
+                onDraftChange={changeDraft}
+                onOpenPicker={openPicker}
+                onChange={updateNode}
+              />
+            )}
             {selectedNode?.id !== "trigger" ? (
               <button
                 type="button"
@@ -2612,6 +2716,18 @@ function FlowBuilderInner({
               className="absolute left-3 top-1/2 z-20 rounded-full bg-white p-3 text-[var(--text-secondary)] shadow hover:text-[var(--text-primary)]"
             >
               <ChevronLeft className="h-5 w-5 rotate-180" aria-hidden="true" />
+            </button>
+          ) : null}
+          {!previewOpen ? (
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              aria-label="展開預覽面板"
+              title="展開預覽面板"
+              data-testid="automation-preview-expand"
+              className="absolute right-3 top-3 z-20 hidden rounded-full bg-white p-3 text-[var(--text-secondary)] shadow hover:text-[var(--text-primary)] xl:block"
+            >
+              <PanelRightOpen className="h-5 w-5" aria-hidden="true" />
             </button>
           ) : null}
           <button
@@ -2691,9 +2807,13 @@ function FlowBuilderInner({
           </div>
         </main>
 
-        <aside ref={previewPanelRef} className="hidden overflow-y-auto border-l border-[var(--ip-border)] bg-white xl:block">
-          <div className="border-b border-[var(--ip-border)] p-4">
-            <div className="flex rounded-md bg-[var(--ip-surface-hover)] p-1 text-sm">
+        <aside
+          ref={previewPanelRef}
+          data-testid="automation-preview-panel"
+          className={`hidden overflow-y-auto border-l border-[var(--ip-border)] bg-white ${previewOpen ? "xl:block" : ""}`}
+        >
+          <div className="flex items-center gap-2 border-b border-[var(--ip-border)] p-4">
+            <div className="flex flex-1 rounded-md bg-[var(--ip-surface-hover)] p-1 text-sm">
               {(["preview", "test"] as PreviewMode[]).map((mode) => (
                 <button
                   key={mode}
@@ -2707,6 +2827,16 @@ function FlowBuilderInner({
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(false)}
+              aria-label="收合預覽面板"
+              title="收合預覽面板"
+              data-testid="automation-preview-collapse"
+              className="rounded-md p-2 text-[var(--text-secondary)] hover:bg-[var(--ip-surface-hover)]"
+            >
+              <PanelRightClose className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
           <div className="p-4">
             <div className="mb-4 flex items-center justify-between">
@@ -2748,6 +2878,29 @@ function FlowBuilderInner({
             </a>
           </div>
         </aside>
+        {pickerOpen ? (
+          <InstagramPostPicker
+            items={mediaItems}
+            loading={mediaLoading}
+            error={mediaError}
+            errorActionHref={mediaErrorActionHref}
+            hasMore={Boolean(mediaCursor)}
+            selectedId={draft.selectedPostId}
+            onLoadMore={() => void loadMedia(mediaCursor)}
+            onRetry={() => void loadMedia()}
+            onClose={() => setPickerOpen(false)}
+            onConfirm={(item) => {
+              changeDraft({ ...draft, postSelectionMode: "specific", selectedPostId: item.id, selectedPostLabel: mediaTitle(item) });
+              setGuide((current) => ({
+                ...current,
+                postsPicked: true,
+                // Choosing a post right after the source also settles that step.
+                ...(current.current === "source" ? { done: [...new Set([...current.done, "source" as const])], current: "posts" as const } : {}),
+              }));
+              setPickerOpen(false);
+            }}
+          />
+        ) : null}
         {pendingDeleteFlow ? (
           <DeleteAutomationDialog
             flowName={pendingDeleteFlow.name}

@@ -5,6 +5,7 @@ import { Filter, Search, Tags, Users, X } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ContactTagCreateButton } from "@/components/ContactTagCreateButton";
+import { useAdminView } from "@/components/AdminViewContext";
 import { getContactsEmptyState } from "@/lib/contacts-empty-state";
 
 type ContactTag = {
@@ -73,6 +74,7 @@ export function ContactsListClient({
   status,
   tagId,
 }: ContactsListClientProps) {
+  const adminView = useAdminView();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -109,6 +111,7 @@ export function ContactsListClient({
     isChannelScoped,
     workspaceContactCount,
     hasConnectedInstagram,
+    showUnreleased: adminView,
   });
   const batchTagDisabledReason =
     tags.length === 0
@@ -606,19 +609,18 @@ export function ContactsListClient({
                             ) : null}
                             {emptyState.actions.map((action, index) =>
                               action.disabledReason ? (
-                                <span key={action.testId} className="inline-flex max-w-full flex-col gap-1">
+                                <span key={action.testId} className="ip-soon" tabIndex={0}>
                                   <button
                                     type="button"
                                     disabled
                                     aria-disabled="true"
                                     aria-describedby={`${action.testId}-reason`}
-                                    title={action.disabledReason}
                                     data-testid={action.testId}
                                     className="ip-btn ip-btn-secondary"
                                   >
                                     {action.label}
                                   </button>
-                                  <span id={`${action.testId}-reason`} className="max-w-xs text-left text-xs leading-5 text-amber-800">
+                                  <span id={`${action.testId}-reason`} role="tooltip" className="ip-soon-tip">
                                     {action.disabledReason}
                                   </span>
                                 </span>
@@ -641,11 +643,6 @@ export function ContactsListClient({
                               </Link>
                             ) : null}
                           </div>
-                          {!hasActiveFilters ? (
-                            <p className="mt-3 text-xs leading-5 text-[var(--text-muted)]">
-                              CSV 匯入功能即將推出；目前可先透過示範聯絡人或 Instagram 同步確認聯絡人流程。
-                            </p>
-                          ) : null}
                         </div>
                       </div>
                     </div>

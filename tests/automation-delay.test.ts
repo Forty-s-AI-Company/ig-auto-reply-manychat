@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runKeywordAutomations } from "@/lib/automation/triggers";
 import { getDb } from "@/lib/db";
 import { processDueJobs } from "@/lib/jobs";
@@ -48,6 +48,10 @@ describe("automation delays", () => {
     await db.channel.deleteMany();
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("holds the reply for a long trigger delay and sends it once when due", async () => {
     await trigger({ delayEnabled: true, delaySeconds: 300 });
     expect(await sent()).toBe(0);
@@ -64,6 +68,7 @@ describe("automation delays", () => {
   });
 
   it("waits a few seconds in place instead of until the next queue run", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
     const elapsed = await trigger({ delayEnabled: true, delaySeconds: 1 });
     expect(elapsed).toBeGreaterThanOrEqual(1000);
     expect(await sent()).toBe(1);

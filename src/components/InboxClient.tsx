@@ -27,6 +27,7 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { useAdminView } from "@/components/AdminViewContext";
 import { ContactTagCreateButton } from "@/components/ContactTagCreateButton";
 import { mergeConversations, oldestActivity } from "@/lib/inbox-merge";
 import { readInstagramAttachment } from "@/lib/instagram/attachments";
@@ -195,6 +196,7 @@ export function InboxClient({
   allowSequenceSubscription: boolean;
   hasConnectedInstagram: boolean;
 }) {
+  const adminView = useAdminView();
   const [conversations, setConversations] = useState(initialConversations);
   const [fieldDefinitions, setFieldDefinitions] = useState(contactFields);
   const [selectedId, setSelectedId] = useState(initialConversations[0]?.id || "");
@@ -1157,6 +1159,7 @@ export function InboxClient({
 
                     <div className="relative ml-auto flex shrink-0 flex-col items-end gap-1 text-[var(--text-secondary)]">
                       <div className="flex items-center gap-1 lg:gap-3">
+                        {adminView ? (
                         <button
                           type="button"
                           disabled
@@ -1169,6 +1172,7 @@ export function InboxClient({
                         >
                           <Video className="h-5 w-5" aria-hidden="true" />
                         </button>
+                        ) : null}
                         <button
                           type="button"
                           onClick={() => updateConversation({ isFavorite: !selected.isFavorite })}
@@ -1203,6 +1207,7 @@ export function InboxClient({
                         >
                           <CheckCheck className="h-5 w-5" aria-hidden="true" />
                         </button>
+                        {adminView ? (
                         <button
                           type="button"
                           disabled
@@ -1215,13 +1220,13 @@ export function InboxClient({
                         >
                           <MoreVertical className="h-5 w-5" aria-hidden="true" />
                         </button>
+                        ) : null}
                       </div>
-                      <p
-                        className="sr-only max-w-[280px] text-right text-[11px] leading-5 text-[var(--text-muted)] 2xl:not-sr-only"
-                        data-testid="inbox-header-disabled-hint"
-                      >
-                        視訊通話與更多對話操作目前先停用，請先使用文字回覆、內部備註、指派、標籤與提醒。
-                      </p>
+                      {adminView ? (
+                        <p id="inbox-header-disabled-hint" className="sr-only" data-testid="inbox-header-disabled-hint">
+                          視訊通話與更多對話操作目前先停用，請先使用文字回覆、內部備註、指派、標籤與提醒。
+                        </p>
+                      ) : null}
 
                       {reminderOpen ? (
                         <div className="absolute right-0 top-9 z-20 w-56 rounded-md border border-[var(--ip-border)] bg-white py-2 text-sm shadow-xl" data-testid="inbox-reminder-menu">
@@ -1237,6 +1242,8 @@ export function InboxClient({
                               {item.label}
                             </button>
                           ))}
+                          {adminView ? (
+                          <>
                           <button
                             type="button"
                             className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-[var(--text-muted)] hover:bg-[var(--ip-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-1"
@@ -1249,9 +1256,11 @@ export function InboxClient({
                             <CalendarClock className="h-4 w-4" />
                             自訂日期與時間（受控開通）
                           </button>
-                          <p id="inbox-reminder-custom-disabled-reason" className="px-3 pb-2 text-[11px] leading-5 text-[var(--text-muted)]">
+                          <p id="inbox-reminder-custom-disabled-reason" className="sr-only">
                             自訂提醒需完成時區、排程與通知稽核；目前請先使用固定提醒時段。
                           </p>
+                          </>
+                          ) : null}
                           {selected.reminderAt ? (
                           <button
                             type="button"
@@ -1350,6 +1359,8 @@ export function InboxClient({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-1 text-[var(--text-secondary)] lg:gap-3">
                           <ComposerIconButton label="表情符號" onClick={appendEmoji} icon={<Smile className="h-5 w-5" />} />
+                          {adminView ? (
+                          <>
                           <ComposerIconButton
                             label="圖片上傳"
                             onClick={() => explainUnavailableComposerFeature("圖片上傳")}
@@ -1362,6 +1373,8 @@ export function InboxClient({
                             icon={<Mic className="h-5 w-5" />}
                             unavailable
                           />
+                          </>
+                          ) : null}
                           <ComposerIconButton label="AI 回覆建議" onClick={applyReplySuggestion} icon={<Bot className="h-5 w-5" />} />
                         </div>
                         <button
@@ -1693,6 +1706,7 @@ function ContactPanel({
   onNotice: (tone: InboxNotice["tone"], message: string) => void;
   allowSequenceSubscription: boolean;
 }) {
+  const adminView = useAdminView();
   const selectedTagIds = new Set(selected.contact.tags.map(({ tag }) => tag.id));
   const [contactActionsOpen, setContactActionsOpen] = useState(false);
   const [newFieldLabel, setNewFieldLabel] = useState("");
@@ -1765,6 +1779,8 @@ function ContactPanel({
             >
               開啟聯絡人詳情
             </Link>
+            {adminView ? (
+            <>
             <button
               type="button"
               disabled
@@ -1776,7 +1792,7 @@ function ContactPanel({
             >
               匯出聯絡人資料
             </button>
-            <p id="inbox-contact-export-disabled-reason" className="px-3 pb-2 text-[11px] leading-5 text-[var(--text-muted)]">
+            <p id="inbox-contact-export-disabled-reason" className="sr-only">
               匯出目前先停用，等匯出權限、資料遮罩與稽核紀錄完成後再開放。
             </p>
             <button
@@ -1790,9 +1806,11 @@ function ContactPanel({
             >
               封鎖 / 解除訂閱
             </button>
-            <p id="inbox-contact-block-disabled-reason" className="px-3 pb-1 pt-1 text-[11px] leading-5 text-[var(--text-muted)]">
+            <p id="inbox-contact-block-disabled-reason" className="sr-only">
               封鎖 / 解除訂閱目前先停用，等 Instagram 同步規則與客服審核流程完成後再開放。
             </p>
+            </>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -1818,6 +1836,7 @@ function ContactPanel({
         </Link>
       </div>
 
+      {adminView ? (
       <PanelSection title="自動化">
         <button
           type="button"
@@ -1830,10 +1849,11 @@ function ContactPanel({
         >
           暫停
         </button>
-        <p id="inbox-automation-pause-disabled-reason" className="mt-2 text-xs leading-6 text-[var(--text-muted)]">
+        <p id="inbox-automation-pause-disabled-reason" className="sr-only">
           自動化暫停需要先完成流程級控制與稽核設計；目前請直接到自動化頁調整流程。
         </p>
       </PanelSection>
+      ) : null}
 
       <PanelSection title="快速分類">
         <div className="grid grid-cols-2 gap-2">
@@ -1903,6 +1923,7 @@ function ContactPanel({
         </div>
       </PanelSection>
 
+      {allowSequenceSubscription || adminView ? (
       <PanelSection
         title="訂閱到序列"
         action={
@@ -1923,7 +1944,7 @@ function ContactPanel({
               >
                 完整版功能
               </button>
-              <p id="inbox-sequence-subscribe-disabled-reason" className="mt-2 max-w-[160px] text-[11px] leading-5 text-[var(--text-muted)]">
+              <p id="inbox-sequence-subscribe-disabled-reason" className="sr-only">
                 序列只在完整版本開放，這裡先保留清楚說明，不再假裝可直接訂閱。
               </p>
             </div>
@@ -1932,6 +1953,7 @@ function ContactPanel({
       >
         <p className="text-sm text-[var(--text-muted)]">尚未訂閱序列</p>
       </PanelSection>
+      ) : null}
 
       <PanelSection title="訂閱來源">
         <span className="ip-badge ip-badge-info">Instagram</span>

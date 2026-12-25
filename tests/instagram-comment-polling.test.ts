@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+vi.mock("@/lib/automation/human-pacing", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/automation/human-pacing")>()),
+  commentGapMs: () => 0,
+}));
+
 import { getDb } from "@/lib/db";
+import { drainCommentReplies } from "@/lib/instagram/comment-queue";
 import { syncInstagramCommentsFromActiveAutomations } from "@/lib/instagram/comments-sync";
 import { ensureDefaultWorkspace } from "@/lib/workspaces";
 
@@ -60,6 +66,12 @@ async function createAutomation(workspaceId: string, trigger: Record<string, unk
   return db.automation.update({ where: { id: automation.id }, data: { updatedAt: new Date(Date.now() - enabledMinutesAgo * MINUTE) } });
 }
 
+async function sync(options?: { workspaceId?: string }) {
+  const results = await syncInstagramCommentsFromActiveAutomations(options);
+  await drainCommentReplies({ budgetMs: 5_000 });
+  return results;
+}
+
 beforeEach(async () => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
   calls = [];
@@ -94,8 +106,8 @@ describe("Instagram comment polling", () => {
     await createAutomation(workspaceId);
     commentsByMedia["post-1"] = [customerComment("c1")];
 
-    await syncInstagramCommentsFromActiveAutomations();
-    await syncInstagramCommentsFromActiveAutomations();
+    await sync();
+    await sync();
 
     expect(directMessages()).toEqual([
       expect.objectContaining({ recipient: { comment_id: "c1" }, message: { text: `這是你要的連結：${LINK}` } }),
@@ -112,7 +124,7 @@ describe("Instagram comment polling", () => {
     await createAutomation(workspaceId);
     commentsByMedia["post-1"] = [customerComment("c1")];
 
-    await Promise.all([syncInstagramCommentsFromActiveAutomations(), syncInstagramCommentsFromActiveAutomations()]);
+    await Promise.all([sync(), sync()]);
 
     expect(directMessages()).toHaveLength(1);
     expect(await db.message.count({ where: { direction: "inbound" } })).toBe(1);
@@ -127,12 +139,12 @@ describe("Instagram comment polling", () => {
       customerComment("undated", { timestamp: undefined }),
       customerComment("own", { username: "Polling", from: undefined }),
     ];
-    await syncInstagramCommentsFromActiveAutomations();
+    await sync();
 
     await db.automation.deleteMany();
     await createAutomation(workspaceId, {}, 5);
     commentsByMedia["post-1"] = [customerComment("before-enabled", { timestamp: at(-6) })];
-    await syncInstagramCommentsFromActiveAutomations();
+    await sync();
 
     expect(directMessages()).toEqual([]);
     expect(await db.message.count()).toBe(0);
@@ -145,7 +157,7 @@ describe("Instagram comment polling", () => {
     media = [{ id: "post-8", comments_count: 1 }, { id: "post-9", comments_count: 0 }];
     commentsByMedia["post-8"] = [customerComment("c8")];
 
-    await syncInstagramCommentsFromActiveAutomations();
+    await sync();
 
     expect(directMessages()).toHaveLength(1);
     expect(calls.some((call) => call.url.pathname.includes("post-9"))).toBe(false);
@@ -156,7 +168,7 @@ describe("Instagram comment polling", () => {
     await createChannel(workspaceId);
     await createAutomation(workspaceId, { triggerScope: "dm" });
 
-    await syncInstagramCommentsFromActiveAutomations();
+    await sync();
 
     expect(calls).toEqual([]);
   });
@@ -172,7 +184,7 @@ describe("Instagram comment polling", () => {
     for (const id of [stale.id, broken.id, workspaceId]) await createAutomation(id);
     commentsByMedia["post-1"] = [customerComment("c1")];
 
-    await syncInstagramCommentsFromActiveAutomations();
+    await sync();
 
     expect(directMessages()).toHaveLength(1);
     expect(await db.conversation.findMany({ select: { channelId: true } })).toEqual([{ channelId: current.id }]);
@@ -183,8 +195,8 @@ describe("Instagram comment polling", () => {
     await createChannel(workspaceId);
     await createAutomation(workspaceId, { selectedPostId: "deleted-post" });
 
-    await expect(syncInstagramCommentsFromActiveAutomations({ workspaceId: "someone-else" })).resolves.toEqual([]);
+    await expect(sync({ workspaceId: "someone-else" })).resolves.toEqual([]);
     expect(calls).toEqual([]);
-    await expect(syncInstagramCommentsFromActiveAutomations({ workspaceId })).rejects.toThrow("Unsupported get request");
+    await expect(sync({ workspaceId })).rejects.toThrow("Unsupported get request");
   });
 });

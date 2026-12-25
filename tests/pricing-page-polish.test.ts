@@ -39,10 +39,8 @@ describe("public pricing page polish", () => {
     const source = readFileSync(pricingClient, "utf8");
 
     expect(source).toContain('data-testid="pricing-referral-credit-rules"');
-    expect(source).toContain("線上購買尚未開放");
-    expect(source).toContain("加量包");
+    expect(source).not.toContain("尚未開放");
     expect(source).toContain("推薦折抵");
-    expect(source).toContain("目前只開放方案訂閱 checkout");
     expect(source).toContain("推薦折抵可用於方案費");
     expect(source).toContain("不可提現、不可轉讓");
     expect(source).toContain("超過 7 天退款觀察期才可用");

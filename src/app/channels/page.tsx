@@ -9,6 +9,7 @@ import { DismissibleNoticeToast } from "@/components/DismissibleNoticeToast";
 import { DisconnectChannelButton } from "@/components/DisconnectChannelButton";
 import { InstagramChannelActions } from "@/components/InstagramChannelActions";
 import { RefreshInstagramProfileButton } from "@/components/RefreshInstagramProfileButton";
+import { isAdminView } from "@/lib/admin-view";
 import { requireUser } from "@/lib/auth";
 import { getMetaChannelConfig } from "@/lib/channels/meta";
 import { getSafeInstagramProfileRefreshError } from "@/lib/channels/instagram-profile-errors";
@@ -95,6 +96,7 @@ function sanitizeConfig(configJson: unknown) {
 
 export default async function ChannelsPage({ searchParams }: Props) {
   await requireUser();
+  const adminView = await isAdminView();
   const workspaceId = await getCurrentWorkspaceId();
   const params = searchParams ? await searchParams : {};
   const channels = await getDb().channel.findMany({
@@ -111,7 +113,7 @@ export default async function ChannelsPage({ searchParams }: Props) {
     <AdminShell title="設定">
       <div className="space-y-5">
           <PageIntro
-            description="管理 Instagram 連線與後續社群平台開放狀態。"
+            description="管理 Instagram 連線與帳號狀態。"
             actions={
               <Link href="/channels/connect" className="ip-btn ip-btn-primary">
               <Camera className="h-4 w-4" aria-hidden="true" />
@@ -135,12 +137,12 @@ export default async function ChannelsPage({ searchParams }: Props) {
           <section id="platform-connect" className="space-y-3">
             <SectionTitle title="社群平台" description="依照平台授權流程整理成：先選擇平台，再登入授權，成功後回到本頁顯示已連結帳號。" />
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {channelCards.map((entry) => (
+              {channelCards.filter((entry) => entry.enabled || adminView).map((entry) => (
                 <div
                   key={entry.name}
                   aria-disabled={!entry.enabled}
                   className={`ip-card flex h-full flex-col p-4 transition ${
-                    entry.enabled ? "" : "cursor-not-allowed opacity-60"
+                    entry.enabled ? "" : "cursor-not-allowed bg-[var(--ip-surface-muted)]"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -164,9 +166,6 @@ export default async function ChannelsPage({ searchParams }: Props) {
                     </Link>
                   ) : (
                     <>
-                      <div className="mt-4 rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface-muted)] px-3 py-2 text-xs leading-6 text-[var(--text-body)]">
-                        目前未開放線上連線。這個入口只用來讓使用者知道平台狀態，不會打開無效授權流程。
-                      </div>
                       <DisabledFeatureButton reason="此平台尚未開放，完成官方 API、權限與訊息收發驗證後才會提供連線。">
                         未開放
                       </DisabledFeatureButton>
@@ -332,7 +331,7 @@ function DisabledFeatureButton({
   const reasonId = testId && visibleReason ? `${testId}-reason` : undefined;
 
   return (
-    <span className="mt-4 inline-flex max-w-full flex-col items-start gap-1">
+    <span className="ip-soon mt-4 self-start" tabIndex={0}>
       <button
         type="button"
         disabled
@@ -344,7 +343,7 @@ function DisabledFeatureButton({
         {children}
       </button>
       {visibleReason ? (
-        <span id={reasonId} className="max-w-sm text-xs leading-5 text-[var(--text-muted)]">
+        <span id={reasonId} role="tooltip" className="ip-soon-tip ip-soon-tip-left">
           {visibleReason}
         </span>
       ) : null}
