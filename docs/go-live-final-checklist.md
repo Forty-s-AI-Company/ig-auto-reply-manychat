@@ -48,7 +48,7 @@
 - [ ] 使用正式 Postgres，不使用本機或開發資料庫。
 - [ ] 準備資料庫備份與 rollback 流程。
 - [ ] 設定 `REDIS_URL`，不要只靠 DB polling worker。
-- [ ] 獨立部署 worker，確認 `npm run worker` 在正式環境可穩定消費 job。
+- [ ] 設定 `CRON_SECRET`，部署後確認 `/api/cron/worker` 每分鐘成功執行；高流量時再獨立部署 `npm run worker`。
 - [ ] 設定正式 webhook URL，並逐一驗證：
   `/api/webhooks/meta`
   `/api/webhooks/telegram`

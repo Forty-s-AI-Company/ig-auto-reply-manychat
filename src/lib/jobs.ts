@@ -1,3 +1,4 @@
+import type { Job } from "@prisma/client";
 import { continueAutomationRun } from "@/lib/automation/engine";
 import { runKeywordAutomations, runNewContactAutomations, runWebhookAutomations } from "@/lib/automation/triggers";
 import { getDb } from "@/lib/db";
@@ -8,6 +9,54 @@ import { segmentContactWhere } from "@/lib/segments";
 
 function asRecord(value: unknown) {
   return (value || {}) as Record<string, unknown>;
+}
+
+const MAX_JOB_ATTEMPTS = 3;
+const RETRY_DELAYS_MS = [30_000, 2 * 60_000];
+const DEFAULT_MAX_OVERDUE_HOURS = 24;
+
+/**
+ * A job this far past its runAt is dropped instead of executed. Without it, starting the
+ * worker after an outage would send months-old broadcasts and follow-ups to real customers.
+ */
+function maxOverdueMs() {
+  const hours = Number(process.env.JOB_MAX_OVERDUE_HOURS);
+  return (Number.isFinite(hours) && hours > 0 ? hours : DEFAULT_MAX_OVERDUE_HOURS) * 60 * 60 * 1000;
+}
+
+/** Marks a job as permanently failed and closes whatever was waiting on it. */
+async function giveUpOnJob(job: Pick<Job, "id" | "type" | "workspaceId" | "payloadJson">, lastError: string) {
+  const db = getDb();
+  const payload = asRecord(job.payloadJson);
+
+  await db.job.update({ where: { id: job.id }, data: { status: "failed", lockedAt: null, lastError } });
+
+  // updateMany: the broadcast, run or subscription may have been deleted meanwhile, and that
+  // must not throw and abort the rest of the batch.
+  if (job.type === "broadcast_send") {
+    await db.broadcast.updateMany({
+      where: { id: String(payload.broadcastId || ""), workspaceId: job.workspaceId },
+      data: { failedCount: { increment: 1 } },
+    });
+  }
+  if (job.type === "broadcast_expand") {
+    await db.broadcast.updateMany({
+      where: { id: String(payload.broadcastId || ""), workspaceId: job.workspaceId },
+      data: { status: "failed" },
+    });
+  }
+  if (job.type === "sequence_send") {
+    await db.sequenceSubscription.updateMany({
+      where: { id: String(payload.subscriptionId || ""), sequence: { workspaceId: job.workspaceId } },
+      data: { active: false, nextRunAt: null },
+    });
+  }
+  if (job.type === "automation_continue") {
+    await db.automationRun.updateMany({
+      where: { id: String(payload.runId || ""), status: "running" },
+      data: { status: "failed" },
+    });
+  }
 }
 
 async function getBroadcastRecipientPage(input: {
@@ -100,6 +149,11 @@ export async function processJob(jobId: string) {
   const job = await db.job.findUnique({ where: { id: jobId } });
   if (!job) return;
 
+  if (Date.now() - job.runAt.getTime() > maxOverdueMs()) {
+    await giveUpOnJob(job, "Job expired: it was too far past its scheduled time to send.");
+    return;
+  }
+
   try {
     const payload = asRecord(job.payloadJson);
 
@@ -134,13 +188,20 @@ export async function processJob(jobId: string) {
       const segmentId = String(payload.segmentId || "");
       const cursor = typeof payload.cursor === "string" ? payload.cursor : undefined;
       const batchSize = Math.min(Math.max(Number(payload.batchSize || 250), 50), 500);
-      const recipients = await getBroadcastRecipientPage({
-        workspaceId: job.workspaceId,
-        tagId,
-        segmentId,
-        cursor,
-        take: batchSize + 1,
+      const broadcast = await db.broadcast.findFirst({
+        where: { id: broadcastId, workspaceId: job.workspaceId },
+        select: { id: true },
       });
+      // A broadcast deleted before its scheduled time must not reach anyone.
+      const recipients = broadcast
+        ? await getBroadcastRecipientPage({
+            workspaceId: job.workspaceId,
+            tagId,
+            segmentId,
+            cursor,
+            take: batchSize + 1,
+          })
+        : [];
       const batch = recipients.slice(0, batchSize);
       const nextCursor = recipients.length > batchSize ? batch[batch.length - 1]?.id : null;
 
@@ -172,7 +233,7 @@ export async function processJob(jobId: string) {
     }
 
     if (job.type === "automation_continue") {
-      await continueAutomationRun(String(payload.runId || ""));
+      await continueAutomationRun(String(payload.runId || ""), String(payload.inboundText || ""));
     }
 
     if (job.type === "inbound_automation") {
@@ -199,17 +260,16 @@ export async function processJob(jobId: string) {
     if (job.type === "sequence_send") {
       const subscriptionId = String(payload.subscriptionId || "");
       const subscription = await db.sequenceSubscription.findFirst({
-        where: { id: subscriptionId, active: true },
+        where: { id: subscriptionId, active: true, sequence: { workspaceId: job.workspaceId } },
         include: {
           contact: { include: { channel: true } },
           sequence: { include: { steps: { orderBy: { order: "asc" } } } },
         },
       });
-      if (!subscription) throw new Error("找不到可執行的序列訂閱。");
-      if (subscription.sequence.workspaceId !== job.workspaceId) throw new Error("序列訂閱不屬於這個工作區。");
-
-      const step = subscription.sequence.steps.find((item) => item.order > subscription.currentStep);
-      if (!step) {
+      const step = subscription?.sequence.steps.find((item) => item.order > subscription.currentStep);
+      if (!subscription) {
+        // Unsubscribed or deleted since this step was scheduled: nothing left to send.
+      } else if (!step || !subscription.sequence.enabled || subscription.contact.consentStatus === "opted_out") {
         await db.sequenceSubscription.update({
           where: { id: subscription.id },
           data: { active: false, nextRunAt: null },
@@ -254,43 +314,45 @@ export async function processJob(jobId: string) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown job error";
+    if (job.attempts >= MAX_JOB_ATTEMPTS) {
+      await giveUpOnJob(job, message);
+      return;
+    }
+    const retryDelay = RETRY_DELAYS_MS[Math.min(job.attempts, RETRY_DELAYS_MS.length) - 1];
     await db.job.update({
       where: { id: job.id },
-      data: { status: job.attempts >= 3 ? "failed" : "queued", lockedAt: null, lastError: message },
+      data: { status: "queued", lockedAt: null, lastError: message, runAt: new Date(Date.now() + retryDelay) },
     });
-
-    const payload = asRecord(job.payloadJson);
-    if (job.type === "broadcast_send" && payload.broadcastId) {
-      await db.broadcast.update({
-        where: { id: String(payload.broadcastId) },
-        data: { failedCount: { increment: 1 } },
-      });
-    }
   }
 }
 
-export async function processDueJobs(limit = 10) {
+export async function processDueJobs(limit = 10, options: { syncComments?: boolean } = {}) {
   const db = getDb();
   const staleLockCutoff = new Date(Date.now() - 10 * 60 * 1000);
-  try {
-    const commentResults = await syncInstagramCommentsFromWorker();
-    const processedComments = commentResults.filter((result) => result.status === "processed").length;
-    if (processedComments > 0) {
-      console.log(`[worker] synced ${processedComments} Instagram comment(s)`);
+  if (options.syncComments !== false) {
+    try {
+      const commentResults = await syncInstagramCommentsFromWorker();
+      const processedComments = commentResults.filter((result) => result.status === "processed").length;
+      if (processedComments > 0) {
+        console.log(`[worker] synced ${processedComments} Instagram comment(s)`);
+      }
+    } catch (error) {
+      console.error("[worker] Instagram comment sync failed", error);
     }
-  } catch (error) {
-    console.error("[worker] Instagram comment sync failed", error);
   }
 
   await db.job.updateMany({
-    where: { status: "running", lockedAt: { lt: staleLockCutoff }, attempts: { lt: 3 } },
+    where: { status: "running", lockedAt: { lt: staleLockCutoff }, attempts: { lt: MAX_JOB_ATTEMPTS } },
     data: { status: "queued", lockedAt: null, lastError: "Job lock timed out and was re-queued." },
   });
 
-  await db.job.updateMany({
-    where: { status: "running", lockedAt: { lt: staleLockCutoff }, attempts: { gte: 3 } },
-    data: { status: "failed", lockedAt: null, lastError: "Job lock timed out after maximum attempts." },
+  const abandonedJobs = await db.job.findMany({
+    where: { status: "running", lockedAt: { lt: staleLockCutoff }, attempts: { gte: MAX_JOB_ATTEMPTS } },
+    take: limit,
   });
+  for (const job of abandonedJobs) {
+    await giveUpOnJob(job, "Job lock timed out after maximum attempts.");
+  }
 
   const jobs = await db.job.findMany({
     where: { status: "queued", runAt: { lte: new Date() } },
@@ -315,7 +377,15 @@ export async function processDueReminders(limit = 20) {
     take: limit,
   });
 
+  let processed = 0;
   for (const conversation of conversations) {
+    // Claim first so overlapping worker runs cannot post the same reminder twice.
+    const claimed = await db.conversation.updateMany({
+      where: { id: conversation.id, reminderAt: conversation.reminderAt },
+      data: { reminderAt: null },
+    });
+    if (claimed.count !== 1) continue;
+    processed += 1;
     await db.message.create({
       data: {
         conversationId: conversation.id,
@@ -327,13 +397,9 @@ export async function processDueReminders(limit = 20) {
         payloadJson: { kind: "reminder_due", reminderAt: conversation.reminderAt?.toISOString() || "" },
       },
     });
-    await db.conversation.update({
-      where: { id: conversation.id },
-      data: { reminderAt: null },
-    });
   }
 
-  return conversations.length;
+  return processed;
 }
 
 export async function markFinishedBroadcasts() {

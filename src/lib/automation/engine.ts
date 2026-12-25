@@ -62,7 +62,7 @@ async function runStep(input: {
     const tagName = String(config.tagName || "");
     const tagId = String(config.tagId || "");
     const tag = tagId
-      ? await db.tag.findUnique({ where: { id: tagId } })
+      ? await db.tag.findFirst({ where: { id: tagId, workspaceId } })
       : tagName
         ? await db.tag.upsert({
             where: { workspaceId_name: { workspaceId, name: tagName } },
@@ -83,7 +83,7 @@ async function runStep(input: {
     const tagName = String(config.tagName || "");
     const tagId = String(config.tagId || "");
     const tag = tagId
-        ? await db.tag.findUnique({ where: { id: tagId } })
+        ? await db.tag.findFirst({ where: { id: tagId, workspaceId } })
       : tagName
         ? await db.tag.findUnique({ where: { workspaceId_name: { workspaceId, name: tagName } } })
         : null;
@@ -101,7 +101,7 @@ async function runStep(input: {
       type: "automation_continue",
       status: "queued",
       runAt: new Date(Date.now() + seconds * 1000),
-      payloadJson: { runId: input.runId },
+      payloadJson: { runId: input.runId, inboundText: input.inboundText },
     });
     await appendRunLog(input.runId, { step: input.step.order, type: input.step.type, queued: true });
     return { status: "paused" };

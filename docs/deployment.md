@@ -114,7 +114,7 @@ npx vercel alias set <production-deployment-url> inboxpilot.carry-digital-nomad.
 
 ## Worker 部署
 
-Next.js web process 不會常駐處理 job。正式環境需另外部署 worker：
+Next.js web process 不會常駐處理 job。`vercel.json` 已排定每分鐘呼叫 `/api/cron/worker`（需要 Vercel Pro，且只在 Production deployment 執行），所以沒有獨立 worker 時，排程工作最多約晚一分鐘。需要更低延遲或更高流量時，再另外部署 worker：
 
 ```bash
 npm run worker
@@ -140,7 +140,13 @@ WORKER_INTERVAL_MS="5000"
 WORKER_DB_BATCH_SIZE="10"
 ```
 
-若平台不支援長駐 worker，可用 `/api/cron/worker` 作為臨時 fallback，但正式高併發不應只依賴 Vercel API route 跑 worker。
+`/api/cron/worker` 與獨立 worker 可以同時執行，job 會先被鎖定才處理。Production 必須設定 `CRON_SECRET`，否則 cron 會回 500、不處理任何 job。正式高併發不應只依賴 Vercel API route。
+
+Job 處理規則：
+
+- 失敗後隔 30 秒、2 分鐘重試，第 3 次仍失敗才計入失敗。
+- 超過預定時間 24 小時（`JOB_MAX_OVERDUE_HOURS`）的 job 會標記失敗、不送出，避免 worker 停擺後恢復時，把過期訊息補發給客戶。
+- Cron 不輪詢 IG 留言；留言由 Meta webhook 進來，只有獨立 worker 會輪詢。
 
 ## Cron
 
@@ -152,7 +158,7 @@ GET /api/cron/refresh-instagram-tokens
 GET /api/cron/worker
 ```
 
-建議在 Vercel Cron 或外部 scheduler 設定。
+三者都已在 `vercel.json` 排定，並需要 `CRON_SECRET`。
 
 ## Webhook URLs
 
