@@ -5,6 +5,7 @@ import {
   findMetaChannelForComment,
   getMetaGlobalInstagramBusinessAccountId,
   getMetaChannelConfig,
+  isOwnInstagramComment,
   likeInstagramComment,
   type MetaCommentEvent,
   replyInstagramComment,
@@ -148,6 +149,9 @@ export async function processInstagramCommentEvent(
   const db = getDb();
   const configuredChannel = input?.channel || (await findMetaChannelForComment(comment));
   if (!configuredChannel) return { status: "ignored", commentId: comment.commentId, reason: "channel_not_found" };
+  if (isOwnInstagramComment(comment, getMetaChannelConfig(configuredChannel.configJson))) {
+    return { status: "ignored", commentId: comment.commentId, reason: "own_comment" };
+  }
 
   const channel = await ensureInstagramChannelEnabled(configuredChannel);
   const workspaceId = input?.workspaceId || channel.workspaceId || (await getDefaultWorkspaceId());

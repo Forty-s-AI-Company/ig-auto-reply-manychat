@@ -64,6 +64,17 @@ export async function findOrCreateOpenConversation(contactId: string, channelId:
   });
 }
 
+/**
+ * A comment can be answered once with a private reply. When the person writes a DM first,
+ * answer that DM instead: Meta rejects private replies to comments older than 7 days.
+ */
+function metadataWithoutPendingComment(metadata: unknown) {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return undefined;
+  const { commentId, ...rest } = metadata as Record<string, unknown>;
+  if (!commentId || rest.commentPrivateReplyUsed === commentId) return undefined;
+  return rest as Prisma.InputJsonValue;
+}
+
 export async function handleInboundMessage(input: InboundMessageInput) {
   const db = getDb();
   const channel = input.channelId
@@ -78,17 +89,23 @@ export async function handleInboundMessage(input: InboundMessageInput) {
   const now = new Date();
   const existingContact = await db.contact.findUnique({
     where: { channelId_externalId: { channelId: channel.id, externalId: input.externalId } },
-    select: { id: true },
+    select: { id: true, displayName: true, metadataJson: true },
   });
+  // Meta webhooks often only know the sender's id; never replace a real or edited name with it.
+  const keepDisplayName =
+    (channel.type === "instagram" || channel.type === "messenger") &&
+    Boolean(existingContact && existingContact.displayName !== input.externalId);
 
   const contact = await db.contact.upsert({
     where: { channelId_externalId: { channelId: channel.id, externalId: input.externalId } },
     update: {
-      displayName: input.displayName,
+      displayName: keepDisplayName ? undefined : input.displayName,
       username: input.username,
       lastInboundAt: now,
       consentStatus: input.consentStatus || undefined,
-      metadataJson: input.metadataJson ? (input.metadataJson as Prisma.InputJsonValue) : undefined,
+      metadataJson: input.metadataJson
+        ? (input.metadataJson as Prisma.InputJsonValue)
+        : metadataWithoutPendingComment(existingContact?.metadataJson),
     },
     create: {
       channelId: channel.id,

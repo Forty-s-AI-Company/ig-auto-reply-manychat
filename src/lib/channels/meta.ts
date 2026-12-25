@@ -23,6 +23,7 @@ type MetaWebhookChange = {
   field?: string;
   value?: {
     id?: string;
+    comment_id?: string;
     text?: string;
     from?: { id?: string; username?: string };
     media?: { id?: string; media_product_type?: string };
@@ -356,7 +357,8 @@ export function parseMetaWebhookComments(payload: MetaWebhookPayload): MetaComme
     for (const change of entry.changes || []) {
       if (change.field !== "comments") continue;
       const value = change.value || {};
-      const commentId = value.id;
+      // Meta documents both keys, depending on the login type.
+      const commentId = value.id || value.comment_id;
       const mediaId = value.media?.id;
       const text = value.text?.trim();
       if (!commentId || !mediaId || !text) continue;
@@ -386,6 +388,17 @@ export function getMetaRecipientId(message: MetaInboundMessage) {
 
 export function getMetaCommentRecipientId(comment: MetaCommentEvent) {
   return comment.instagramBusinessAccountId;
+}
+
+/** Our own public replies can come back as comment events; answering them would loop forever. */
+export function isOwnInstagramComment(
+  comment: Pick<MetaCommentEvent, "externalId" | "username" | "instagramBusinessAccountId">,
+  config: MetaChannelConfig,
+) {
+  const ownIds = [comment.instagramBusinessAccountId, config.instagramBusinessAccountId, config.instagramOauthUserId];
+  if (ownIds.some((id) => id && id === comment.externalId)) return true;
+  const username = comment.username?.toLowerCase();
+  return Boolean(username && username === config.instagramUsername?.toLowerCase());
 }
 
 export async function findMetaChannelForInbound(message: MetaInboundMessage) {
