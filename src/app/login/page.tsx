@@ -12,6 +12,13 @@ function formatGoogleLoginError(raw?: string) {
   const normalized = raw.trim();
   if (!normalized) return "";
 
+  const referrerErrors: Record<string, string> = {
+    referrer_required: "這個 Google 帳號還沒有註冊。請先到「建立新帳號」填寫推薦人。",
+    referrer_invalid: "推薦人不正確，帳號沒有建立。請回到「建立新帳號」重新填寫。",
+    referrer_locked: "推薦人已失敗 5 次，請明天再試，或聯絡推薦人協助解鎖。",
+  };
+  if (referrerErrors[normalized]) return referrerErrors[normalized];
+
   const knownErrors: Record<string, string> = {
     invalid_state: "Google 登入失敗，狀態驗證無效。",
     email_not_verified: "Google 登入失敗，這個 Google 帳號的 Email 尚未驗證。",

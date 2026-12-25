@@ -4,6 +4,7 @@ import { recordAuditEvent } from "@/lib/audit";
 import { setSessionCookie } from "@/lib/auth";
 import { createUserWorkspaceSubscription } from "@/lib/auth-onboarding";
 import { assertRateLimit, assertSameOriginRequest, getClientIp } from "@/lib/security";
+import { checkSignupReferrer } from "@/lib/signup-referrer";
 import { signupSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -21,6 +22,13 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "註冊資料格式錯誤，請重新確認。" }, { status: 400 });
   }
+
+  const referrerCheck = await checkSignupReferrer({
+    email: parsed.data.email,
+    referrer: parsed.data.referrer || "",
+    actorIp: getClientIp(request),
+  });
+  if (!referrerCheck.ok) return NextResponse.json({ error: referrerCheck.error }, { status: 403 });
 
   try {
     const user = await createUserWorkspaceSubscription({
