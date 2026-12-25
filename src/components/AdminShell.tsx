@@ -11,6 +11,7 @@ import { buildAccountDropdownChannels } from "@/lib/account-channel-list";
 import { getCurrentUser } from "@/lib/auth";
 import { getWorkspaceEntitlement } from "@/lib/billing/entitlements";
 import { getDb } from "@/lib/db";
+import { isPlatformAdmin } from "@/lib/platform-admin";
 import { getCurrentReleaseChannel } from "@/lib/release-mode";
 import { getServerCache } from "@/lib/server-cache";
 import { getCurrentWorkspace, getUserWorkspaces } from "@/lib/workspaces";
@@ -43,7 +44,7 @@ export async function AdminShell({
 }) {
   const workspace = await getCurrentWorkspace();
   const user = await getCurrentUser();
-  const isAdmin = user?.role === "admin";
+  const isAdmin = isPlatformAdmin(user);
   const releaseChannel = await getCurrentReleaseChannel();
   const visibleBaseNavItems =
     releaseChannel === "simple" ? basePrimaryNavItems.filter((item) => simplePrimaryNavHrefs.has(item.href)) : basePrimaryNavItems;

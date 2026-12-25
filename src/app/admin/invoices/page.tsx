@@ -4,6 +4,7 @@ import { AdminInvoiceRefundButton } from "@/components/AdminInvoiceRefundButton"
 import { requireUser } from "@/lib/auth";
 import { formatTwd } from "@/lib/billing";
 import { getDb } from "@/lib/db";
+import { isPlatformAdmin } from "@/lib/platform-admin";
 
 function formatDate(value?: Date | null) {
   if (!value) return "尚未記錄";
@@ -45,7 +46,7 @@ function paymentStatusLabel(status: string) {
 
 export default async function AdminInvoicesPage() {
   const user = await requireUser();
-  if (user.role !== "admin") {
+  if (!isPlatformAdmin(user)) {
     return (
       <AdminShell title="管理後台">
         <p>僅管理員可查看。</p>
