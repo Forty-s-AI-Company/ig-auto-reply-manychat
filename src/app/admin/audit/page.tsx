@@ -2,9 +2,11 @@ import { AdminShell } from "@/components/AdminShell";
 import { requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: DISPLAY_TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

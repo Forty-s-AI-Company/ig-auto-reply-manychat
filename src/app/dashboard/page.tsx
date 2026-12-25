@@ -21,6 +21,7 @@ import { getDashboardSystemStatus, getHealthCheckResult } from "@/lib/health";
 import { isSimpleRelease } from "@/lib/release-mode";
 import { getServerCache } from "@/lib/server-cache";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 function directionLabel(direction: string) {
   return { inbound: "用戶訊息", outbound: "自動回覆" }[direction] || direction;
@@ -43,6 +44,7 @@ const gatedFeatureLabels: Record<string, string> = {
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: DISPLAY_TIME_ZONE,
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",

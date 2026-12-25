@@ -3,9 +3,11 @@ import { AdminShell } from "@/components/AdminShell";
 import { requireUser } from "@/lib/auth";
 import { canApplyAffiliate, getAffiliateDashboard } from "@/lib/billing/affiliate-service";
 import { formatTwd } from "@/lib/billing";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 function formatCommissionDate(date: Date) {
   return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: DISPLAY_TIME_ZONE,
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);

@@ -3,9 +3,11 @@ import { AdminShell } from "@/components/AdminShell";
 import { requireUser } from "@/lib/auth";
 import { formatTwd } from "@/lib/billing";
 import { getWalletLedger, getWalletSummary } from "@/lib/billing/wallet-service";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 function formatLedgerDate(date: Date) {
   return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: DISPLAY_TIME_ZONE,
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);

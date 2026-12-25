@@ -5,10 +5,12 @@ import { requireUser } from "@/lib/auth";
 import { formatTwd } from "@/lib/billing";
 import { getDb } from "@/lib/db";
 import { isPlatformAdmin } from "@/lib/platform-admin";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 function formatDate(value?: Date | null) {
   if (!value) return "尚未記錄";
   return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: DISPLAY_TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

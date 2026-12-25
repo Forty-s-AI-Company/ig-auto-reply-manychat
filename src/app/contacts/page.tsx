@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { publicChannelSelect } from "@/lib/channels/public";
 import { getDb } from "@/lib/db";
 import { getCurrentWorkspaceId } from "@/lib/workspaces";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 function consentLabel(status: string) {
   return { opted_in: "已訂閱", opted_out: "已取消訂閱", unknown: "未知" }[status] || status;
@@ -13,6 +14,7 @@ function consentLabel(status: string) {
 function formatDate(value?: Date | null) {
   if (!value) return "-";
   return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: DISPLAY_TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

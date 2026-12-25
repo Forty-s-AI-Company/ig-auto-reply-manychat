@@ -3,6 +3,7 @@
 import { CalendarClock, Eye, Megaphone, Send, Trash2, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
+import { DISPLAY_TIME_ZONE } from "@/lib/time-zone";
 
 type BroadcastItem = {
   id: string;
@@ -73,6 +74,7 @@ function formatDate(value?: string | null) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "立即發送";
   return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: DISPLAY_TIME_ZONE,
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
