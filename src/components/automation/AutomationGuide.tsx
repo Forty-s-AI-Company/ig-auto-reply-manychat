@@ -2,11 +2,12 @@
 
 import { Check, Loader2, Lock } from "lucide-react";
 import type { ReactNode } from "react";
-import { DELAY_HINT, fieldClass, PublicRepliesField, SelectedPostCard } from "@/components/automation/TriggerFields";
+import { DELAY_HINT, fieldClass, FollowGateField, PublicRepliesField, SelectedPostCard } from "@/components/automation/TriggerFields";
 import type { InstagramMediaItem } from "@/components/automation/InstagramPostPicker";
+import type { FollowGateSettings } from "@/lib/automation/follow-gate-config";
 import { canOpenGuideStep, guideFinished, guideStepProblem, guideSteps, type GuideInput, type GuideProgress, type GuideStep } from "@/lib/automation/guide";
 
-export type GuideValues = GuideInput & { match: "contains" | "exact"; enabled: boolean; selectedPostLabel: string };
+export type GuideValues = GuideInput & FollowGateSettings & { match: "contains" | "exact"; enabled: boolean; selectedPostLabel: string };
 
 const PHASES: Array<{ title: string; steps: GuideStep[] }> = [
   { title: "觸發條件", steps: ["name", "source", "posts", "keywords"] },
@@ -61,6 +62,7 @@ export function AutomationGuide({
     keywords: values.keywords,
     reply: [
       values.delayEnabled ? `延遲約 ${values.delaySeconds} 秒` : "不延遲",
+      !isDm && values.requireFollow ? "要先追蹤" : "",
       isDm ? "" : values.publicReplyEnabled ? `${values.publicReplyTexts.filter((text) => text.trim()).length} 則公開回覆` : "不公開回覆",
     ]
       .filter(Boolean)
@@ -193,6 +195,7 @@ export function AutomationGuide({
             {values.publicReplyEnabled ? (
               <PublicRepliesField texts={values.publicReplyTexts} onChange={(publicReplyTexts) => onChange({ publicReplyTexts })} />
             ) : null}
+            <FollowGateField values={values} onChange={onChange} />
           </div>
         ) : null}
       </div>

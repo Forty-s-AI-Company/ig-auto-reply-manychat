@@ -1,8 +1,11 @@
 import type { Job, Prisma } from "@prisma/client";
 import { commentReplyDelaySeconds, executeAutomation, type AutomationWithSteps } from "@/lib/automation/engine";
 import { commentGapMs, pickPublicReply, publicReplyOptions } from "@/lib/automation/human-pacing";
+import { followGateSettings } from "@/lib/automation/follow-gate-config";
 import { likeInstagramComment, replyInstagramComment } from "@/lib/channels/meta";
 import { getDb } from "@/lib/db";
+import { fetchFollowsBusiness } from "@/lib/instagram/contact-profile";
+import { waitForFollow } from "@/lib/instagram/follow-gate";
 
 /** Handled only here, one at a time per Instagram account. The general job runner skips this type. */
 export const COMMENT_REPLY_JOB = "comment_reply";
@@ -25,6 +28,8 @@ type CommentReplyPayload = {
   publicReplyStarted?: boolean;
   publicReplyText?: string;
   messageStarted?: boolean;
+  /** Only for automations that require a follow: what Meta said when the comment was answered. */
+  follow?: "yes" | "no" | "unknown";
 };
 
 type Claim = { kind: "job"; job: Job } | { kind: "wait"; ms: number } | { kind: "busy" } | { kind: "empty" };
@@ -118,6 +123,16 @@ async function answerComment(job: Job) {
 
   const config = (automation.triggerConfigJson || {}) as Record<string, unknown>;
   const errors: string[] = [];
+  const gate = followGateSettings(config);
+  if (gate.requireFollow && !payload.follow) {
+    const contact = await db.contact.findFirst({
+      where: { id: payload.contactId, channel: { workspaceId: job.workspaceId } },
+      select: { externalId: true, channel: { select: { configJson: true } } },
+    });
+    const follows = contact ? await fetchFollowsBusiness(contact.channel, contact.externalId) : null;
+    await saveProgress({ follow: follows === null ? "unknown" : follows ? "yes" : "no" });
+  }
+  const mustFollow = gate.requireFollow && payload.follow !== "yes";
   if (!payload.publicReplyStarted) {
     let reply = "";
     if (config.publicReplyEnabled !== false) {
@@ -130,7 +145,7 @@ async function answerComment(job: Job) {
         },
         orderBy: { updatedAt: "desc" },
       });
-      reply = pickPublicReply(publicReplyOptions(config), last ? readPayload(last).publicReplyText : undefined);
+      reply = mustFollow && payload.follow === "no" ? gate.followPublicReply : pickPublicReply(publicReplyOptions(config), last ? readPayload(last).publicReplyText : undefined);
     }
     await saveProgress({ publicReplyStarted: true, publicReplyText: reply });
 
@@ -153,6 +168,24 @@ async function answerComment(job: Job) {
 
   if (!payload.messageStarted) {
     await saveProgress({ messageStarted: true });
+    if (mustFollow) {
+      const checkable = payload.follow === "no";
+      await waitForFollow({
+        workspaceId: job.workspaceId,
+        automationId: automation.id,
+        contactId: payload.contactId,
+        conversationId: payload.conversationId,
+        text: payload.text,
+        checkable,
+      });
+      // Meta allows one private reply per comment. Someone we can check gets the content with it
+      // once they follow; anyone else has to answer first, so it is spent on asking them.
+      if (!checkable) {
+        const { sendOutboundMessage } = await import("@/lib/messages");
+        await sendOutboundMessage(payload.conversationId, gate.followPrompt, { source: "automation", eventType: "auto_dm_sent" });
+      }
+      return errors.join(" | ") || null;
+    }
     await executeAutomation({
       automation,
       contactId: payload.contactId,
