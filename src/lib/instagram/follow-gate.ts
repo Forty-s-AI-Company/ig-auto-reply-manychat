@@ -182,7 +182,12 @@ export async function answerWaitingFollow(input: { workspaceId: string; contactI
     if (remind) {
       const { sendOutboundMessage } = await import("@/lib/messages");
       const settings = followGateSettings((loaded.automation.triggerConfigJson || {}) as Record<string, unknown>);
-      await sendOutboundMessage(input.conversationId, settings.followReminder, { source: "automation", eventType: "auto_dm_sent" });
+      try {
+        await sendOutboundMessage(input.conversationId, settings.followReminder, { source: "automation", eventType: "auto_dm_sent" });
+      } catch (error) {
+        // Only a courtesy: they are being watched already and get the content once they follow.
+        console.warn(`[instagram] follow reminder not sent: ${error instanceof Error ? error.message : "unknown error"}`);
+      }
       answered = true;
     }
   }

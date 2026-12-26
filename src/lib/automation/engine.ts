@@ -2,6 +2,7 @@ import type { Automation, AutomationStep, Prisma } from "@prisma/client";
 import { generateFaqReply } from "@/lib/ai/faq";
 import { humanDelayMs } from "@/lib/automation/human-pacing";
 import { MATCH_ALL_KEYWORD } from "@/lib/automation/keywords";
+import { MAX_RATE_LIMIT_WAIT_MS, MetaRateLimitError } from "@/lib/channels/meta-errors";
 import { recordMessageEvent } from "@/lib/billing/usage-service";
 import { getDb } from "@/lib/db";
 import { enqueueJob } from "@/lib/queue";
@@ -238,6 +239,7 @@ export async function executeAutomation(input: {
   conversationId: string;
   inboundText: string;
   skipTriggerDelay?: boolean;
+  throwOnRateLimit?: boolean;
 }) {
   const db = getDb();
   const run = await db.automationRun.create({
@@ -260,10 +262,23 @@ export async function executeAutomation(input: {
     }
   }
 
-  return continueAutomationRun(run.id, input.inboundText);
+  return continueAutomationRun(run.id, input.inboundText, { throwOnRateLimit: input.throwOnRateLimit });
 }
 
-export async function continueAutomationRun(runId: string, inboundText = "") {
+/** Thrown to callers that pause their own queue. The run stays open; continue it with its id. */
+export class AutomationRateLimitedError extends Error {
+  constructor(
+    readonly runId: string,
+    readonly retryAfterMs: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "AutomationRateLimitedError";
+  }
+}
+
+/** When Meta's limit is hit, the step that was refused runs again later; steps already done do not. */
+export async function continueAutomationRun(runId: string, inboundText = "", options: { throwOnRateLimit?: boolean } = {}) {
   const db = getDb();
   const run = await db.automationRun.findUnique({
     where: { id: runId },
@@ -272,6 +287,7 @@ export async function continueAutomationRun(runId: string, inboundText = "") {
 
   if (!run || run.status !== "running") return run;
 
+  let doneStep = run.currentStep;
   try {
     let currentStep = run.currentStep;
     const steps = run.automation.steps;
@@ -294,10 +310,12 @@ export async function continueAutomationRun(runId: string, inboundText = "") {
         inboundText,
       });
 
+      doneStep = currentStep;
       if (result.status === "paused") return run;
       if (result.status === "stop") break;
       if (result.status === "skip") {
         currentStep = result.nextOrder - 1;
+        doneStep = currentStep;
         await db.automationRun.update({
           where: { id: run.id },
           data: { currentStep },
@@ -310,6 +328,19 @@ export async function continueAutomationRun(runId: string, inboundText = "") {
       data: { status: "completed" },
     });
   } catch (error) {
+    if (error instanceof MetaRateLimitError && Date.now() - run.createdAt.getTime() < MAX_RATE_LIMIT_WAIT_MS) {
+      await db.automationRun.update({ where: { id: run.id }, data: { currentStep: doneStep } });
+      await appendRunLog(run.id, { type: "rate_limited", retryInSeconds: Math.round(error.retryAfterMs / 1000) });
+      if (options.throwOnRateLimit) throw new AutomationRateLimitedError(run.id, error.retryAfterMs, error.message);
+      await enqueueJob({
+        workspaceId: run.automation.workspaceId || (await getDefaultWorkspaceId()),
+        type: "automation_continue",
+        status: "queued",
+        runAt: new Date(Date.now() + error.retryAfterMs),
+        payloadJson: { runId: run.id, inboundText },
+      });
+      return run;
+    }
     await appendRunLog(run.id, {
       error: error instanceof Error ? error.message : "Unknown automation error",
     });
