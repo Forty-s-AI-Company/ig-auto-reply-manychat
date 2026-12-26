@@ -244,20 +244,42 @@ export function metaAdapter(type: "instagram" | "messenger"): ChannelAdapter {
         type === "instagram" && config.loginProvider === "instagram"
           ? `https://graph.instagram.com/${version}/me/messages`
           : `https://graph.facebook.com/${version}/me/messages`;
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${token}`,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          messaging_type: "RESPONSE",
-          recipient: input.commentId ? { comment_id: input.commentId } : { id: input.externalId },
-          message: { text: input.text },
-        }),
-      });
+      const post = async (message: object) => {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${token}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            messaging_type: "RESPONSE",
+            recipient: input.commentId ? { comment_id: input.commentId } : { id: input.externalId },
+            message,
+          }),
+        });
+        return { response, data: await response.json().catch(() => null) };
+      };
 
-      const data = await response.json().catch(() => null);
+      let result = await post(
+        input.button
+          ? {
+              attachment: {
+                type: "template",
+                payload: {
+                  template_type: "button",
+                  text: input.text,
+                  buttons: [{ type: "postback", title: input.button.title, payload: input.button.payload }],
+                },
+              },
+            }
+          : { text: input.text },
+      );
+      // Meta does not document buttons on private replies. If it refuses one, the plain text still helps.
+      if (input.button && (result.data?.error || (result.response.status >= 400 && result.response.status < 500))) {
+        console.warn(`[${type}] message with button refused, sending text: ${result.data?.error?.message || result.response.status}`);
+        result = await post({ text: `${input.text}\n\n${input.button.fallback}` });
+      }
+      const { response, data } = result;
       if (!response.ok || data?.error) {
         const message = data?.error?.message || `${type} sendMessage failed.`;
         throw new Error(message);

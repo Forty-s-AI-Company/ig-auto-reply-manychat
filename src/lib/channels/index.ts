@@ -5,11 +5,15 @@ import { metaAdapter } from "@/lib/channels/meta";
 import { whatsappAdapter } from "@/lib/channels/whatsapp";
 import { emailAdapter } from "@/lib/channels/email";
 
+/** One tap that comes back to us as a message. `fallback` is added to the text when buttons are refused. */
+export type MessageButton = { title: string; payload: string; fallback: string };
+
 export type SendMessageInput = {
   channelId: string;
   externalId: string;
   text: string;
   commentId?: string;
+  button?: MessageButton;
 };
 
 export type SendMessageResult = {

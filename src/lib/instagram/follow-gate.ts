@@ -8,7 +8,8 @@ import { fetchFollowsBusiness } from "@/lib/instagram/contact-profile";
  * "Follow first, then I send it." Meta has no event for a new follower, and only tells whether
  * somebody follows once that person has sent a message. So:
  * - people who wrote before are checked again and again until they follow;
- * - people who only commented are asked by private reply to follow and answer, and are checked then.
+ * - people who only commented get a private reply with a button. Tapping it counts as writing to us,
+ *   so from then on they are checked again and again as well.
  * One queued job per waiting person and automation holds the state.
  */
 export const FOLLOW_CHECK_JOB = "follow_check";
@@ -114,6 +115,37 @@ export async function checkWaitingFollow(workspaceId: string, payload: unknown) 
   if (!loaded) return;
   if (await fetchFollowsBusiness(loaded.contact.channel, loaded.contact.externalId)) await sendContent(loaded.automation, gate);
   else await saveGate(workspaceId, gate);
+}
+
+async function checkableWaits(workspaceId: string, contactId: string) {
+  const jobs = await getDb().job.findMany({ where: { workspaceId, ...waitingFor(contactId) } });
+  return jobs.filter((job) => (job.payloadJson as unknown as FollowGate).checkable);
+}
+
+export async function isWaitingForFollow(workspaceId: string, contactId: string) {
+  return (await checkableWaits(workspaceId, contactId)).length > 0;
+}
+
+/**
+ * Most people follow within seconds of tapping the button, so look more often than the worker does.
+ * Whoever claims the job first sends the content, so this can run next to the worker.
+ */
+export async function watchForFollow(input: { workspaceId: string; contactId: string; budgetMs: number; everyMs?: number }) {
+  const db = getDb();
+  const everyMs = input.everyMs ?? 7_000;
+  const until = Date.now() + input.budgetMs;
+  let jobs = await checkableWaits(input.workspaceId, input.contactId);
+  while (jobs.length && Date.now() + everyMs < until) {
+    await new Promise((resolve) => setTimeout(resolve, everyMs));
+    jobs = await checkableWaits(input.workspaceId, input.contactId);
+    for (const job of jobs) {
+      const gate = job.payloadJson as unknown as FollowGate;
+      const loaded = await loadGate(input.workspaceId, gate);
+      if (!loaded || !(await fetchFollowsBusiness(loaded.contact.channel, loaded.contact.externalId))) continue;
+      const claimed = await db.job.updateMany({ where: { id: job.id, status: "queued" }, data: { status: "completed" } });
+      if (claimed.count === 1) await sendContent(loaded.automation, gate);
+    }
+  }
 }
 
 /**

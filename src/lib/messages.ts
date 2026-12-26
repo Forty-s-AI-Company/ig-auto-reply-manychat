@@ -1,6 +1,6 @@
 import { Prisma, type ChannelType, type ConsentStatus } from "@prisma/client";
 import { assertCanSendAutomation, recordMessageEvent } from "@/lib/billing/usage-service";
-import { getChannelAdapter } from "@/lib/channels";
+import { getChannelAdapter, type MessageButton } from "@/lib/channels";
 import { getDb } from "@/lib/db";
 import { readInstagramContactProfile, type InstagramContactProfile } from "@/lib/instagram/contact-profile";
 import { enqueueJobs } from "@/lib/queue";
@@ -224,6 +224,7 @@ export async function sendOutboundMessage(
   options: {
     source?: "manual" | "automation" | "broadcast";
     eventType?: "auto_dm_sent" | "dm_auto_replied" | "broadcast_contact_sent";
+    button?: MessageButton;
   } = {},
 ) {
   const db = getDb();
@@ -252,6 +253,7 @@ export async function sendOutboundMessage(
     externalId: conversation.contact.externalId,
     text,
     commentId: commentId && usedCommentId !== commentId ? commentId : undefined,
+    button: options.button,
   });
 
   const now = new Date();
