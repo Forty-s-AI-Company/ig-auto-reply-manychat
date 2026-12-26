@@ -105,6 +105,10 @@ test.describe("beginner automation guide", () => {
     await expect(page.getByTestId("guide-delay")).toHaveValue("3");
     await page.getByTestId("public-reply-add").click();
     await page.getByTestId("public-reply-3").fill("第四種說法");
+    await expect(page.getByTestId("follow-gate-followPublicReply")).toHaveCount(0);
+    await page.getByTestId("follow-gate-enabled").check();
+    await expect(page.getByTestId("follow-gate-followPublicReply")).toHaveValue("麻煩追蹤才能回覆你喔");
+    await page.getByTestId("follow-gate-followReminder").fill("追蹤後再回我一次");
     await shot(page, `${testInfo.project.name}-5-reply`);
     await next.click();
     await expect(page.getByTestId("guide-save")).toBeDisabled();
@@ -119,6 +123,7 @@ test.describe("beginner automation guide", () => {
       expect(automation).toMatchObject({ name, enabled: false });
       expect(automation.triggerConfigJson).toMatchObject({ postSelectionMode: "specific", selectedPostId: "post-5", delaySeconds: 3 });
       expect(automation.triggerConfigJson.publicReplyTexts).toHaveLength(4);
+      expect(automation.triggerConfigJson).toMatchObject({ requireFollow: true, followPublicReply: "麻煩追蹤才能回覆你喔", followReminder: "追蹤後再回我一次" });
       await expect(page.getByTestId("automation-mode-advanced")).toHaveAttribute("aria-pressed", "true");
       await expect(page.getByTestId("public-reply-3")).toHaveValue("第四種說法");
     } finally {

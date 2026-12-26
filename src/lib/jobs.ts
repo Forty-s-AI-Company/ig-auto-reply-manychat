@@ -3,6 +3,7 @@ import { continueAutomationRun } from "@/lib/automation/engine";
 import { runKeywordAutomations, runNewContactAutomations, runWebhookAutomations } from "@/lib/automation/triggers";
 import { getDb } from "@/lib/db";
 import { COMMENT_REPLY_JOB } from "@/lib/instagram/comment-queue";
+import { checkWaitingFollow, FOLLOW_CHECK_JOB } from "@/lib/instagram/follow-gate";
 import { syncInstagramCommentsFromWorker } from "@/lib/instagram/comments-sync";
 import { findOrCreateOpenConversation, sendOutboundMessage } from "@/lib/messages";
 import { enqueueJob, enqueueJobs, mirrorJobToExternalQueue } from "@/lib/queue";
@@ -232,6 +233,8 @@ export async function processJob(jobId: string) {
         });
       }
     }
+
+    if (job.type === FOLLOW_CHECK_JOB) await checkWaitingFollow(job.workspaceId, job.payloadJson);
 
     if (job.type === "automation_continue") {
       await continueAutomationRun(String(payload.runId || ""), String(payload.inboundText || ""));

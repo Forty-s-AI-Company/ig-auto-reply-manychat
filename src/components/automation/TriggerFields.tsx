@@ -2,6 +2,7 @@
 
 import { ImageIcon, Plus, Trash2 } from "lucide-react";
 import { MediaThumbnail, type InstagramMediaItem } from "@/components/automation/InstagramPostPicker";
+import type { FollowGateSettings } from "@/lib/automation/follow-gate-config";
 import { MAX_PUBLIC_REPLIES } from "@/lib/automation/human-pacing";
 
 export const fieldClass =
@@ -45,6 +46,36 @@ export function PublicRepliesField({ texts, onChange }: { texts: string[]; onCha
         </button>
       ) : null}
     </fieldset>
+  );
+}
+
+export function FollowGateField({ values, onChange }: { values: FollowGateSettings; onChange: (values: Partial<FollowGateSettings>) => void }) {
+  const texts = [
+    { key: "followPublicReply", label: "還沒追蹤時的公開回覆", hint: "對方傳過訊息給你、而且還沒追蹤時使用。他追蹤後會自動收到私訊。" },
+    { key: "followPrompt", label: "請他追蹤的私訊", hint: "對方第一次互動時使用：Instagram 要等他回覆一則訊息，才能查到有沒有追蹤。" },
+    { key: "followReminder", label: "回覆了但還沒追蹤時的私訊", hint: "" },
+  ] as const;
+  return (
+    <div className="space-y-3 rounded-md border border-[var(--ip-border)] p-3" data-testid="follow-gate">
+      <label className="flex items-center gap-2 text-sm text-[var(--text-body)]">
+        <input
+          type="checkbox"
+          checked={values.requireFollow}
+          onChange={(event) => onChange({ requireFollow: event.target.checked })}
+          data-testid="follow-gate-enabled"
+        />
+        留言的人要先追蹤，才傳私訊內容
+      </label>
+      {values.requireFollow
+        ? texts.map(({ key, label, hint }) => (
+            <label key={key} className="block text-sm">
+              <span className="mb-1 block font-medium text-[var(--text-body)]">{label}</span>
+              <textarea value={values[key]} onChange={(event) => onChange({ [key]: event.target.value })} rows={2} data-testid={`follow-gate-${key}`} className={fieldClass} />
+              {hint ? <span className="mt-1 block text-xs leading-5 text-[var(--text-secondary)]">{hint}</span> : null}
+            </label>
+          ))
+        : null}
+    </div>
   );
 }
 

@@ -50,8 +50,9 @@ import { useAdminView } from "@/components/AdminViewContext";
 import { AutomationScopeBanner } from "@/components/AutomationScopeBanner";
 import { AutomationGuide, type GuideValues } from "@/components/automation/AutomationGuide";
 import { InstagramPostPicker, mediaTitle, type InstagramMediaItem } from "@/components/automation/InstagramPostPicker";
-import { DELAY_HINT, PublicRepliesField, SelectedPostCard } from "@/components/automation/TriggerFields";
+import { DELAY_HINT, FollowGateField, PublicRepliesField, SelectedPostCard } from "@/components/automation/TriggerFields";
 import { finishedGuide, guideFinished, newGuide, type GuideProgress } from "@/lib/automation/guide";
+import { FOLLOW_GATE_DEFAULTS, followGateSettings, type FollowGateSettings } from "@/lib/automation/follow-gate-config";
 import { publicReplyOptions } from "@/lib/automation/human-pacing";
 import { findUnfilledPlaceholders } from "@/lib/automation/placeholders";
 import { formatDateTimeLabel } from "@/lib/time-zone";
@@ -124,7 +125,7 @@ type FlowDraft = {
   autoLike: boolean;
   publicReplyEnabled: boolean;
   publicReplyTexts: string[];
-};
+} & FollowGateSettings;
 
 type AutomationFolder = {
   id: string;
@@ -200,6 +201,8 @@ const emptyDraft: FlowDraft = {
   autoLike: false,
   publicReplyEnabled: true,
   publicReplyTexts: ["私訊傳給你囉✨請記得追蹤我，以免收不到訊息！"],
+  requireFollow: false,
+  ...FOLLOW_GATE_DEFAULTS,
 };
 
 const stepMeta: Record<StepType, { label: string; description: string; iconName: string }> = {
@@ -339,6 +342,8 @@ const canvaSingleReplyDraft: FlowDraft = {
   autoLike: false,
   publicReplyEnabled: true,
   publicReplyTexts: ["私訊傳給你囉，請記得追蹤我，以免收不到訊息！", ...extraPublicReplies],
+  requireFollow: false,
+  ...FOLLOW_GATE_DEFAULTS,
 };
 
 const canvaSingleReplyText =
@@ -1081,6 +1086,7 @@ function buildDraft(item?: AutomationItem): FlowDraft {
       "publicReplyTexts" in config || "publicReplyText" in config
         ? publicReplyOptions(config)
         : ["私訊傳給你囉✨請記得追蹤我，以免收不到訊息！"],
+    ...followGateSettings(config),
   };
 }
 
@@ -1113,6 +1119,8 @@ function payloadUnfilledPlaceholders(payload: ReturnType<typeof toPayload>) {
   const config = payload.triggerConfigJson as Record<string, unknown>;
   const texts = payload.steps.map((step) => String(step.configJson.text || ""));
   if (config.publicReplyEnabled !== false) texts.push(...publicReplyOptions(config));
+  const gate = followGateSettings(config);
+  if (gate.requireFollow) texts.push(gate.followPublicReply, gate.followPrompt, gate.followReminder);
   return [...new Set(texts.flatMap((text) => findUnfilledPlaceholders(text)))];
 }
 
@@ -1159,6 +1167,7 @@ function toPayload(draft: FlowDraft, nodes: Node<FlowNodeData>[], edges: Edge[])
             publicReplyTexts: publicReplyOptions(draft),
             // Kept for anything that still reads the single text.
             publicReplyText: publicReplyOptions(draft)[0] || "",
+            ...followGateSettings(draft),
             flow,
           }
         : { source: draft.triggerType, flow },
@@ -1400,6 +1409,8 @@ function StepConfigEditor({
         {draft.publicReplyEnabled ? (
           <PublicRepliesField texts={draft.publicReplyTexts} onChange={(publicReplyTexts) => onDraftChange({ ...draft, publicReplyTexts })} />
         ) : null}
+
+        {draft.triggerScope !== "dm" ? <FollowGateField values={draft} onChange={(values) => onDraftChange({ ...draft, ...values })} /> : null}
 
         <label className="flex items-center gap-2 rounded-md border border-[var(--ip-border)] p-3 text-sm text-[var(--text-body)]">
           <input

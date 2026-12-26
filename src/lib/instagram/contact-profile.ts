@@ -65,6 +65,12 @@ async function fetchGraphProfile(channel: Pick<Channel, "configJson">, externalI
   }
 }
 
+/** Asks Meta right now. Null when it does not say, which is always so for people who never wrote to us. */
+export async function fetchFollowsBusiness(channel: Pick<Channel, "configJson">, externalId: string) {
+  const profile = await fetchGraphProfile(channel, externalId);
+  return profile?.instagramProfile.followsYou ?? null;
+}
+
 /**
  * Message webhooks only carry a numeric sender id. Look up who it is when they first write, and
  * again once the stored details are a day old. Best effort: returns null on failure.

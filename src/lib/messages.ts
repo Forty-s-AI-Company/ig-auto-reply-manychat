@@ -155,6 +155,13 @@ export async function handleInboundMessage(input: InboundMessageInput) {
     });
   }
 
+  if (!input.skipAutomations && channel.type === "instagram" && channel.workspaceId && existingContact) {
+    const { answerWaitingFollow } = await import("@/lib/instagram/follow-gate");
+    if (await answerWaitingFollow({ workspaceId: channel.workspaceId, contactId: contact.id, conversationId: conversation.id })) {
+      return { channel, contact, conversation, message };
+    }
+  }
+
   if (!input.skipAutomations) {
     if (input.deferAutomations && channel.workspaceId) {
       const jobs = [
