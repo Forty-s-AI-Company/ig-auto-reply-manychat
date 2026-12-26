@@ -1,6 +1,7 @@
 import type { Job } from "@prisma/client";
 import { continueAutomationRun } from "@/lib/automation/engine";
 import { runKeywordAutomations, runNewContactAutomations, runWebhookAutomations } from "@/lib/automation/triggers";
+import { MAX_RATE_LIMIT_WAIT_MS, MetaRateLimitError } from "@/lib/channels/meta-errors";
 import { getDb } from "@/lib/db";
 import { COMMENT_REPLY_JOB } from "@/lib/instagram/comment-queue";
 import { checkWaitingFollow, FOLLOW_CHECK_JOB } from "@/lib/instagram/follow-gate";
@@ -318,6 +319,13 @@ export async function processJob(jobId: string) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown job error";
+    if (error instanceof MetaRateLimitError && Date.now() - job.createdAt.getTime() < MAX_RATE_LIMIT_WAIT_MS) {
+      await db.job.update({
+        where: { id: job.id },
+        data: { status: "queued", lockedAt: null, lastError: message, attempts: { decrement: 1 }, runAt: new Date(Date.now() + error.retryAfterMs) },
+      });
+      return;
+    }
     if (job.attempts >= MAX_JOB_ATTEMPTS) {
       await giveUpOnJob(job, message);
       return;

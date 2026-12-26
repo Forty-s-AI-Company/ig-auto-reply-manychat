@@ -1,3 +1,4 @@
+import { assertMetaResponse, isRateLimited } from "@/lib/channels/meta-errors";
 import { createHmac, timingSafeEqual } from "crypto";
 import { Prisma, type Channel } from "@prisma/client";
 import type { ChannelAdapter } from "@/lib/channels";
@@ -275,16 +276,12 @@ export function metaAdapter(type: "instagram" | "messenger"): ChannelAdapter {
           : { text: input.text },
       );
       // Meta does not document buttons on private replies. If it refuses one, the plain text still helps.
-      if (input.button && (result.data?.error || (result.response.status >= 400 && result.response.status < 500))) {
+      if (input.button && !isRateLimited(result.response, result.data) && (result.data?.error || (result.response.status >= 400 && result.response.status < 500))) {
         console.warn(`[${type}] message with button refused, sending text: ${result.data?.error?.message || result.response.status}`);
         result = await post({ text: `${input.text}\n\n${input.button.fallback}` });
       }
       const { response, data } = result;
-      if (!response.ok || data?.error) {
-        const message = data?.error?.message || `${type} sendMessage failed.`;
-        throw new Error(message);
-      }
-
+      assertMetaResponse(response, data, `${type} sendMessage failed.`);
       return {
         providerMessageId: String(data?.message_id || data?.mid || ""),
         raw: data,
@@ -332,7 +329,7 @@ export async function replyInstagramComment(channelId: string, commentId: string
     body: new URLSearchParams({ message, access_token: token }),
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok || data?.error) throw new Error(data?.error?.message || "Instagram comment reply failed.");
+  assertMetaResponse(response, data, "Instagram comment reply failed.");
   return data;
 }
 

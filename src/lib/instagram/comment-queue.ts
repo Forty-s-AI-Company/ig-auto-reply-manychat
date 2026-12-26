@@ -1,8 +1,9 @@
 import type { Job, Prisma } from "@prisma/client";
-import { commentReplyDelaySeconds, executeAutomation, type AutomationWithSteps } from "@/lib/automation/engine";
+import { AutomationRateLimitedError, commentReplyDelaySeconds, continueAutomationRun, executeAutomation, type AutomationWithSteps } from "@/lib/automation/engine";
 import { commentGapMs, pickPublicReply, publicReplyOptions } from "@/lib/automation/human-pacing";
-import { followGateSettings } from "@/lib/automation/follow-gate-config";
+import { followGateSettings, type FollowGateSettings } from "@/lib/automation/follow-gate-config";
 import { likeInstagramComment, replyInstagramComment } from "@/lib/channels/meta";
+import { MAX_RATE_LIMIT_WAIT_MS, MetaRateLimitError } from "@/lib/channels/meta-errors";
 import { getDb } from "@/lib/db";
 import { fetchFollowsBusiness } from "@/lib/instagram/contact-profile";
 import { waitForFollow } from "@/lib/instagram/follow-gate";
@@ -13,7 +14,6 @@ export const COMMENT_REPLY_JOB = "comment_reply";
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 30_000;
 const STALE_LOCK_MS = 3 * 60_000;
-const MAX_AGE_MS = 24 * 60 * 60_000;
 const BUSY_POLL_MS = 500;
 
 type CommentReplyPayload = {
@@ -28,6 +28,11 @@ type CommentReplyPayload = {
   publicReplyStarted?: boolean;
   publicReplyText?: string;
   messageStarted?: boolean;
+  messageFailed?: boolean;
+  /** The automation run to go on with after a rate limit. */
+  runId?: string;
+  /** Set when Meta's limit was hit. The job keeps its place, so the whole account waits behind it. */
+  pausedUntil?: number;
   /** Only for automations that require a follow: what Meta said when the comment was answered. */
   follow?: "yes" | "no" | "unknown";
 };
@@ -83,19 +88,19 @@ async function claimNext(workspaceId: string, channelId: string): Promise<Claim>
     }
 
     await tx.job.updateMany({
-      where: { ...scope, status: "queued", runAt: { lt: new Date(now - MAX_AGE_MS) } },
+      where: { ...scope, status: "queued", runAt: { lt: new Date(now - MAX_RATE_LIMIT_WAIT_MS) } },
       data: { status: "failed", lastError: "Comment reply expired before it could be sent." },
     });
     const next = await tx.job.findFirst({ where: { ...scope, status: "queued" }, orderBy: [{ runAt: "asc" }, { id: "asc" }] });
     if (!next) return { kind: "empty" };
 
-    const { delayMs } = readPayload(next);
+    const { delayMs, pausedUntil = 0 } = readPayload(next);
     const previous = await tx.job.findFirst({
       where: { ...scope, status: { in: ["completed", "failed"] }, attempts: { gt: 0 }, updatedAt: { gt: new Date(now - delayMs) } },
       orderBy: { updatedAt: "desc" },
       select: { updatedAt: true },
     });
-    const readyAt = Math.max(next.runAt.getTime(), previous?.updatedAt.getTime() || 0) + delayMs;
+    const readyAt = Math.max(pausedUntil, Math.max(next.runAt.getTime(), previous?.updatedAt.getTime() || 0) + delayMs);
     if (readyAt > now) return { kind: "wait", ms: readyAt - now };
 
     const job = await tx.job.update({
@@ -133,6 +138,42 @@ async function answerComment(job: Job) {
     await saveProgress({ follow: follows === null ? "unknown" : follows ? "yes" : "no" });
   }
   const mustFollow = gate.requireFollow && payload.follow !== "yes";
+
+  // The private message goes first: the public reply says it was sent, so it must be true.
+  if (!payload.messageStarted) {
+    await saveProgress({ messageStarted: true });
+    await answerThisComment(payload);
+    try {
+      if (mustFollow) await askToFollow(job, payload, gate);
+      else {
+        const run = payload.runId
+          ? await continueAutomationRun(payload.runId, payload.text, { throwOnRateLimit: true })
+          : await executeAutomation({
+              automation,
+              contactId: payload.contactId,
+              conversationId: payload.conversationId,
+              inboundText: payload.text,
+              skipTriggerDelay: true,
+              throwOnRateLimit: true,
+            });
+        if (run?.status === "failed") await saveProgress({ messageFailed: true });
+      }
+    } catch (error) {
+      if (error instanceof AutomationRateLimitedError) {
+        await saveProgress({ messageStarted: false, runId: error.runId });
+        throw new MetaRateLimitError(error.message, error.retryAfterMs);
+      }
+      if (error instanceof MetaRateLimitError) {
+        await saveProgress({ messageStarted: false });
+        throw error;
+      }
+      if (!mustFollow) throw error;
+      await saveProgress({ messageFailed: true });
+      errors.push(error instanceof Error ? error.message : "Follow request could not be sent.");
+    }
+  }
+  if (payload.messageFailed) return ["The private message could not be sent, so there was no public reply.", ...errors].join(" | ");
+
   if (!payload.publicReplyStarted) {
     let reply = "";
     if (config.publicReplyEnabled !== false) {
@@ -149,6 +190,17 @@ async function answerComment(job: Job) {
     }
     await saveProgress({ publicReplyStarted: true, publicReplyText: reply });
 
+    if (reply) {
+      try {
+        await replyInstagramComment(payload.channelId, payload.commentId, reply);
+      } catch (error) {
+        if (error instanceof MetaRateLimitError) {
+          await saveProgress({ publicReplyStarted: false });
+          throw error;
+        }
+        errors.push(error instanceof Error ? error.message : "Instagram comment public reply failed.");
+      }
+    }
     if (config.autoLike !== false) {
       try {
         await likeInstagramComment(payload.channelId, payload.commentId);
@@ -156,49 +208,45 @@ async function answerComment(job: Job) {
         errors.push(error instanceof Error ? error.message : "Instagram comment like failed.");
       }
     }
-    if (reply) {
-      try {
-        await replyInstagramComment(payload.channelId, payload.commentId, reply);
-      } catch (error) {
-        errors.push(error instanceof Error ? error.message : "Instagram comment public reply failed.");
-      }
-    }
     if (errors.length) console.warn(`[instagram] comment ${payload.commentId} like/public reply failed: ${errors.join(" | ")}`);
   }
-
-  if (!payload.messageStarted) {
-    await saveProgress({ messageStarted: true });
-    if (mustFollow) {
-      const checkable = payload.follow === "no";
-      await waitForFollow({
-        workspaceId: job.workspaceId,
-        automationId: automation.id,
-        contactId: payload.contactId,
-        conversationId: payload.conversationId,
-        text: payload.text,
-        checkable,
-      });
-      // Meta allows one private reply per comment. Someone we can check gets the content with it
-      // once they follow; anyone else has to answer first, so it is spent on asking them.
-      if (!checkable) {
-        const { sendOutboundMessage } = await import("@/lib/messages");
-        await sendOutboundMessage(payload.conversationId, gate.followPrompt, {
-          source: "automation",
-          eventType: "auto_dm_sent",
-          button: { title: gate.followButton, payload: gate.followButton, fallback: `（追蹤後回覆「${gate.followButton}」即可）` },
-        });
-      }
-      return errors.join(" | ") || null;
-    }
-    await executeAutomation({
-      automation,
-      contactId: payload.contactId,
-      conversationId: payload.conversationId,
-      inboundText: payload.text,
-      skipTriggerDelay: true,
-    });
-  }
   return errors.join(" | ") || null;
+}
+
+/**
+ * The contact remembers only the newest comment. Somebody who commented again while this one was
+ * waiting must still get this answer tied to this comment, or the later one has no reply left.
+ */
+async function answerThisComment(payload: CommentReplyPayload) {
+  const db = getDb();
+  const contact = await db.contact.findUnique({ where: { id: payload.contactId }, select: { metadataJson: true } });
+  const metadata = (contact?.metadataJson || {}) as Record<string, unknown>;
+  if (!metadata.commentId || metadata.commentId === payload.commentId) return;
+  await db.contact.update({
+    where: { id: payload.contactId },
+    data: { metadataJson: { ...metadata, commentId: payload.commentId } as Prisma.InputJsonValue },
+  });
+}
+
+async function askToFollow(job: Job, payload: CommentReplyPayload, gate: FollowGateSettings) {
+  const checkable = payload.follow === "no";
+  await waitForFollow({
+    workspaceId: job.workspaceId,
+    automationId: payload.automationId,
+    contactId: payload.contactId,
+    conversationId: payload.conversationId,
+    text: payload.text,
+    checkable,
+  });
+  // Meta allows one private reply per comment. Someone we can check gets the content with it
+  // once they follow; anyone else has to answer first, so it is spent on asking them.
+  if (checkable) return;
+  const { sendOutboundMessage } = await import("@/lib/messages");
+  await sendOutboundMessage(payload.conversationId, gate.followPrompt, {
+    source: "automation",
+    eventType: "auto_dm_sent",
+    button: { title: gate.followButton, payload: gate.followButton, fallback: `（追蹤後回覆「${gate.followButton}」即可）` },
+  });
 }
 
 async function processCommentReply(job: Job) {
@@ -207,6 +255,22 @@ async function processCommentReply(job: Job) {
     const lastError = await answerComment(job);
     await db.job.update({ where: { id: job.id }, data: { status: "completed", lockedAt: null, lastError } });
   } catch (error) {
+    if (error instanceof MetaRateLimitError) {
+      const latest = await db.job.findUniqueOrThrow({ where: { id: job.id } });
+      console.warn(`[instagram] rate limit reached, comment replies pause for ${Math.round(error.retryAfterMs / 1000)}s: ${error.message}`);
+      await db.job.update({
+        where: { id: job.id },
+        data: {
+          status: "queued",
+          lockedAt: null,
+          // Waiting for the limit is not a failed attempt.
+          attempts: { decrement: 1 },
+          lastError: `Paused by Meta's rate limit: ${error.message}`,
+          payloadJson: { ...(latest.payloadJson as object), pausedUntil: Date.now() + error.retryAfterMs },
+        },
+      });
+      return;
+    }
     const giveUp = job.attempts >= MAX_ATTEMPTS;
     await db.job.update({
       where: { id: job.id },
