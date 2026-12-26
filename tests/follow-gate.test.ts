@@ -8,7 +8,7 @@ vi.mock("@/lib/automation/human-pacing", async (importOriginal) => ({
 import { getDb } from "@/lib/db";
 import { drainCommentReplies } from "@/lib/instagram/comment-queue";
 import { processInstagramCommentEvent } from "@/lib/instagram/comments-sync";
-import { FOLLOW_CHECK_JOB } from "@/lib/instagram/follow-gate";
+import { FOLLOW_CHECK_JOB, watchForFollow } from "@/lib/instagram/follow-gate";
 import { processDueJobs } from "@/lib/jobs";
 import { handleInboundMessage } from "@/lib/messages";
 import { ensureDefaultWorkspace } from "@/lib/workspaces";
@@ -17,7 +17,8 @@ const db = getDb();
 const ACCOUNT_ID = "17840000000000088";
 let follows: boolean | null = false;
 let publicReplies: string[] = [];
-let messages: Array<{ recipient: object; text: string }> = [];
+let messages: Array<{ recipient: object; text: string; button?: string }> = [];
+let refuseButtons = false;
 
 async function setUp(automationConfig: Record<string, unknown> = {}) {
   const { id: workspaceId } = await ensureDefaultWorkspace();
@@ -72,6 +73,7 @@ const waiting = () => db.job.count({ where: { type: FOLLOW_CHECK_JOB, status: "q
 
 beforeEach(async () => {
   follows = false;
+  refuseButtons = false;
   publicReplies = [];
   messages = [];
   vi.stubGlobal("fetch", async (input: string | URL, init?: RequestInit) => {
@@ -79,7 +81,9 @@ beforeEach(async () => {
     if (path.endsWith("/replies")) publicReplies.push(new URLSearchParams(String(init?.body)).get("message") || "");
     else if (path.endsWith("/me/messages")) {
       const body = JSON.parse(String(init?.body));
-      messages.push({ recipient: body.recipient, text: body.message.text });
+      const template = body.message.attachment?.payload;
+      if (template && refuseButtons) return Response.json({ error: { message: "Unsupported message" } }, { status: 400 });
+      messages.push({ recipient: body.recipient, text: template?.text ?? body.message.text, ...(template ? { button: template.buttons[0].title } : {}) });
     } else if (path.endsWith("/user-1")) {
       return follows === null
         ? Response.json({ error: { message: "User consent is required to access user profile" } }, { status: 400 })
@@ -125,7 +129,7 @@ describe("follow before the private message", () => {
     const { comment, write } = await setUp();
     await comment("c1");
     expect(publicReplies).toEqual(["已私訊你"]);
-    expect(messages).toEqual([{ recipient: { comment_id: "c1" }, text: "請先追蹤" }]);
+    expect(messages).toEqual([{ recipient: { comment_id: "c1" }, text: "請先追蹤", button: "我要領取" }]);
 
     follows = false;
     await write("已追蹤");
@@ -137,6 +141,28 @@ describe("follow before the private message", () => {
     expect(messages.at(-1)?.recipient).toEqual({ id: "user-1" });
     await write("謝謝");
     expect(messages).toHaveLength(3);
+  });
+
+  it("falls back to text when Meta refuses the button", async () => {
+    follows = null;
+    refuseButtons = true;
+    const { comment } = await setUp();
+    await comment("c1");
+    expect(messages).toEqual([{ recipient: { comment_id: "c1" }, text: "請先追蹤\n\n（追蹤後回覆「我要領取」即可）" }]);
+  });
+
+  it("sends the content by itself seconds after somebody who tapped the button follows", async () => {
+    follows = null;
+    const { automation, comment, write } = await setUp();
+    await comment("c1");
+    follows = false;
+    const { contact } = await write("我要領取");
+    const watch = () => watchForFollow({ workspaceId: automation.workspaceId!, contactId: contact.id, budgetMs: 1_500, everyMs: 100 });
+    const watching = Promise.all([watch(), watch()]);
+    setTimeout(() => (follows = true), 300);
+    await watching;
+    expect(texts()).toEqual(["請先追蹤", "還沒追蹤喔", "內容"]);
+    expect(await waiting()).toBe(0);
   });
 
   it("keeps checking after an answer, so following later is enough", async () => {

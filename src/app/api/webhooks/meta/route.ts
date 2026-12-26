@@ -12,6 +12,7 @@ import {
 import { getDb } from "@/lib/db";
 import { getInstagramContactProfile } from "@/lib/instagram/contact-profile";
 import { drainCommentReplies } from "@/lib/instagram/comment-queue";
+import { isWaitingForFollow, watchForFollow } from "@/lib/instagram/follow-gate";
 import { processInstagramCommentEvent } from "@/lib/instagram/comments-sync";
 import { getOrCreateChannel, handleInboundMessage } from "@/lib/messages";
 import { buildWebhookChannelConfig } from "@/lib/meta-webhook-config";
@@ -139,6 +140,9 @@ export async function POST(request: Request) {
     // message under a separate, disconnected channel that cannot send replies.
     const result = await handleInboundMessage({ ...inbound, ...profile, workspaceId, channelId: channel.id });
     processedConversationIds.push(result.conversation.id);
+    if (inbound.channelType === "instagram" && (await isWaitingForFollow(workspaceId, result.contact.id))) {
+      after(() => watchForFollow({ workspaceId, contactId: result.contact.id, budgetMs: COMMENT_REPLY_BUDGET_MS }));
+    }
   }
 
   for (const comment of inboundComments) {

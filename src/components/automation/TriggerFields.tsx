@@ -52,8 +52,9 @@ export function PublicRepliesField({ texts, onChange }: { texts: string[]; onCha
 export function FollowGateField({ values, onChange }: { values: FollowGateSettings; onChange: (values: Partial<FollowGateSettings>) => void }) {
   const texts = [
     { key: "followPublicReply", label: "還沒追蹤時的公開回覆", hint: "對方傳過訊息給你、而且還沒追蹤時使用。他追蹤後會自動收到私訊。" },
-    { key: "followPrompt", label: "請他追蹤的私訊", hint: "對方第一次互動時使用：Instagram 要等他回覆一則訊息，才能查到有沒有追蹤。" },
-    { key: "followReminder", label: "回覆了但還沒追蹤時的私訊", hint: "" },
+    { key: "followPrompt", label: "請他追蹤的私訊", hint: "對方第一次互動時使用。他點按鈕之後，系統才能查到有沒有追蹤。" },
+    { key: "followButton", label: "私訊裡的按鈕文字", hint: "最多 20 個字。" },
+    { key: "followReminder", label: "點了按鈕但還沒追蹤時的私訊", hint: "之後他一追蹤，就會自動收到內容。" },
   ] as const;
   return (
     <div className="space-y-3 rounded-md border border-[var(--ip-border)] p-3" data-testid="follow-gate">
@@ -70,7 +71,11 @@ export function FollowGateField({ values, onChange }: { values: FollowGateSettin
         ? texts.map(({ key, label, hint }) => (
             <label key={key} className="block text-sm">
               <span className="mb-1 block font-medium text-[var(--text-body)]">{label}</span>
-              <textarea value={values[key]} onChange={(event) => onChange({ [key]: event.target.value })} rows={2} data-testid={`follow-gate-${key}`} className={fieldClass} />
+              {key === "followButton" ? (
+                <input value={values[key]} maxLength={20} onChange={(event) => onChange({ [key]: event.target.value })} data-testid={`follow-gate-${key}`} className={fieldClass} />
+              ) : (
+                <textarea value={values[key]} onChange={(event) => onChange({ [key]: event.target.value })} rows={2} data-testid={`follow-gate-${key}`} className={fieldClass} />
+              )}
               {hint ? <span className="mt-1 block text-xs leading-5 text-[var(--text-secondary)]">{hint}</span> : null}
             </label>
           ))

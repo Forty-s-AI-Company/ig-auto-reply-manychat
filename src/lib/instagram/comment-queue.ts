@@ -182,7 +182,11 @@ async function answerComment(job: Job) {
       // once they follow; anyone else has to answer first, so it is spent on asking them.
       if (!checkable) {
         const { sendOutboundMessage } = await import("@/lib/messages");
-        await sendOutboundMessage(payload.conversationId, gate.followPrompt, { source: "automation", eventType: "auto_dm_sent" });
+        await sendOutboundMessage(payload.conversationId, gate.followPrompt, {
+          source: "automation",
+          eventType: "auto_dm_sent",
+          button: { title: gate.followButton, payload: gate.followButton, fallback: `（追蹤後回覆「${gate.followButton}」即可）` },
+        });
       }
       return errors.join(" | ") || null;
     }
