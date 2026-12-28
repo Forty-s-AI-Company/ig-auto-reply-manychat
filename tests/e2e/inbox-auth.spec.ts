@@ -363,6 +363,13 @@ test.describe("inbox authenticated smoke", () => {
       // On a phone the list tools once squeezed the messages to a sliver and pushed the reply box off screen.
       expect(await box.evaluate((element) => element.clientHeight)).toBeGreaterThan(200);
       await expect(page.getByTestId("inbox-composer-textarea")).toBeInViewport({ ratio: 1 });
+      const viewport = page.viewportSize();
+      if (viewport && viewport.width >= 1280) {
+        // Below 1280px the filters move above the list and once left almost no room for messages.
+        await page.setViewportSize({ width: 1066, height: 648 });
+        await expect.poll(() => box.evaluate((element) => element.clientHeight)).toBeGreaterThan(190);
+        await page.setViewportSize(viewport);
+      }
       await expect
         .poll(() => box.getByAltText("對方傳送的圖片").evaluate((image) => image.getBoundingClientRect().height))
         .toBeGreaterThan(150);

@@ -30,7 +30,7 @@ import type { ReactNode } from "react";
 import { useAdminView } from "@/components/AdminViewContext";
 import { ContactTagCreateButton } from "@/components/ContactTagCreateButton";
 import { mergeConversations, oldestActivity } from "@/lib/inbox-merge";
-import { readInstagramAttachment } from "@/lib/instagram/attachments";
+import { readInstagramAttachment, readInstagramCard } from "@/lib/instagram/attachments";
 import { DISPLAY_TIME_ZONE, formatDateTimeLabel } from "@/lib/time-zone";
 
 type Tag = { id: string; name: string; color: string };
@@ -115,7 +115,8 @@ async function fetchConversations(params: Record<string, string>): Promise<Conve
 }
 
 function latestMessage(conversation: Conversation) {
-  return conversation.messages[conversation.messages.length - 1]?.text || "尚無訊息";
+  const latest = conversation.messages[conversation.messages.length - 1];
+  return readInstagramCard(latest?.payloadJson)?.text || latest?.text || "尚無訊息";
 }
 
 function latestInboundText(conversation: Conversation) {
@@ -672,8 +673,8 @@ export function InboxClient({
           篩選
         </button>
       </div>
-      <div className={`border-b border-[var(--ip-border)] bg-[var(--ip-surface-muted)] px-3 py-3 xl:hidden ${readingOnSmallScreen ? "hidden lg:block" : ""}`}>
-        <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className={`border-b border-[var(--ip-border)] bg-[var(--ip-surface-muted)] px-3 py-3 xl:hidden ${readingOnSmallScreen ? "hidden lg:flex" : ""} lg:flex lg:gap-4 lg:overflow-x-auto lg:py-2`}>
+        <div className="flex gap-2 overflow-x-auto pb-1 lg:shrink-0 lg:pb-0">
           <MobileChip active={category === "all" && selectedTagId === "all" && selectedTeamMemberId === "all"} onClick={() => selectCategory("all")}>
             全部
           </MobileChip>
@@ -697,7 +698,7 @@ export function InboxClient({
           </MobileChip>
         </div>
         {tags.length > 0 ? (
-          <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+          <div className="mt-2 flex gap-2 overflow-x-auto pb-1 lg:mt-0 lg:shrink-0 lg:pb-0">
             <MobileChip active={selectedTagId === "all"} onClick={() => selectTag("all")}>
               全部標籤
             </MobileChip>
@@ -709,7 +710,7 @@ export function InboxClient({
           </div>
         ) : null}
         {teamMembers.length > 0 ? (
-          <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+          <div className="mt-2 flex gap-2 overflow-x-auto pb-1 lg:mt-0 lg:shrink-0 lg:pb-0">
             <MobileChip active={selectedTeamMemberId === "all"} onClick={() => selectTeamMember("all")}>
               所有人
             </MobileChip>
@@ -1154,18 +1155,18 @@ export function InboxClient({
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="hidden h-4 w-4 text-[var(--text-muted)] lg:block" aria-hidden="true" />
+                      <ChevronDown className="hidden h-4 w-4 text-[var(--text-muted)] xl:block" aria-hidden="true" />
                     </div>
 
                     <div className="relative ml-auto flex shrink-0 flex-col items-end gap-1 text-[var(--text-secondary)]">
-                      <div className="flex items-center gap-1 lg:gap-3">
+                      <div className="flex items-center gap-1 xl:gap-3">
                         {adminView ? (
                         <button
                           type="button"
                           disabled
                           aria-disabled="true"
                           aria-describedby="inbox-header-disabled-hint"
-                          className="hidden lg:inline-flex cursor-not-allowed items-center justify-center rounded-md border border-dashed border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-1 text-[var(--text-muted)]"
+                          className="hidden xl:inline-flex cursor-not-allowed items-center justify-center rounded-md border border-dashed border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-1 text-[var(--text-muted)]"
                           title="視訊通話目前暫時停用，因為即時通話服務、權限控管與客服排班流程尚未完成。"
                           aria-label="視訊通話目前暫時停用，因為即時通話服務、權限控管與客服排班流程尚未完成。"
                           data-testid="inbox-video-call-button"
@@ -1213,7 +1214,7 @@ export function InboxClient({
                           disabled
                           aria-disabled="true"
                           aria-describedby="inbox-header-disabled-hint"
-                          className="hidden lg:inline-flex cursor-not-allowed items-center justify-center rounded-md border border-dashed border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-1 text-[var(--text-muted)]"
+                          className="hidden xl:inline-flex cursor-not-allowed items-center justify-center rounded-md border border-dashed border-[var(--ip-border)] bg-[var(--ip-surface-muted)] p-1 text-[var(--text-muted)]"
                           title="更多對話操作目前暫時停用，因為批次封存、匯出、轉交與封鎖等操作仍需要完成權限與稽核紀錄。"
                           aria-label="更多對話操作目前暫時停用，因為批次封存、匯出、轉交與封鎖等操作仍需要完成權限與稽核紀錄。"
                           data-testid="inbox-more-actions-button"
@@ -1319,7 +1320,7 @@ export function InboxClient({
                                 fallback={<p className="text-xs text-[var(--text-secondary)]">圖片已無法顯示，請到 Instagram 查看。</p>}
                               />
                             ) : null}
-                            <p className="whitespace-pre-wrap">{message.text || "空白訊息"}</p>
+                            <MessageBody message={message} />
                             <p className="mt-1 text-right text-[11px] text-[var(--text-muted)]" suppressHydrationWarning>
                               {formatDateTimeLabel(message.createdAt)}
                             </p>
@@ -1357,7 +1358,7 @@ export function InboxClient({
                         data-testid="inbox-composer-textarea"
                       />
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-1 text-[var(--text-secondary)] lg:gap-3">
+                        <div className="flex items-center gap-1 text-[var(--text-secondary)] xl:gap-3">
                           <ComposerIconButton label="表情符號" onClick={appendEmoji} icon={<Smile className="h-5 w-5" />} />
                           {adminView ? (
                           <>
@@ -1386,7 +1387,7 @@ export function InboxClient({
                           className="ip-btn ip-btn-primary ml-auto whitespace-nowrap"
                           data-testid="inbox-send-message"
                         >
-                          {activeTab === "note" ? "儲存內部備註" : "傳送到 Instagram"}
+                          {activeTab === "note" ? "儲存內部備註" : <span>傳送<span className="lg:max-xl:sr-only">到 Instagram</span></span>}
                           <Send aria-hidden="true" className="h-4 w-4" />
                         </button>
                       </div>
@@ -1599,6 +1600,29 @@ function Avatar({
       {initials(name)}
       {contactId ? (
         <InstagramImage key={contactId} src={`/api/contacts/${contactId}/avatar`} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      ) : null}
+    </div>
+  );
+}
+
+/** A card with buttons sent by another account's bot. The buttons only work in Instagram. */
+function MessageBody({ message }: { message: Conversation["messages"][number] }) {
+  const card = readInstagramCard(message.payloadJson);
+  if (!card) return <p className="whitespace-pre-wrap">{message.text || "空白訊息"}</p>;
+  return (
+    <div data-testid="inbox-message-card">
+      <p className="whitespace-pre-wrap break-words">{card.text || "按鈕卡片"}</p>
+      {card.buttons.length > 0 ? (
+        <>
+          <ul className="mt-2 space-y-1">
+            {card.buttons.map((button, index) => (
+              <li key={index} className="rounded-md border border-[var(--ip-border)] bg-white px-2 py-1 text-center text-xs text-[var(--text-secondary)]">
+                {button}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-[11px] text-[var(--text-muted)]">按鈕請到 Instagram 點選</p>
+        </>
       ) : null}
     </div>
   );

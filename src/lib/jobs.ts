@@ -5,7 +5,7 @@ import { MAX_RATE_LIMIT_WAIT_MS, MetaRateLimitError } from "@/lib/channels/meta-
 import { getDb } from "@/lib/db";
 import { COMMENT_REPLY_JOB } from "@/lib/instagram/comment-queue";
 import { checkWaitingFollow, FOLLOW_CHECK_JOB } from "@/lib/instagram/follow-gate";
-import { syncInstagramCommentsFromWorker } from "@/lib/instagram/comments-sync";
+import { InstagramPostUnavailableError, syncInstagramCommentsFromWorker } from "@/lib/instagram/comments-sync";
 import { findOrCreateOpenConversation, sendOutboundMessage } from "@/lib/messages";
 import { enqueueJob, enqueueJobs, mirrorJobToExternalQueue } from "@/lib/queue";
 import { segmentContactWhere } from "@/lib/segments";
@@ -349,7 +349,7 @@ export async function processDueJobs(limit = 10, options: { syncComments?: boole
         console.log(`[worker] synced ${processedComments} Instagram comment(s)`);
       }
     } catch (error) {
-      console.error("[worker] Instagram comment sync failed", error);
+      if (!(error instanceof InstagramPostUnavailableError)) console.error("[worker] Instagram comment sync failed", error);
     }
   }
 
