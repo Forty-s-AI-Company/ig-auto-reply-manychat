@@ -6,7 +6,8 @@ vi.mock("@/lib/automation/human-pacing", async (importOriginal) => ({
 
 import { getDb } from "@/lib/db";
 import { drainCommentReplies } from "@/lib/instagram/comment-queue";
-import { syncInstagramCommentsFromActiveAutomations } from "@/lib/instagram/comments-sync";
+import { findUnavailablePostIds, syncInstagramCommentsFromActiveAutomations } from "@/lib/instagram/comments-sync";
+import { processDueJobs } from "@/lib/jobs";
 import { ensureDefaultWorkspace } from "@/lib/workspaces";
 
 const db = getDb();
@@ -198,5 +199,33 @@ describe("Instagram comment polling", () => {
     await expect(sync({ workspaceId: "someone-else" })).resolves.toEqual([]);
     expect(calls).toEqual([]);
     await expect(sync({ workspaceId })).rejects.toThrow("Unsupported get request");
+  });
+
+  it("names the posts running automations can no longer read, without logging an error every minute", async () => {
+    const { id: workspaceId } = await ensureDefaultWorkspace();
+    await createChannel(workspaceId);
+    await createAutomation(workspaceId, { selectedPostId: "archived" });
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(await findUnavailablePostIds(workspaceId)).toEqual(["archived"]);
+    await processDueJobs();
+    expect(consoleError).not.toHaveBeenCalled();
+
+    commentsByMedia.archived = [];
+    expect(await findUnavailablePostIds(workspaceId)).toEqual([]);
+    consoleError.mockRestore();
+  });
+
+  it("does not blame the post for an expired token, a stopped automation or another workspace", async () => {
+    const { id: workspaceId } = await ensureDefaultWorkspace();
+    const channel = await createChannel(workspaceId);
+    const automation = await createAutomation(workspaceId, { selectedPostId: "archived" });
+
+    expect(await findUnavailablePostIds("another-workspace")).toEqual([]);
+    await db.channel.update({ where: { id: channel.id }, data: { configJson: { ...(channel.configJson as object), pageAccessToken: "expired-token", userAccessToken: "expired-token" } } });
+    expect(await findUnavailablePostIds(workspaceId)).toEqual([]);
+    await db.channel.update({ where: { id: channel.id }, data: { configJson: channel.configJson as object } });
+    await db.automation.update({ where: { id: automation.id }, data: { enabled: false } });
+    expect(await findUnavailablePostIds(workspaceId)).toEqual([]);
   });
 });

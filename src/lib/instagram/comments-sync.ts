@@ -42,6 +42,9 @@ type ProcessResult =
   | { status: "duplicated"; commentId: string }
   | { status: "ignored"; commentId: string; reason: string };
 
+/** The post was archived or deleted, or this account cannot read it. */
+export class InstagramPostUnavailableError extends Error {}
+
 let lastSyncAt = 0;
 
 const GRAPH_TIMEOUT_MS = 10_000;
@@ -135,7 +138,8 @@ async function fetchMediaComments(input: {
   const data = (await response.json().catch(() => ({}))) as GraphCommentResponse;
   if (!response.ok || data.error) {
     const trace = data.error?.fbtrace_id ? ` fbtrace_id=${data.error.fbtrace_id}` : "";
-    throw new Error(`${data.error?.message || "Instagram comments request failed."}${trace}`);
+    const message = `${data.error?.message || "Instagram comments request failed."}${trace}`;
+    throw /unsupported get request/i.test(message) ? new InstagramPostUnavailableError(message) : new Error(message);
   }
 
   return data.data || [];
@@ -328,6 +332,31 @@ async function syncChannelComments(
   return results;
 }
 
+/** Asks Instagram, so an archived post counts as missing and a restored one is fine again right away. */
+export async function findUnavailablePostIds(workspaceId: string) {
+  const db = getDb();
+  const [automations, channels] = await Promise.all([
+    db.automation.findMany({ where: { workspaceId, enabled: true, triggerType: "keyword" }, select: { triggerConfigJson: true } }),
+    db.channel.findMany({ where: { workspaceId, type: "instagram", enabled: true } }),
+  ]);
+  if (!channels.length) return [];
+  const postIds = new Set(
+    automations
+      .map((automation) => asRecord(automation.triggerConfigJson))
+      .filter((config) => triggerScopeAllows(config, "comment") && !matchesEveryPost(config))
+      .map((config) => String(config.selectedPostId)),
+  );
+
+  const checked = await Promise.all(
+    [...postIds].map(async (mediaId) => {
+      const errors = await Promise.all(channels.map((channel) => fetchMediaComments({ mediaId, channel }).then(() => null, (error: unknown) => error)));
+      // An expired token or a timeout says nothing about the post.
+      return errors.every((error) => error instanceof InstagramPostUnavailableError) ? mediaId : null;
+    }),
+  );
+  return checked.filter((mediaId) => mediaId !== null);
+}
+
 /** Without a workspaceId this covers every workspace, which only the background worker may do. */
 export async function syncInstagramCommentsFromActiveAutomations(options: { workspaceId?: string } = {}) {
   const db = getDb();
@@ -356,6 +385,8 @@ export async function syncInstagramCommentsFromActiveAutomations(options: { work
       } catch (error) {
         // An expired token in one workspace must not stop the others.
         firstError ??= error;
+        // A missing post is shown on the automations page; logging it every minute would hide real failures.
+        if (error instanceof InstagramPostUnavailableError) continue;
         console.warn(`[instagram] comment sync failed for channel ${channel.id}: ${getSafeInstagramCommentSyncError(error)}`);
       }
     }

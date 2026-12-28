@@ -1570,6 +1570,24 @@ function FlowBuilderInner({
 }: AutomationBuilderClientProps) {
   const adminView = useAdminView();
   const [items, setItems] = useState(initialItems);
+  const [unavailablePostIds, setUnavailablePostIds] = useState<string[]>([]);
+  useEffect(() => {
+    let active = true;
+    void fetch("/api/automations/unavailable-posts", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (active && Array.isArray(data?.postIds)) setUnavailablePostIds(data.postIds);
+      })
+      // Without an answer there is simply no warning; saving and editing do not depend on it.
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [items]);
+  const waitsForMissingPost = (item: AutomationItem) => {
+    const config = item.triggerConfigJson as Record<string, unknown> | null;
+    return item.enabled && (config?.postSelectionMode || "specific") === "specific" && unavailablePostIds.includes(String(config?.selectedPostId || ""));
+  };
   const [folders, setFolders] = useState(initialFolders);
   const [view, setView] = useState<AutomationView>("overview");
   const [activeTab, setActiveTab] = useState<AutomationTab>("my");
@@ -2179,11 +2197,9 @@ function FlowBuilderInner({
                         <button type="button" onClick={() => loadAutomation(item)} className="min-w-0 text-left">
                           <span className="flex flex-wrap items-center gap-2">
                             <span
-                              className={`ip-badge ${
-                                item.enabled ? "ip-badge-success" : ""
-                              }`}
+                              className={`ip-badge ${waitsForMissingPost(item) ? "ip-badge-warning" : item.enabled ? "ip-badge-success" : ""}`}
                             >
-                              {item.enabled ? "啟用" : "已停止"}
+                              {waitsForMissingPost(item) ? "貼文已失效" : item.enabled ? "啟用" : "已停止"}
                             </span>
                             <span className="truncate text-base font-bold text-[var(--ip-text)]">{item.name}</span>
                           </span>
@@ -2191,6 +2207,11 @@ function FlowBuilderInner({
                             {item.folder?.name ? `${item.folder.name} · ` : ""}
                             {triggerTypeLabels[item.triggerType] || item.triggerType} · {item.steps.length} 個步驟
                           </span>
+                          {waitsForMissingPost(item) ? (
+                            <span className="mt-1 block text-sm text-amber-800" data-testid="automation-post-unavailable">
+                              讀不到指定的貼文（可能已封存或刪除），現在留言不會觸發。請點開重新選貼文，或到 Instagram 取消封存。
+                            </span>
+                          ) : null}
                         </button>
                         <span className="text-sm font-medium text-[var(--ip-text)]">{item.runs?.length || 0}</span>
                         <span className="text-sm text-[var(--ip-muted)]">尚無</span>
@@ -2626,6 +2647,11 @@ function FlowBuilderInner({
       </div>
 
       {error ? <div className="border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div> : null}
+      {draft.triggerScope !== "dm" && draft.postSelectionMode === "specific" && unavailablePostIds.includes(draft.selectedPostId) ? (
+        <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900" role="status" data-testid="editor-post-unavailable">
+          讀不到目前選的貼文（可能已封存或刪除），留言不會觸發。請重新選貼文，或到 Instagram 取消封存。
+        </div>
+      ) : null}
 
       <div className={`grid min-h-0 min-w-0 grid-cols-1 lg:flex-1 ${editorColumns}`}>
         <aside className={`${editorOpen ? "block" : "hidden"} overflow-y-visible border-[var(--ip-border)] bg-white lg:overflow-y-auto lg:border-r`}>
